@@ -19,6 +19,7 @@ import { Route as ReportesRouteImport } from './routes/reportes'
 import { Route as TrazabilidadRouteImport } from './routes/trazabilidad'
 import { Route as VacacionesRouteImport } from './routes/vacaciones'
 import { Route as PlataformaAuditoriaRouteImport } from './routes/plataforma/auditoria'
+import { Route as PlataformaCatalogosRouteImport } from './routes/plataforma/catalogos'
 import { Route as PlataformaConfiguracionRouteImport } from './routes/plataforma/configuracion'
 import { Route as PlataformaPermisosRouteImport } from './routes/plataforma/permisos'
 import { Route as PlataformaUsuariosRouteImport } from './routes/plataforma/usuarios'
@@ -73,6 +74,11 @@ const PlataformaAuditoriaRoute = PlataformaAuditoriaRouteImport.update({
   path: '/plataforma/auditoria',
   getParentRoute: () => rootRouteImport,
 } as any)
+const PlataformaCatalogosRoute = PlataformaCatalogosRouteImport.update({
+  id: '/plataforma/catalogos',
+  path: '/plataforma/catalogos',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const PlataformaConfiguracionRoute = PlataformaConfiguracionRouteImport.update({
   id: '/plataforma/configuracion',
   path: '/plataforma/configuracion',
@@ -100,6 +106,7 @@ export interface FileRoutesByFullPath {
   '/trazabilidad': typeof TrazabilidadRoute
   '/vacaciones': typeof VacacionesRoute
   '/plataforma/auditoria': typeof PlataformaAuditoriaRoute
+  '/plataforma/catalogos': typeof PlataformaCatalogosRoute
   '/plataforma/configuracion': typeof PlataformaConfiguracionRoute
   '/plataforma/permisos': typeof PlataformaPermisosRoute
   '/plataforma/usuarios': typeof PlataformaUsuariosRoute
@@ -115,6 +122,7 @@ export interface FileRoutesByTo {
   '/trazabilidad': typeof TrazabilidadRoute
   '/vacaciones': typeof VacacionesRoute
   '/plataforma/auditoria': typeof PlataformaAuditoriaRoute
+  '/plataforma/catalogos': typeof PlataformaCatalogosRoute
   '/plataforma/configuracion': typeof PlataformaConfiguracionRoute
   '/plataforma/permisos': typeof PlataformaPermisosRoute
   '/plataforma/usuarios': typeof PlataformaUsuariosRoute
@@ -131,6 +139,7 @@ export interface FileRoutesById {
   '/trazabilidad': typeof TrazabilidadRoute
   '/vacaciones': typeof VacacionesRoute
   '/plataforma/auditoria': typeof PlataformaAuditoriaRoute
+  '/plataforma/catalogos': typeof PlataformaCatalogosRoute
   '/plataforma/configuracion': typeof PlataformaConfiguracionRoute
   '/plataforma/permisos': typeof PlataformaPermisosRoute
   '/plataforma/usuarios': typeof PlataformaUsuariosRoute
@@ -148,6 +157,7 @@ export interface FileRouteTypes {
     | '/trazabilidad'
     | '/vacaciones'
     | '/plataforma/auditoria'
+    | '/plataforma/catalogos'
     | '/plataforma/configuracion'
     | '/plataforma/permisos'
     | '/plataforma/usuarios'
@@ -163,6 +173,7 @@ export interface FileRouteTypes {
     | '/trazabilidad'
     | '/vacaciones'
     | '/plataforma/auditoria'
+    | '/plataforma/catalogos'
     | '/plataforma/configuracion'
     | '/plataforma/permisos'
     | '/plataforma/usuarios'
@@ -178,6 +189,7 @@ export interface FileRouteTypes {
     | '/trazabilidad'
     | '/vacaciones'
     | '/plataforma/auditoria'
+    | '/plataforma/catalogos'
     | '/plataforma/configuracion'
     | '/plataforma/permisos'
     | '/plataforma/usuarios'
@@ -194,6 +206,7 @@ export interface RootRouteChildren {
   TrazabilidadRoute: typeof TrazabilidadRoute
   VacacionesRoute: typeof VacacionesRoute
   PlataformaAuditoriaRoute: typeof PlataformaAuditoriaRoute
+  PlataformaCatalogosRoute: typeof PlataformaCatalogosRoute
   PlataformaConfiguracionRoute: typeof PlataformaConfiguracionRoute
   PlataformaPermisosRoute: typeof PlataformaPermisosRoute
   PlataformaUsuariosRoute: typeof PlataformaUsuariosRoute
@@ -271,6 +284,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof PlataformaAuditoriaRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/plataforma/catalogos': {
+      id: '/plataforma/catalogos'
+      path: '/plataforma/catalogos'
+      fullPath: '/plataforma/catalogos'
+      preLoaderRoute: typeof PlataformaCatalogosRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/plataforma/configuracion': {
       id: '/plataforma/configuracion'
       path: '/plataforma/configuracion'
@@ -306,6 +326,7 @@ const rootRouteChildren: RootRouteChildren = {
   TrazabilidadRoute: TrazabilidadRoute,
   VacacionesRoute: VacacionesRoute,
   PlataformaAuditoriaRoute: PlataformaAuditoriaRoute,
+  PlataformaCatalogosRoute: PlataformaCatalogosRoute,
   PlataformaConfiguracionRoute: PlataformaConfiguracionRoute,
   PlataformaPermisosRoute: PlataformaPermisosRoute,
   PlataformaUsuariosRoute: PlataformaUsuariosRoute,

@@ -4,11 +4,11 @@ import { StagePending } from "@/components/AppShell";
 export const Route = createFileRoute("/plataforma/configuracion")({
   head: () => ({
     meta: [
-      { title: "Configuración · Alfa S.A.S." },
-      { name: "description", content: "Configuración — prototipo de gestión de RR. HH. de Empresa Alfa S.A.S." },
-      { property: "og:title", content: "Configuración · Alfa S.A.S." },
-      { property: "og:description", content: "Configuración — prototipo de gestión de RR. HH." },
+      { title: "Parámetros pendientes · Alfa S.A.S." },
+      { name: "description", content: "Parámetros pendientes — prototipo de gestión de RR. HH. de Empresa Alfa S.A.S." },
+      { property: "og:title", content: "Parámetros pendientes · Alfa S.A.S." },
+      { property: "og:description", content: "Parámetros pendientes — prototipo de gestión de RR. HH." },
     ],
   }),
-  component: () => <StagePending title="Configuración" stage={8} stories={["HU-TR-04"]} />,
+  component: () => <StagePending title="Parámetros pendientes" stage={8} stories={["HU-TR-04"]} />,
 });

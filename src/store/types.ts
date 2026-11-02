@@ -1,11 +1,11 @@
-export type RoleId = "admin" | "analista" | "jefe" | "empleado" | "auditor";
+export type RoleId = "ti" | "rrhh" | "jefe" | "empleado" | "direccion";
 
-export const ROLES: { id: RoleId; label: string }[] = [
-  { id: "admin", label: "Administrador" },
-  { id: "analista", label: "Analista RR. HH." },
-  { id: "jefe", label: "Jefe inmediato" },
-  { id: "empleado", label: "Empleado" },
-  { id: "auditor", label: "Auditor / Consulta" },
+export const ROLES: { id: RoleId; label: string; scope: string }[] = [
+  { id: "ti", label: "Administrador de TI", scope: "Cuentas, configuración técnica y bitácoras. Sin acceso indiscriminado al contenido laboral." },
+  { id: "rrhh", label: "Recursos Humanos", scope: "Administración funcional de empleados, documentos, vacaciones, novedades, evaluaciones y reportes permitidos." },
+  { id: "jefe", label: "Jefatura", scope: "Trabajadores asignados y solicitudes de su equipo." },
+  { id: "empleado", label: "Empleado", scope: "Sus propios datos, documentos autorizados, radicación de vacaciones y novedades, evaluaciones publicadas." },
+  { id: "direccion", label: "Dirección", scope: "Indicadores agregados y reportes autorizados. Sin acceso automático a expedientes individuales." },
 ];
 
 export type ModuleId = "M1" | "M2" | "M3" | "M4" | "M5" | "M6" | "TR";
@@ -56,6 +56,13 @@ export interface Employee {
   managerId: string | null;
   status: "Activo" | "Inactivo";
 }
+
+export type FlowState = "Pendiente" | "Aprobada" | "Rechazada";
+
+export interface VacationRequest { id: string; employeeId: string; from: string; to: string; days: number; state: FlowState }
+export interface Novelty { id: string; employeeId: string; type: string; from: string; to: string; state: FlowState }
+export interface HrDocument { id: string; employeeId: string; type: string; fileName: string; version: number; expires: string | null }
+export interface Evaluation { id: string; employeeId: string; evaluatorId: string; cycle: string; state: "Pendiente" | "En curso" | "Publicada" }
 
 export interface AuditEntry {
   id: number;
