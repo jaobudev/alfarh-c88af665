@@ -87,12 +87,12 @@ function Trazabilidad() {
           <TableBody>
             {rows.map((r) => (
               <TableRow key={r.code}>
-                <TableCell className="font-mono text-xs">{r.code}</TableCell>
+                <TableCell className="whitespace-nowrap font-mono text-xs">{r.code}</TableCell>
                 <TableCell className="min-w-56 text-sm">{r.description}</TableCell>
                 <TableCell>{r.module}</TableCell>
                 <TableCell className="whitespace-nowrap text-xs">{r.story}</TableCell>
                 <TableCell className="text-xs text-muted-foreground">{r.criterion}</TableCell>
-                <TableCell className="font-mono text-xs">{r.testCase}</TableCell>
+                <TableCell className="whitespace-nowrap font-mono text-xs">{r.testCase}</TableCell>
                 <TableCell>
                   <Select value={r.state} onValueChange={(v) => dispatch({ type: "updateRequirement", code: r.code, patch: { state: v as ReqState } })}>
                     <SelectTrigger className={`h-auto min-h-8 w-60 whitespace-normal text-left text-xs ${stateClass(r.state)}`}><SelectValue /></SelectTrigger>
