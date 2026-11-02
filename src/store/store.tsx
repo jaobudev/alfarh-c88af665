@@ -1,11 +1,16 @@
 import { createContext, useContext, useReducer, type ReactNode } from "react";
-import { seedDecisions, seedEmployees, seedRequirements } from "./seed";
-import type { AuditEntry, Decision, Employee, Requirement, RoleId } from "./types";
+import { seedAudit, seedDecisions, seedDocuments, seedEmployees, seedEvaluations, seedNovelties, seedRequirements, seedVacations } from "./seed";
+import type { AuditEntry, Decision, Employee, Evaluation, HrDocument, Novelty, Requirement, RoleId, VacationRequest } from "./types";
 
 // In-memory only: no localStorage/sessionStorage. Reload resets to seed.
 export interface State {
   role: RoleId;
   employees: Employee[];
+  vacations: VacationRequest[];
+  novelties: Novelty[];
+  documents: HrDocument[];
+  evaluations: Evaluation[];
+  readAlerts: string[];
   requirements: Requirement[];
   decisions: Decision[];
   audit: AuditEntry[];
@@ -13,12 +18,13 @@ export interface State {
 
 type Action =
   | { type: "setRole"; role: RoleId }
+  | { type: "markAlertsRead"; ids: string[] }
   | { type: "updateRequirement"; code: string; patch: Partial<Requirement> }
   | { type: "updateDecision"; code: string; patch: Partial<Decision> };
 
 function audit(s: State, action: string, resource: string, detail: string): AuditEntry[] {
   return [
-    { id: s.audit.length + 1, at: new Date().toISOString(), role: s.role, action, resource, detail },
+    { id: (s.audit[0]?.id ?? 0) + 1, at: new Date().toISOString(), role: s.role, action, resource, detail },
     ...s.audit,
   ];
 }
@@ -27,6 +33,8 @@ export function reducer(s: State, a: Action): State {
   switch (a.type) {
     case "setRole":
       return { ...s, role: a.role, audit: audit(s, "Cambio de rol (demo)", "Sesión", a.role) };
+    case "markAlertsRead":
+      return { ...s, readAlerts: [...new Set([...s.readAlerts, ...a.ids])], audit: audit(s, "Marcar leídas", "Notificaciones", `${a.ids.length}`) };
     case "updateRequirement":
       return {
         ...s,
@@ -43,12 +51,18 @@ export function reducer(s: State, a: Action): State {
 }
 
 export function initialState(): State {
+  const employees = seedEmployees();
   return {
-    role: "admin",
-    employees: seedEmployees(),
+    role: "rrhh",
+    employees,
+    vacations: seedVacations(employees),
+    novelties: seedNovelties(employees),
+    documents: seedDocuments(employees),
+    evaluations: seedEvaluations(employees),
+    readAlerts: [],
     requirements: seedRequirements(),
     decisions: seedDecisions(),
-    audit: [],
+    audit: seedAudit(),
   };
 }
 

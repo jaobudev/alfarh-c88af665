@@ -1,4 +1,4 @@
-import type { Decision, Employee, Requirement } from "./types";
+import type { AuditEntry, Decision, Employee, Evaluation, HrDocument, Novelty, Requirement, VacationRequest, FlowState } from "./types";
 
 // Deterministic PRNG so server and browser render identical demo data.
 function rng(seed: number) {
@@ -33,6 +33,8 @@ export function seedEmployees(): Employee[] {
       status: r() < 0.94 ? "Activo" : "Inactivo",
     });
   }
+  // Fixed demo employee for the "Empleado" profile, reporting to E001.
+  Object.assign(list[11], { area: "Operaciones", managerId: "E001", status: "Activo" });
   return list;
 }
 
@@ -119,4 +121,64 @@ export function seedDecisions(): Decision[] {
     notes: "",
     demoValue: "",
   }));
+}
+
+const pad = (n: number) => String(n).padStart(2, "0");
+const day = (offset: number) => {
+  const d = new Date(Date.UTC(2026, 10, 2) + offset * 86400000);
+  return `${d.getUTCFullYear()}-${pad(d.getUTCMonth() + 1)}-${pad(d.getUTCDate())}`;
+};
+const flow = (x: number): FlowState => (x < 0.45 ? "Pendiente" : x < 0.85 ? "Aprobada" : "Rechazada");
+
+export function seedVacations(emps: Employee[]): VacationRequest[] {
+  const r = rng(7);
+  const out: VacationRequest[] = [];
+  for (let i = 1; i <= 30; i++) {
+    const e = i === 1 ? emps[11] : emps[6 + Math.floor(r() * 194)];
+    const start = Math.floor(r() * 60) - 10;
+    const days = 3 + Math.floor(r() * 12);
+    out.push({ id: `VAC-${pad(i)}`, employeeId: e.id, from: day(start), to: day(start + days), days, state: flow(r()) });
+  }
+  return out;
+}
+
+const NOV_TYPES = ["Incapacidad", "Licencia", "Permiso", "Calamidad doméstica"];
+export function seedNovelties(emps: Employee[]): Novelty[] {
+  const r = rng(11);
+  const out: Novelty[] = [];
+  for (let i = 1; i <= 24; i++) {
+    const e = i === 1 ? emps[11] : emps[6 + Math.floor(r() * 194)];
+    const start = Math.floor(r() * 40) - 20;
+    out.push({ id: `NOV-${pad(i)}`, employeeId: e.id, type: NOV_TYPES[Math.floor(r() * 4)], from: day(start), to: day(start + 1 + Math.floor(r() * 5)), state: flow(r()) });
+  }
+  return out;
+}
+
+const DOC_TYPES = ["Contrato", "Hoja de vida", "Certificado de estudios", "Examen médico", "Afiliación seguridad social"];
+export function seedDocuments(emps: Employee[]): HrDocument[] {
+  const r = rng(23);
+  return emps.flatMap((e, i) => {
+    const n = 1 + Math.floor(r() * 2);
+    return Array.from({ length: n }, (_, k) => {
+      const type = DOC_TYPES[Math.floor(r() * DOC_TYPES.length)];
+      const exp = type === "Examen médico" || type === "Contrato" ? day(Math.floor(r() * 200) - 20) : null;
+      return { id: `DOC-${i}-${k}`, employeeId: e.id, type, fileName: `${type.toLowerCase().replace(/ /g, "_")}_${e.id}.pdf`, version: 1, expires: exp };
+    });
+  });
+}
+
+export function seedEvaluations(emps: Employee[]): Evaluation[] {
+  const r = rng(31);
+  return emps.filter((e) => e.status === "Activo" && e.managerId).map((e, i) => {
+    const x = r();
+    return { id: `EVA-${i + 1}`, employeeId: e.id, evaluatorId: e.managerId!, cycle: "Ciclo demo 2026", state: x < 0.4 ? "Pendiente" : x < 0.6 ? "En curso" : "Publicada" };
+  });
+}
+
+export function seedAudit(): AuditEntry[] {
+  return [
+    { id: 3, at: "2026-11-01T16:20:00Z", role: "rrhh", action: "Aprobar", resource: "Vacaciones", detail: "VAC-05 (dato de demostración)" },
+    { id: 2, at: "2026-11-01T14:05:00Z", role: "jefe", action: "Revisar", resource: "Novedad", detail: "NOV-03 (dato de demostración)" },
+    { id: 1, at: "2026-10-31T21:40:00Z", role: "ti", action: "Crear cuenta", resource: "Usuario", detail: "Cuenta demo (dato de demostración)" },
+  ];
 }
