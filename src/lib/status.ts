@@ -4,11 +4,11 @@ export function stateClass(s: ReqState) {
   switch (s) {
     case "Implementado y demostrable":
     case "Probado satisfactoriamente en el prototipo":
-      return "bg-success/15 text-success border-success/30";
+      return "bg-approved/12 text-approved border-approved/30";
     case "Simulado":
       return "bg-info/15 text-info border-info/30";
     case "Pendiente de decisión empresarial":
-      return "bg-warning/25 text-warning-foreground border-warning/40";
+      return "bg-pending/15 text-pending border-pending/30";
     case "No verificable sin backend o infraestructura":
       return "bg-muted text-muted-foreground";
     case "Defecto identificado":
@@ -18,8 +18,8 @@ export function stateClass(s: ReqState) {
 
 export function decClass(s: DecState) {
   return s === "Aprobada"
-    ? "bg-success/15 text-success"
+    ? "bg-approved/12 text-approved"
     : s === "En revisión"
       ? "bg-info/15 text-info"
-      : "bg-warning/25 text-warning-foreground";
+      : "bg-pending/15 text-pending";
 }
