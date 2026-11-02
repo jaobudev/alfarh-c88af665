@@ -10,33 +10,193 @@
 
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
+import { Route as DecisionesRouteImport } from './routes/decisiones'
+import { Route as DesempenoRouteImport } from './routes/desempeno'
+import { Route as DocumentosRouteImport } from './routes/documentos'
+import { Route as EmpleadosRouteImport } from './routes/empleados'
+import { Route as NovedadesRouteImport } from './routes/novedades'
+import { Route as ReportesRouteImport } from './routes/reportes'
+import { Route as TrazabilidadRouteImport } from './routes/trazabilidad'
+import { Route as VacacionesRouteImport } from './routes/vacaciones'
+import { Route as PlataformaAuditoriaRouteImport } from './routes/plataforma/auditoria'
+import { Route as PlataformaConfiguracionRouteImport } from './routes/plataforma/configuracion'
+import { Route as PlataformaPermisosRouteImport } from './routes/plataforma/permisos'
+import { Route as PlataformaUsuariosRouteImport } from './routes/plataforma/usuarios'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
   path: '/',
   getParentRoute: () => rootRouteImport,
 } as any)
+const DecisionesRoute = DecisionesRouteImport.update({
+  id: '/decisiones',
+  path: '/decisiones',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const DesempenoRoute = DesempenoRouteImport.update({
+  id: '/desempeno',
+  path: '/desempeno',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const DocumentosRoute = DocumentosRouteImport.update({
+  id: '/documentos',
+  path: '/documentos',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const EmpleadosRoute = EmpleadosRouteImport.update({
+  id: '/empleados',
+  path: '/empleados',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const NovedadesRoute = NovedadesRouteImport.update({
+  id: '/novedades',
+  path: '/novedades',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ReportesRoute = ReportesRouteImport.update({
+  id: '/reportes',
+  path: '/reportes',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const TrazabilidadRoute = TrazabilidadRouteImport.update({
+  id: '/trazabilidad',
+  path: '/trazabilidad',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const VacacionesRoute = VacacionesRouteImport.update({
+  id: '/vacaciones',
+  path: '/vacaciones',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const PlataformaAuditoriaRoute = PlataformaAuditoriaRouteImport.update({
+  id: '/plataforma/auditoria',
+  path: '/plataforma/auditoria',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const PlataformaConfiguracionRoute = PlataformaConfiguracionRouteImport.update({
+  id: '/plataforma/configuracion',
+  path: '/plataforma/configuracion',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const PlataformaPermisosRoute = PlataformaPermisosRouteImport.update({
+  id: '/plataforma/permisos',
+  path: '/plataforma/permisos',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const PlataformaUsuariosRoute = PlataformaUsuariosRouteImport.update({
+  id: '/plataforma/usuarios',
+  path: '/plataforma/usuarios',
+  getParentRoute: () => rootRouteImport,
+} as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
+  '/decisiones': typeof DecisionesRoute
+  '/desempeno': typeof DesempenoRoute
+  '/documentos': typeof DocumentosRoute
+  '/empleados': typeof EmpleadosRoute
+  '/novedades': typeof NovedadesRoute
+  '/reportes': typeof ReportesRoute
+  '/trazabilidad': typeof TrazabilidadRoute
+  '/vacaciones': typeof VacacionesRoute
+  '/plataforma/auditoria': typeof PlataformaAuditoriaRoute
+  '/plataforma/configuracion': typeof PlataformaConfiguracionRoute
+  '/plataforma/permisos': typeof PlataformaPermisosRoute
+  '/plataforma/usuarios': typeof PlataformaUsuariosRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
+  '/decisiones': typeof DecisionesRoute
+  '/desempeno': typeof DesempenoRoute
+  '/documentos': typeof DocumentosRoute
+  '/empleados': typeof EmpleadosRoute
+  '/novedades': typeof NovedadesRoute
+  '/reportes': typeof ReportesRoute
+  '/trazabilidad': typeof TrazabilidadRoute
+  '/vacaciones': typeof VacacionesRoute
+  '/plataforma/auditoria': typeof PlataformaAuditoriaRoute
+  '/plataforma/configuracion': typeof PlataformaConfiguracionRoute
+  '/plataforma/permisos': typeof PlataformaPermisosRoute
+  '/plataforma/usuarios': typeof PlataformaUsuariosRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
+  '/decisiones': typeof DecisionesRoute
+  '/desempeno': typeof DesempenoRoute
+  '/documentos': typeof DocumentosRoute
+  '/empleados': typeof EmpleadosRoute
+  '/novedades': typeof NovedadesRoute
+  '/reportes': typeof ReportesRoute
+  '/trazabilidad': typeof TrazabilidadRoute
+  '/vacaciones': typeof VacacionesRoute
+  '/plataforma/auditoria': typeof PlataformaAuditoriaRoute
+  '/plataforma/configuracion': typeof PlataformaConfiguracionRoute
+  '/plataforma/permisos': typeof PlataformaPermisosRoute
+  '/plataforma/usuarios': typeof PlataformaUsuariosRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
-  fullPaths: '/'
+  fullPaths:
+    | '/'
+    | '/decisiones'
+    | '/desempeno'
+    | '/documentos'
+    | '/empleados'
+    | '/novedades'
+    | '/reportes'
+    | '/trazabilidad'
+    | '/vacaciones'
+    | '/plataforma/auditoria'
+    | '/plataforma/configuracion'
+    | '/plataforma/permisos'
+    | '/plataforma/usuarios'
   fileRoutesByTo: FileRoutesByTo
-  to: '/'
-  id: '__root__' | '/'
+  to:
+    | '/'
+    | '/decisiones'
+    | '/desempeno'
+    | '/documentos'
+    | '/empleados'
+    | '/novedades'
+    | '/reportes'
+    | '/trazabilidad'
+    | '/vacaciones'
+    | '/plataforma/auditoria'
+    | '/plataforma/configuracion'
+    | '/plataforma/permisos'
+    | '/plataforma/usuarios'
+  id:
+    | '__root__'
+    | '/'
+    | '/decisiones'
+    | '/desempeno'
+    | '/documentos'
+    | '/empleados'
+    | '/novedades'
+    | '/reportes'
+    | '/trazabilidad'
+    | '/vacaciones'
+    | '/plataforma/auditoria'
+    | '/plataforma/configuracion'
+    | '/plataforma/permisos'
+    | '/plataforma/usuarios'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
+  DecisionesRoute: typeof DecisionesRoute
+  DesempenoRoute: typeof DesempenoRoute
+  DocumentosRoute: typeof DocumentosRoute
+  EmpleadosRoute: typeof EmpleadosRoute
+  NovedadesRoute: typeof NovedadesRoute
+  ReportesRoute: typeof ReportesRoute
+  TrazabilidadRoute: typeof TrazabilidadRoute
+  VacacionesRoute: typeof VacacionesRoute
+  PlataformaAuditoriaRoute: typeof PlataformaAuditoriaRoute
+  PlataformaConfiguracionRoute: typeof PlataformaConfiguracionRoute
+  PlataformaPermisosRoute: typeof PlataformaPermisosRoute
+  PlataformaUsuariosRoute: typeof PlataformaUsuariosRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -48,11 +208,107 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof IndexRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/decisiones': {
+      id: '/decisiones'
+      path: '/decisiones'
+      fullPath: '/decisiones'
+      preLoaderRoute: typeof DecisionesRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/desempeno': {
+      id: '/desempeno'
+      path: '/desempeno'
+      fullPath: '/desempeno'
+      preLoaderRoute: typeof DesempenoRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/documentos': {
+      id: '/documentos'
+      path: '/documentos'
+      fullPath: '/documentos'
+      preLoaderRoute: typeof DocumentosRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/empleados': {
+      id: '/empleados'
+      path: '/empleados'
+      fullPath: '/empleados'
+      preLoaderRoute: typeof EmpleadosRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/novedades': {
+      id: '/novedades'
+      path: '/novedades'
+      fullPath: '/novedades'
+      preLoaderRoute: typeof NovedadesRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/reportes': {
+      id: '/reportes'
+      path: '/reportes'
+      fullPath: '/reportes'
+      preLoaderRoute: typeof ReportesRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/trazabilidad': {
+      id: '/trazabilidad'
+      path: '/trazabilidad'
+      fullPath: '/trazabilidad'
+      preLoaderRoute: typeof TrazabilidadRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/vacaciones': {
+      id: '/vacaciones'
+      path: '/vacaciones'
+      fullPath: '/vacaciones'
+      preLoaderRoute: typeof VacacionesRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/plataforma/auditoria': {
+      id: '/plataforma/auditoria'
+      path: '/plataforma/auditoria'
+      fullPath: '/plataforma/auditoria'
+      preLoaderRoute: typeof PlataformaAuditoriaRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/plataforma/configuracion': {
+      id: '/plataforma/configuracion'
+      path: '/plataforma/configuracion'
+      fullPath: '/plataforma/configuracion'
+      preLoaderRoute: typeof PlataformaConfiguracionRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/plataforma/permisos': {
+      id: '/plataforma/permisos'
+      path: '/plataforma/permisos'
+      fullPath: '/plataforma/permisos'
+      preLoaderRoute: typeof PlataformaPermisosRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/plataforma/usuarios': {
+      id: '/plataforma/usuarios'
+      path: '/plataforma/usuarios'
+      fullPath: '/plataforma/usuarios'
+      preLoaderRoute: typeof PlataformaUsuariosRouteImport
+      parentRoute: typeof rootRouteImport
+    }
   }
 }
 
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
+  DecisionesRoute: DecisionesRoute,
+  DesempenoRoute: DesempenoRoute,
+  DocumentosRoute: DocumentosRoute,
+  EmpleadosRoute: EmpleadosRoute,
+  NovedadesRoute: NovedadesRoute,
+  ReportesRoute: ReportesRoute,
+  TrazabilidadRoute: TrazabilidadRoute,
+  VacacionesRoute: VacacionesRoute,
+  PlataformaAuditoriaRoute: PlataformaAuditoriaRoute,
+  PlataformaConfiguracionRoute: PlataformaConfiguracionRoute,
+  PlataformaPermisosRoute: PlataformaPermisosRoute,
+  PlataformaUsuariosRoute: PlataformaUsuariosRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)
