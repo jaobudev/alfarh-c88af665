@@ -11,6 +11,7 @@
 
 ## Project rules
 - All app data lives in the in-memory store (`src/store/`, Context + reducer) seeded deterministically; never add a backend, Lovable Cloud, localStorage or sessionStorage — the client requires reset-on-reload demo behavior.
+- Define the shared React store context in `src/store/context.ts`, separate from reducer/provider updates, so hot reload cannot split provider and consumer context identities; this module must not hold application state.
 - Every state change goes through the reducer and appends an audit entry, so the transversal audit log stays complete.
 - M1–M4 domain commands are validated in `src/store/hr-domain.ts` and dispatched through the root reducer; UI controls cannot bypass role, scope, validation, or audit rules.
 - Versioned documents and workflow records use `state.hr`; legacy summary collections are updated together for dashboard compatibility, without duplicating employee master data.
