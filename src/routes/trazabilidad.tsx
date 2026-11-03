@@ -25,7 +25,7 @@ export const Route = createFileRoute("/trazabilidad")({
 function toCsv(rows: Record<string, string>[]) {
   const keys = Object.keys(rows[0] ?? {});
   const esc = (v: string) => `"${String(v).replace(/"/g, '""')}"`;
-  return [keys.join(","), ...rows.map((r) => keys.map((k) => esc(r[k])).join(","))].join("\n");
+  return [keys.join(","), ...rows.map((r) => keys.map((k) => esc(r[k] ?? "")).join(","))].join("\n");
 }
 
 function Trazabilidad() {

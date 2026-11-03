@@ -25,7 +25,7 @@ export function canAccess(role: RoleId, pathname: string): boolean {
   const key = Object.keys(ROUTE_ACCESS)
     .filter((k) => (k === "/" ? pathname === "/" : pathname === k || pathname.startsWith(k + "/")))
     .sort((a, b) => b.length - a.length)[0];
-  return key ? ROUTE_ACCESS[key].includes(role) : true;
+  return key ? (ROUTE_ACCESS[key] ?? []).includes(role) : true;
 }
 
 export const DEMO_USERS: Record<RoleId, { name: string; employeeId: string | null }> = {

@@ -53,6 +53,8 @@ export const NAV = [
   },
 ] as const;
 
+type NavItem = (typeof NAV)[number]["items"][number];
+
 function AppSidebar() {
   const { state } = useStore();
   const { setOpenMobile } = useSidebar();
@@ -70,7 +72,7 @@ function AppSidebar() {
       </SidebarHeader>
       <SidebarContent>
         {NAV.map((g) => {
-          const items = g.items.filter((it) => canAccess(state.role, it.to));
+          const items = (g.items as readonly NavItem[]).filter((it) => canAccess(state.role, it.to));
           if (!items.length) return null;
           return (
             <SidebarGroup key={g.group}>
@@ -105,7 +107,7 @@ function GlobalSearch() {
   const results = useMemo(() => {
     if (q.trim().length < 2) return [];
     const t = q.toLowerCase();
-    const pages = NAV.flatMap((g) => g.items)
+    const pages = NAV.flatMap((g) => [...g.items] as NavItem[])
       .filter((it) => canAccess(state.role, it.to) && it.label.toLowerCase().includes(t))
       .map((it) => ({ key: it.to, label: it.label, hint: "Página", to: it.to }));
     const ids = scopedEmployeeIds(state);
