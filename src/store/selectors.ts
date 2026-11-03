@@ -40,7 +40,7 @@ export function alertsFor(s: State): Alert[] {
   const ids = scopedEmployeeIds(s);
   const out: Alert[] = [];
   if (s.role === "ti") {
-    out.push({ id: "ti-dec09", text: "DEC-09 (sesiones y contraseñas) sigue pendiente", to: "/decisiones" });
+    out.push({ id: "ti-dec09", text: "DEC-01–DEC-14 aprobadas; controles técnicos de demostración disponibles", to: "/plataforma/configuracion" });
     return out;
   }
   if (s.role === "direccion") {

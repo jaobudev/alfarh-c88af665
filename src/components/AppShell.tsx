@@ -41,7 +41,7 @@ export const NAV = [
       { to: "/plataforma/permisos", label: "Roles y permisos", icon: ShieldCheck },
       { to: "/plataforma/catalogos", label: "Catálogos", icon: BookMarked },
       { to: "/plataforma/auditoria", label: "Bitácora", icon: History },
-      { to: "/plataforma/configuracion", label: "Parámetros pendientes", icon: Settings },
+      { to: "/plataforma/configuracion", label: "Configuración y control", icon: Settings },
     ],
   },
   {

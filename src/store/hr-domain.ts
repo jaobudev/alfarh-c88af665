@@ -1,6 +1,7 @@
 import type { State } from './store';
 import type { Employee, RoleId } from './types';
 import { DEMO_TODAY, DEMO_USERS, canAccess } from './access';
+import { seedSuite } from './suite-domain';
 import type { Balance, Catalogs, EmployeeInput, HrCommand, HrData, NegativeResult, VacationRecord, Workflow, WorkflowEvent } from './hr-types';
 
 export const DEFAULT_CATALOGS: Catalogs = {
@@ -15,7 +16,7 @@ export const DEFAULT_CATALOGS: Catalogs = {
 
 export function seedHr(employees: Employee[], documents: State['documents']): HrData {
   return {
-    catalogs: structuredClone(DEFAULT_CATALOGS), movements: {}, employeeTypes: Object.fromEntries(employees.map(e => [e.id, 'DEMO'])), terminationDates: {},
+    suite: seedSuite(employees), catalogs: structuredClone(DEFAULT_CATALOGS), movements: {}, employeeTypes: Object.fromEntries(employees.map(e => [e.id, 'DEMO'])), terminationDates: Object.fromEntries(employees.filter(e => e.status === 'Inactivo').map(e => [e.id, '2026-10-20'])),
     documents: [...documents, { id: 'DOC-RESTRICTED-DEMO', employeeId: 'E012', type: 'Examen médico', fileName: 'constancia-sintetica.pdf', version: 1, expires: null }].map(d => ({ id: d.id, employeeId: d.employeeId, type: d.type, versions: [{ version: 1, fileName: d.fileName, expires: d.expires, at: `${DEMO_TODAY}T08:00:00Z`, user: 'Semilla ficticia', restricted: d.type === 'Examen médico', status: 'Vigente', size: 0 }] })),
     documentAlerts: [], simulationDate: DEMO_TODAY, imports: [], negativeResults: [],
     balances: Object.fromEntries(employees.map(e => [e.id, { recognized: 20, adjustments: 2, enjoyed: 5, compensated: 0 }])),

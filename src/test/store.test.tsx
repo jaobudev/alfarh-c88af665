@@ -5,10 +5,10 @@ describe("estado en memoria", () => {
   it("siembra 200 empleados ficticios", () => {
     expect(initialState().employees).toHaveLength(200);
   });
-  it("registra DEC-01 a DEC-14 como pendientes", () => {
+  it("registra DEC-01 a DEC-14 aprobadas por Jair Otero", () => {
     const d = initialState().decisions;
     expect(d.map((x) => x.code)).toEqual(Array.from({ length: 14 }, (_, i) => `DEC-${String(i + 1).padStart(2, "0")}`));
-    expect(d.every((x) => x.state === "Pendiente")).toBe(true);
+    expect(d.every((x) => x.state === "Aprobada" && x.owner === 'Jair Otero')).toBe(true);
   });
   it("incluye las 24 historias y AT-01 a AT-07", () => {
     expect(initialState().requirements).toHaveLength(31);

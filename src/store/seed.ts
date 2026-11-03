@@ -116,9 +116,9 @@ export function seedDecisions(): Decision[] {
   return DECS.map((topic, i) => ({
     code: `DEC-${String(i + 1).padStart(2, "0")}`,
     topic,
-    state: "Pendiente",
-    owner: "Por asignar",
-    notes: "",
+    state: "Aprobada",
+    owner: "Jair Otero",
+    notes: "Aprobada por instrucción del 2026-11-03 para el prototipo. Parámetros no documentados siguen ilustrativos; no acredita validación empresarial, ejecución real ni firmas.",
     demoValue: "",
   }));
 }
@@ -177,6 +177,7 @@ export function seedEvaluations(emps: Employee[]): Evaluation[] {
 
 export function seedAudit(): AuditEntry[] {
   return [
+    { id: 4, at: "2026-11-03T01:02:00Z", role: "rrhh", action: "Aprobación por instrucción", resource: "DEC-01–DEC-14", detail: "Jair Otero · todas las DEC pendientes aprobadas para el prototipo" },
     { id: 3, at: "2026-11-01T16:20:00Z", role: "rrhh", action: "Aprobar", resource: "Vacaciones", detail: "VAC-05 (dato de demostración)" },
     { id: 2, at: "2026-11-01T14:05:00Z", role: "jefe", action: "Revisar", resource: "Novedad", detail: "NOV-03 (dato de demostración)" },
     { id: 1, at: "2026-10-31T21:40:00Z", role: "ti", action: "Crear cuenta", resource: "Usuario", detail: "Cuenta demo (dato de demostración)" },
