@@ -129,7 +129,7 @@ export function applyHr(s: State, c: HrCommand): State {
       const old = s.employees.find(e => e.id === c.employee.id);
       const { documentType, endDate, ...employee } = c.employee;
       const movements = { ...s.hr.movements };
-      if (old) movements[old.id] = [...(movements[old.id] ?? []), ...(['position', 'area', 'status'] as const).filter(field => old[field] !== employee[field]).map(field => ({ at: new Date().toISOString(), role: s.role, user: DEMO_USERS[s.role].name, field, before: old[field], after: employee[field] }))];
+      if (old) movements[old.id] = [...(movements[old.id] ?? []), ...(['position', 'area', 'status', 'contract'] as const).filter(field => old[field] !== employee[field]).map(field => ({ at: new Date().toISOString(), role: s.role, user: DEMO_USERS[s.role].name, field, before: old[field], after: employee[field] }))];
       return success({ movements, employeeTypes: { ...s.hr.employeeTypes, [employee.id]: documentType }, terminationDates: { ...s.hr.terminationDates, [employee.id]: endDate } }, old ? 'Ficha actualizada; historial conservado' : 'Trabajador registrado', { employees: old ? s.employees.map(e => e.id === employee.id ? employee : e) : [...s.employees, employee] });
     }
     case 'importEmployees': {
