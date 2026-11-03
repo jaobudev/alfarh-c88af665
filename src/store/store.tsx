@@ -1,5 +1,5 @@
 import { createContext, useContext, useReducer, type ReactNode } from "react";
-import { seedAudit, seedDecisions, seedDocuments, seedEmployees, seedEvaluations, seedNovelties, seedRequirements, seedVacations } from "./seed";
+import { seedAudit, seedDecisions, seedDocuments, seedEmployees, seedNovelties, seedRequirements, seedVacations } from "./seed";
 import type { AuditEntry, Decision, Employee, Evaluation, HrDocument, Novelty, Requirement, RoleId, VacationRequest } from "./types";
 import type { HrCommand, HrData } from './hr-types';
 import { applyHr, commandAudit, seedHr } from './hr-domain';
@@ -22,6 +22,7 @@ export interface State {
 }
 
 type Action =
+  | { type: 'traceabilityExport'; filters: string }
   | { type: 'suite'; command: SuiteCommand }
   | { type: 'hr'; command: HrCommand }
   | { type: "setRole"; role: RoleId }
@@ -38,6 +39,8 @@ function audit(s: State, action: string, resource: string, detail: string): Audi
 
 export function reducer(s: State, a: Action): State {
   switch (a.type) {
+    case 'traceabilityExport':
+      return { ...s, audit: audit(s, 'Exportar CSV de trazabilidad', 'Requisitos', a.filters) };
     case 'suite': {
       const next = applySuite(s, a.command);
       const detail = a.command.kind === 'reportAccess' ? `${a.command.action}; ${a.command.report}; ${a.command.filters.from}/${a.command.filters.to}; corte ${a.command.filters.cutoff}; área ${a.command.filters.area || 'Todas'}; contrato ${a.command.filters.contract || 'Todos'}` : a.command.kind;
@@ -79,7 +82,7 @@ export function initialState(): State {
     vacations: hr.vacations.map(v => ({ id: v.id, employeeId: v.employeeId, from: v.from, to: v.to, days: v.days, state: 'Pendiente' })),
     novelties: hr.novelties.map(n => ({ id: n.id, employeeId: n.employeeId, type: n.type, from: n.from, to: n.to, state: 'Pendiente' })),
     documents: seedDocuments(employees),
-    evaluations: seedEvaluations(employees),
+    evaluations: hr.suite.evaluations.map(e => ({ id: e.id, employeeId: e.employeeId, evaluatorId: e.evaluatorId, cycle: hr.suite.cycles.find(c => c.id === e.cycleId)?.name ?? e.cycleId, state: e.published ? 'Publicada' : 'En curso' })),
     readAlerts: [],
     requirements: seedRequirements(),
     decisions: seedDecisions(),

@@ -10,6 +10,7 @@ export interface SuiteData { cycles: Cycle[]; evaluations: EvaluationRecord[]; r
 export type SuiteCommand =
   | { kind: 'saveCycle'; cycle: Cycle }
   | { kind: 'cycleState'; id: string; state: Cycle['state'] }
+  | { kind: 'evaluationAccess'; id: string }
   | { kind: 'saveEvaluation'; id: string; scores: number[]; observations: string }
   | { kind: 'evaluationState'; id: string; action: 'publish' | 'close' | 'reopen'; reason: string }
   | { kind: 'performanceTests' }
