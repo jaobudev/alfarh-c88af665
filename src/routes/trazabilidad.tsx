@@ -48,7 +48,7 @@ function Trazabilidad() {
   );
 
   const exportCsv = () => {
-    dispatch({ type: 'markAlertsRead', ids: [] });
+    dispatch({ type: 'traceabilityExport', filters: `Módulo ${mod}; estado ${st}; ${rows.length} requisitos` });
     const blob = new Blob(["\ufeff" + toCsv(rows as unknown as Record<string, string>[])], { type: "text/csv" });
     const a = document.createElement("a");
     a.href = URL.createObjectURL(blob);

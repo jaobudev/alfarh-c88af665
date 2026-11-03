@@ -22,6 +22,7 @@ export interface State {
 }
 
 type Action =
+  | { type: 'traceabilityExport'; filters: string }
   | { type: 'suite'; command: SuiteCommand }
   | { type: 'hr'; command: HrCommand }
   | { type: "setRole"; role: RoleId }
@@ -38,6 +39,8 @@ function audit(s: State, action: string, resource: string, detail: string): Audi
 
 export function reducer(s: State, a: Action): State {
   switch (a.type) {
+    case 'traceabilityExport':
+      return { ...s, audit: audit(s, 'Exportar CSV de trazabilidad', 'Requisitos', a.filters) };
     case 'suite': {
       const next = applySuite(s, a.command);
       const detail = a.command.kind === 'reportAccess' ? `${a.command.action}; ${a.command.report}; ${a.command.filters.from}/${a.command.filters.to}; corte ${a.command.filters.cutoff}; área ${a.command.filters.area || 'Todas'}; contrato ${a.command.filters.contract || 'Todos'}` : a.command.kind;
