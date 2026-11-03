@@ -47,7 +47,7 @@ export function employeeErrors(s: State, e: EmployeeInput, staged: EmployeeInput
   const vals = e as unknown as Record<string, unknown>;
   s.hr.catalogs.requiredEmployee.forEach(field => { if (!String(vals[field] ?? '').trim()) errors.push(`Campo obligatorio: ${field}`); });
   if (s.employees.some(x => x.id !== e.id && (s.hr.employeeTypes[x.id] ?? 'DEMO') === e.documentType && x.document.trim().toUpperCase() === e.document.trim().toUpperCase()) || staged.some(x => x.documentType === e.documentType && x.document.trim().toUpperCase() === e.document.trim().toUpperCase())) errors.push('Tipo y número de documento duplicados');
-  if (!validDate(e.hireDate) || e.hireDate > s.hr.simulationDate || (e.endDate && (!validDate(e.endDate) || e.endDate < e.hireDate))) errors.push('Fechas laborales incoherentes');
+  if ((e.hireDate && (!validDate(e.hireDate) || e.hireDate > s.hr.simulationDate)) || (e.endDate && (!validDate(e.endDate) || (e.hireDate && e.endDate < e.hireDate)))) errors.push('Fechas laborales incoherentes');
   const c = s.hr.catalogs;
   if ((e.documentType && !c.identificationTypes.includes(e.documentType)) || (e.area && !c.areas.includes(e.area)) || (e.position && !c.positions.includes(e.position)) || (e.contract && !c.contracts.includes(e.contract)) || !['Activo', 'Inactivo'].includes(e.status)) errors.push('Valor fuera de catálogo');
   if (e.managerId && (e.managerId === e.id || !s.employees.some(x => x.id === e.managerId))) errors.push('Jefatura inválida');
@@ -219,7 +219,7 @@ export function applyHr(s: State, c: HrCommand): State {
       if (c.state !== 'Radicada' && !canManage(s, n.employeeId)) return fail('Acceso denegado: responsable no autorizado');
       if (['Rechazada', 'Corrección'].includes(c.state) && !c.reason.trim()) return fail('Motivo de decisión requerido (sin información clínica)');
       const config = s.hr.catalogs.noveltyTypes.find(t => t.name === n.type);
-      if (!config || !validDate(n.from) || !validDate(n.to) || n.to < n.from || (config.support && !n.support) || (config.reason && !n.reason)) return fail('Corrija los campos y soportes requeridos antes de continuar');
+      if (['Radicada', 'En revisión', 'Aprobada'].includes(c.state) && (!config || !validDate(n.from) || !validDate(n.to) || n.to < n.from || (config.support && !n.support) || (config.reason && !n.reason))) return fail('Corrija los campos y soportes requeridos antes de continuar');
       if (c.state === 'Aprobada') {
         const collision = s.hr.novelties.some(x => x.id !== n.id && x.employeeId === n.employeeId && !['Rechazada', 'Cancelada', 'Borrador'].includes(x.state) && overlaps(x, n));
         if (collision) return fail(s.hr.catalogs.noveltyOverlap === 'pending' ? 'Solapamiento pendiente DEC-06: configure regla antes de aprobar' : 'Solapamiento bloqueado por regla de demostración');
