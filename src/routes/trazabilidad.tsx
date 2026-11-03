@@ -48,6 +48,7 @@ function Trazabilidad() {
   );
 
   const exportCsv = () => {
+    dispatch({ type: 'markAlertsRead', ids: [] });
     const blob = new Blob(["\ufeff" + toCsv(rows as unknown as Record<string, string>[])], { type: "text/csv" });
     const a = document.createElement("a");
     a.href = URL.createObjectURL(blob);
@@ -96,13 +97,13 @@ function Trazabilidad() {
                 <TableCell className="text-xs text-muted-foreground">{r.criterion}</TableCell>
                 <TableCell className="whitespace-nowrap font-mono text-xs">{r.testCase}</TableCell>
                 <TableCell>
-                  <Select value={r.state} onValueChange={(v) => dispatch({ type: "updateRequirement", code: r.code, patch: { state: v as ReqState } })}>
+                  <Select disabled={!['ti','rrhh'].includes(state.role)} value={r.state} onValueChange={(v) => dispatch({ type: "updateRequirement", code: r.code, patch: { state: v as ReqState } })}>
                     <SelectTrigger className={`h-auto min-h-8 w-60 whitespace-normal text-left text-xs ${stateClass(r.state)}`}><SelectValue /></SelectTrigger>
                     <SelectContent>{REQ_STATES.map((s) => <SelectItem key={s} value={s}>{s}</SelectItem>)}</SelectContent>
                   </Select>
                 </TableCell>
                 <TableCell>
-                  <Input className="h-8 w-44 text-xs" placeholder="Agregar evidencia" value={r.evidence}
+                  <Input disabled={!['ti','rrhh'].includes(state.role)} className="h-8 w-44 text-xs" placeholder="Agregar evidencia" value={r.evidence}
                     onChange={(e) => dispatch({ type: "updateRequirement", code: r.code, patch: { evidence: e.target.value } })} />
                 </TableCell>
                 <TableCell className="min-w-48 text-xs text-muted-foreground">{r.limitation}</TableCell>
