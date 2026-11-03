@@ -1,5 +1,6 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { Novelties } from '@/components/hr/Workflows';
+import { SourceHours } from '@/components/hr/SourceHours';
 
 export const Route = createFileRoute("/novedades")({
   head: () => ({
@@ -12,5 +13,5 @@ export const Route = createFileRoute("/novedades")({
       { property: "og:description", content: "M4 · Gestión de novedades — prototipo de gestión de RR. HH." },
     ],
   }),
-  component: Novelties,
+  component: () => <><Novelties /><SourceHours /></>,
 });
