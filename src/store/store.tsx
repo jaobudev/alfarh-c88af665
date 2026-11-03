@@ -60,18 +60,19 @@ export function reducer(s: State, a: Action): State {
 
 export function initialState(): State {
   const employees = seedEmployees();
+  const hr = seedHr(employees, seedDocuments(employees));
   return {
     role: "rrhh",
     employees,
-    vacations: seedVacations(employees),
-    novelties: seedNovelties(employees),
+    vacations: hr.vacations.map(v => ({ id: v.id, employeeId: v.employeeId, from: v.from, to: v.to, days: v.days, state: 'Pendiente' })),
+    novelties: hr.novelties.map(n => ({ id: n.id, employeeId: n.employeeId, type: n.type, from: n.from, to: n.to, state: 'Pendiente' })),
     documents: seedDocuments(employees),
     evaluations: seedEvaluations(employees),
     readAlerts: [],
     requirements: seedRequirements(),
     decisions: seedDecisions(),
     audit: seedAudit(),
-    hr: seedHr(employees, seedDocuments(employees)),
+    hr,
   };
 }
 

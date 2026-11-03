@@ -1,5 +1,6 @@
 import { DEMO_TODAY, DEMO_USERS } from "./access";
 import type { State } from "./store";
+import { documentAllowed } from './hr-domain';
 
 /** Employee ids whose individual records the current profile may see; null = aggregate only / none. */
 export function scopedEmployeeIds(s: State): Set<string> | null {
@@ -18,8 +19,8 @@ export function dashboardMetrics(s: State) {
   const ids = scopedEmployeeIds(s);
   const inScope = <T extends { employeeId: string }>(xs: T[]) => (ids ? xs.filter((x) => ids.has(x.employeeId)) : xs);
   const emps = ids ? s.employees.filter((e) => ids.has(e.id)) : s.employees;
-  const vac = inScope(s.vacations).filter((v) => v.state === "Pendiente").length;
-  const nov = inScope(s.novelties).filter((n) => n.state === "Pendiente").length;
+  const vac = inScope(s.hr.vacations).filter((v) => ['Radicada', 'En revisión'].includes(v.state)).length;
+  const nov = inScope(s.hr.novelties).filter((n) => ['Radicada', 'En revisión', 'Corrección'].includes(n.state)).length;
   const docs = inScope(s.documents).filter((d) => d.expires && daysUntil(d.expires) >= 0 && daysUntil(d.expires) <= 30).length;
   const evals = inScope(s.evaluations).filter((e) => e.state !== "Publicada").length;
   return {
@@ -47,6 +48,8 @@ export function alertsFor(s: State): Alert[] {
     return out;
   }
   const inScope = <T extends { employeeId: string }>(xs: T[]) => xs.filter((x) => ids?.has(x.employeeId));
+  s.hr.documentAlerts.filter(a => documentAllowed(s, a.employeeId, a.documentId, a.version, 'view')).forEach(a => out.push({ id: a.id, text: `${a.documentId} v${a.version} · hito ${a.milestone} días · ${a.generated}`, to: '/documentos' }));
+  inScope(s.hr.events).forEach(e => out.push({ id: e.id, text: e.text, to: '/vacaciones' }));
   inScope(s.vacations).filter((v) => v.state === "Pendiente").slice(0, 3)
     .forEach((v) => out.push({ id: v.id, text: `Solicitud de vacaciones ${v.id} pendiente`, to: "/vacaciones" }));
   inScope(s.novelties).filter((n) => n.state === "Pendiente").slice(0, 3)

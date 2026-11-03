@@ -1,0 +1,18 @@
+import { useState } from 'react';
+import { useStore } from '@/store/store';
+import type { Catalogs as CatalogData } from '@/store/hr-types';
+import { PageHeader } from '@/components/AppShell';
+import { Button } from '@/components/ui/button';
+import { Checkbox } from '@/components/ui/checkbox';
+import { Textarea } from '@/components/ui/textarea';
+import { Choice, Feedback, Field, Notice, sectionTitle } from './Common';
+
+export function Catalogs() {
+  const { state, dispatch } = useStore(); const [draft, setDraft] = useState<CatalogData>(state.hr.catalogs); const allowed = state.role === 'rrhh';
+  return <><PageHeader title="Catálogos y reglas de demostración" subtitle="DEC-01 · DEC-03 · DEC-05 · DEC-06" /><Notice>Valores ilustrativos. Guardar no aprueba decisiones empresariales. Solo RR. HH. configura reglas funcionales.</Notice><form onSubmit={e => { e.preventDefault(); dispatch({ type: 'hr', command: { kind: 'catalog', patch: draft } }); }}>
+    {sectionTitle('Catálogos laborales y documentales')}<div className="grid gap-4 sm:grid-cols-2">{(['identificationTypes', 'areas', 'positions', 'contracts', 'documentTypes'] as const).map(k => <Field key={k} label={({ identificationTypes: 'Tipos de identificación', areas: 'Dependencias', positions: 'Cargos', contracts: 'Contratos', documentTypes: 'Tipos documentales' })[k]}><Textarea aria-label={k} disabled={!allowed} value={draft[k].join('\n')} onChange={e => setDraft(d => ({ ...d, [k]: e.target.value.split('\n') }))} /></Field>)}</div>
+    {sectionTitle('Campos obligatorios configurados · DEC-01')}<div className="grid gap-3 sm:grid-cols-3">{Object.entries({ documentType: 'Tipo de identificación', document: 'Número', name: 'Nombre', position: 'Cargo', area: 'Dependencia', hireDate: 'Ingreso', contract: 'Contrato', status: 'Estado', endDate: 'Retiro', managerId: 'Jefatura' }).map(([key, label]) => <label key={key} className="flex items-center gap-2 text-sm"><Checkbox disabled={!allowed} checked={draft.requiredEmployee.includes(key)} onCheckedChange={v => setDraft(d => ({ ...d, requiredEmployee: v === true ? [...d.requiredEmployee, key] : d.requiredEmployee.filter(f => f !== key) }))} />{label}</label>)}</div>
+    {sectionTitle('Novedades · campos por tipo · DEC-06')}<div className="grid gap-4 sm:grid-cols-3">{draft.noveltyTypes.map((t, i) => <div className="border-l-2 pl-4" key={t.name}><h3 className="mb-3 font-semibold">{t.name}</h3>{(['reason', 'support'] as const).map(key => <label key={key} className="mb-3 flex items-center gap-2 text-sm"><Checkbox disabled={!allowed || (t.name === 'Incapacidad' && key === 'reason')} checked={t[key]} onCheckedChange={v => setDraft(d => ({ ...d, noveltyTypes: d.noveltyTypes.map((n, j) => j === i ? { ...n, [key]: v === true } : n) }))} />{key === 'reason' ? 'Motivo ficticio requerido' : 'Soporte ficticio requerido'}</label>)}</div>)}</div>
+    {sectionTitle('Solapamientos pendientes')}<div className="grid max-w-2xl gap-4 sm:grid-cols-2">{(['vacationOverlap', 'noveltyOverlap'] as const).map(key => <Choice key={key} label={key === 'vacationOverlap' ? 'Vacaciones · DEC-05' : 'Novedades · DEC-06'} value={draft[key]} disabled={!allowed} onChange={v => setDraft(d => ({ ...d, [key]: v }))} options={[{ value: 'pending', label: 'Pendiente: no asumir regla' }, { value: 'block', label: 'Bloquear solapamientos (demo)' }]} />)}</div><Button type="submit" className="mt-6">Guardar configuración ilustrativa</Button><Feedback />
+  </form></>;
+}

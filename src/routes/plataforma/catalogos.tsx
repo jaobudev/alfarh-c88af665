@@ -1,5 +1,5 @@
 import { createFileRoute } from "@tanstack/react-router";
-import { StagePending } from "@/components/AppShell";
+import { Catalogs } from '@/components/hr/Catalogs';
 
 export const Route = createFileRoute("/plataforma/catalogos")({
   head: () => ({
@@ -10,5 +10,5 @@ export const Route = createFileRoute("/plataforma/catalogos")({
       { property: "og:description", content: "Catálogos — prototipo de gestión de RR. HH." },
     ],
   }),
-  component: () => <StagePending title="Catálogos" stage={8} stories={["HU-TR-04"]} />,
+  component: Catalogs,
 });

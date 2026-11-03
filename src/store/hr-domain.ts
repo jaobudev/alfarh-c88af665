@@ -16,7 +16,7 @@ export const DEFAULT_CATALOGS: Catalogs = {
 export function seedHr(employees: Employee[], documents: State['documents']): HrData {
   return {
     catalogs: structuredClone(DEFAULT_CATALOGS), movements: {}, employeeTypes: Object.fromEntries(employees.map(e => [e.id, 'DEMO'])), terminationDates: {},
-    documents: documents.map(d => ({ id: d.id, employeeId: d.employeeId, type: d.type, versions: [{ version: 1, fileName: d.fileName, expires: d.expires, at: `${DEMO_TODAY}T08:00:00Z`, user: 'Semilla ficticia', restricted: d.type === 'Examen médico', status: 'Vigente', size: 0 }] })),
+    documents: [...documents, { id: 'DOC-RESTRICTED-DEMO', employeeId: 'E012', type: 'Examen médico', fileName: 'constancia-sintetica.pdf', version: 1, expires: null }].map(d => ({ id: d.id, employeeId: d.employeeId, type: d.type, versions: [{ version: 1, fileName: d.fileName, expires: d.expires, at: `${DEMO_TODAY}T08:00:00Z`, user: 'Semilla ficticia', restricted: d.type === 'Examen médico', status: 'Vigente', size: 0 }] })),
     documentAlerts: [], simulationDate: DEMO_TODAY, imports: [], negativeResults: [],
     balances: Object.fromEntries(employees.map(e => [e.id, { recognized: 20, adjustments: 2, enjoyed: 5, compensated: 0 }])),
     vacations: [{ id: 'VAC-DEMO-01', employeeId: 'E012', from: '2026-12-01', to: '2026-12-05', days: 5, state: 'Radicada', history: [{ at: `${DEMO_TODAY}T08:00:00Z`, user: 'Empleado (demo)', state: 'Radicada', reason: 'Solicitud ficticia' }], reserved: false, letter: '', signature: '' }],
@@ -49,7 +49,7 @@ export function employeeErrors(s: State, e: EmployeeInput, staged: EmployeeInput
   if (s.employees.some(x => x.id !== e.id && (s.hr.employeeTypes[x.id] ?? 'DEMO') === e.documentType && x.document.trim().toUpperCase() === e.document.trim().toUpperCase()) || staged.some(x => x.documentType === e.documentType && x.document.trim().toUpperCase() === e.document.trim().toUpperCase())) errors.push('Tipo y número de documento duplicados');
   if (!validDate(e.hireDate) || e.hireDate > s.hr.simulationDate || (e.endDate && (!validDate(e.endDate) || e.endDate < e.hireDate))) errors.push('Fechas laborales incoherentes');
   const c = s.hr.catalogs;
-  if (!c.identificationTypes.includes(e.documentType) || !c.areas.includes(e.area) || !c.positions.includes(e.position) || !c.contracts.includes(e.contract) || !['Activo', 'Inactivo'].includes(e.status)) errors.push('Valor fuera de catálogo');
+  if ((e.documentType && !c.identificationTypes.includes(e.documentType)) || (e.area && !c.areas.includes(e.area)) || (e.position && !c.positions.includes(e.position)) || (e.contract && !c.contracts.includes(e.contract)) || !['Activo', 'Inactivo'].includes(e.status)) errors.push('Valor fuera de catálogo');
   if (e.managerId && (e.managerId === e.id || !s.employees.some(x => x.id === e.managerId))) errors.push('Jefatura inválida');
   return errors;
 }
@@ -65,7 +65,9 @@ export function importRows(s: State, text: string) {
   const results = lines.map((line, i) => {
     const columns = line.split(',');
     const [documentType = '', document = '', name = '', position = '', area = '', hireDate = '', contract = '', status = ''] = columns;
-    const employee: EmployeeInput = { id: `IMP-${s.employees.length + i + 1}`, documentType, document, name, position, area, hireDate, contract, status: status as Employee['status'], managerId: 'E001', endDate: '' };
+    let suffix = s.employees.length + i + 1;
+    while (s.employees.some(e => e.id === `IMP-${suffix}`) || accepted.some(e => e.id === `IMP-${suffix}`)) suffix++;
+    const employee: EmployeeInput = { id: `IMP-${suffix}`, documentType, document, name, position, area, hireDate, contract, status: status as Employee['status'], managerId: 'E001', endDate: '' };
     const errors = columns.length !== 8 ? ['Estructura: se requieren 8 columnas'] : employeeErrors(s, employee, accepted);
     if (!errors.length) accepted.push(employee);
     return { row: i + 1, document, accepted: errors.length === 0, reason: errors.join('; ') || 'Validada' };
@@ -110,7 +112,11 @@ export function applyHr(s: State, c: HrCommand): State {
   switch (c.kind) {
     case 'catalog':
       if (s.role !== 'rrhh') return fail('Acceso denegado: solo RR. HH. configura reglas funcionales de demostración');
-      return success({ catalogs: { ...s.hr.catalogs, ...c.patch } }, 'Configuración ilustrativa actualizada; no aprueba ninguna DEC');
+      {
+        const catalogs = { ...s.hr.catalogs, ...c.patch };
+        if (['areas', 'positions', 'contracts', 'documentTypes', 'identificationTypes'].some(k => { const values = catalogs[k as 'areas']; return !values.length || values.some(v => !v.trim()) || new Set(values).size !== values.length; }) || !['pending', 'block'].includes(catalogs.vacationOverlap) || !['pending', 'block'].includes(catalogs.noveltyOverlap) || catalogs.noveltyTypes.some(t => t.name === 'Incapacidad' && t.reason)) return fail('Catálogo vacío, duplicado o regla inválida');
+        return success({ catalogs }, 'Configuración ilustrativa actualizada; no aprueba ninguna DEC');
+      }
     case 'simulationDate':
       if (s.role !== 'rrhh' || !validDate(c.date)) return fail('Acceso denegado o fecha de simulación inválida');
       if (s.hr.vacations.some(v => v.reserved && v.state === 'Aprobada' && v.from <= c.date)) return fail('Cancele las reservas antes de avanzar hasta su inicio; cierre de disfrute pendiente DEC-05');
@@ -128,7 +134,7 @@ export function applyHr(s: State, c: HrCommand): State {
     case 'importEmployees': {
       if (s.role !== 'rrhh') return fail('Acceso denegado: importación exclusiva de RR. HH.');
       const parsed = importRows(s, c.text);
-      if (parsed.error) return success({ imports: [] }, parsed.error, {} ).hr.error === false ? fail(parsed.error) : s;
+      if (parsed.error) return { ...fail(parsed.error), hr: { ...s.hr, imports: [], message: parsed.error, error: true } };
       const employeeTypes = { ...s.hr.employeeTypes };
       parsed.employees.forEach(e => { employeeTypes[e.id] = e.documentType; });
       return success({ imports: parsed.results, employeeTypes }, `${parsed.employees.length} aceptadas · ${parsed.results.length - parsed.employees.length} rechazadas`, { employees: [...s.employees, ...parsed.employees.map(({ documentType: _type, endDate: _date, ...e }) => e)] });
@@ -160,9 +166,9 @@ export function applyHr(s: State, c: HrCommand): State {
       if (s.role !== 'rrhh') return fail('Acceso denegado: banco de pruebas');
       return success({ negativeResults: negativeScenarios(s) }, '12 escenarios negativos ejecutados sobre la matriz de demostración');
     case 'setBalance': {
-      if (s.role !== 'rrhh' || !inScope(s, c.employeeId) || Object.values(c.balance).some(v => !Number.isFinite(v)) || c.balance.recognized < 0 || c.balance.enjoyed < 0 || c.balance.compensated < 0) return fail('Acceso denegado o componentes inválidos');
+      if (s.role !== 'rrhh' || !inScope(s, c.employeeId) || (['recognized', 'adjustments', 'enjoyed', 'compensated'] as const).some(k => !Number.isFinite(c.balance[k])) || c.balance.recognized < 0 || c.balance.enjoyed < 0 || c.balance.compensated < 0) return fail('Acceso denegado o componentes inválidos');
       const reserved = balanceComponents(s, c.employeeId).reserved;
-      if (balanceFormula(c.balance, reserved) < 0) return fail('Saldo insuficiente: no se permiten saldos negativos');
+      if (!Number.isFinite(balanceFormula(c.balance, reserved)) || balanceFormula(c.balance, reserved) < 0) return fail('Saldo insuficiente: no se permiten saldos negativos');
       return success({ balances: { ...s.hr.balances, [c.employeeId]: c.balance } }, 'Componentes ilustrativos actualizados · DEC-05 pendiente');
     }
     case 'saveVacation': {
@@ -213,7 +219,7 @@ export function applyHr(s: State, c: HrCommand): State {
       if (c.state !== 'Radicada' && !canManage(s, n.employeeId)) return fail('Acceso denegado: responsable no autorizado');
       if (['Rechazada', 'Corrección'].includes(c.state) && !c.reason.trim()) return fail('Motivo de decisión requerido (sin información clínica)');
       const config = s.hr.catalogs.noveltyTypes.find(t => t.name === n.type);
-      if (c.state === 'Radicada' && (!config || (config.support && !n.support) || (config.reason && !n.reason))) return fail('Corrija los campos requeridos antes de radicar');
+      if (!config || !validDate(n.from) || !validDate(n.to) || n.to < n.from || (config.support && !n.support) || (config.reason && !n.reason)) return fail('Corrija los campos y soportes requeridos antes de continuar');
       if (c.state === 'Aprobada') {
         const collision = s.hr.novelties.some(x => x.id !== n.id && x.employeeId === n.employeeId && !['Rechazada', 'Cancelada', 'Borrador'].includes(x.state) && overlaps(x, n));
         if (collision) return fail(s.hr.catalogs.noveltyOverlap === 'pending' ? 'Solapamiento pendiente DEC-06: configure regla antes de aprobar' : 'Solapamiento bloqueado por regla de demostración');
@@ -231,7 +237,7 @@ export function commandAudit(s: State, c: HrCommand, next: State): string {
     return `${c.employee.id} · ${(['position', 'area', 'status'] as const).filter(k => old?.[k] !== c.employee[k]).map(k => `${k}: ${old?.[k] ?? '—'} → ${c.employee[k]}`).join(' · ')}`;
   }
   if (c.kind === 'noveltyTransition') return `${c.id}: ${s.hr.novelties.find(n => n.id === c.id)?.state} → ${c.state}`;
-  if (c.kind === 'saveNovelty') { const old = s.hr.novelties.find(n => n.id === c.id); return `${c.id || 'Nueva novedad'} · trabajador ${c.employeeId} · tipo ${old?.type ?? '—'} → ${c.noveltyType} · periodo ${old?.from ?? '—'}/${old?.to ?? '—'} → ${c.from}/${c.to}`; }
+  if (c.kind === 'saveNovelty') { const old = s.hr.novelties.find(n => n.id === c.id); return `${c.id || 'Nueva novedad'} · trabajador ${c.employeeId} · tipo ${old?.type ?? '—'} → ${c.noveltyType} · periodo ${old?.from ?? '—'}/${old?.to ?? '—'} → ${c.from}/${c.to} · soporte ${old?.support ? 'Registrado' : 'Ausente'} → ${c.support ? 'Registrado' : 'Ausente'} · motivo ${old?.reason ? 'Registrado' : 'Ausente'} → ${c.reason ? 'Registrado' : 'Ausente'}`; }
   if (c.kind === 'vacationTransition') return `${c.id}: ${s.hr.vacations.find(v => v.id === c.id)?.state} → ${c.state}`;
   return `${c.kind} · operación de demostración registrada`;
 }
