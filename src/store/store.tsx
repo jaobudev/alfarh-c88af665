@@ -79,7 +79,7 @@ export function initialState(): State {
     vacations: hr.vacations.map(v => ({ id: v.id, employeeId: v.employeeId, from: v.from, to: v.to, days: v.days, state: 'Pendiente' })),
     novelties: hr.novelties.map(n => ({ id: n.id, employeeId: n.employeeId, type: n.type, from: n.from, to: n.to, state: 'Pendiente' })),
     documents: seedDocuments(employees),
-    evaluations: seedEvaluations(employees),
+    evaluations: hr.suite.evaluations.map(e => ({ id: e.id, employeeId: e.employeeId, evaluatorId: e.evaluatorId, cycle: hr.suite.cycles.find(c => c.id === e.cycleId)?.name ?? e.cycleId, state: e.published ? 'Publicada' : 'En curso' })),
     readAlerts: [],
     requirements: seedRequirements(),
     decisions: seedDecisions(),
