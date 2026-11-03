@@ -68,25 +68,25 @@ const STORIES: { module: Requirement["module"]; story: string; desc: string }[] 
 export function seedRequirements(): Requirement[] {
   const reqs: Requirement[] = STORIES.map((s) => ({
     code: `RQ-${s.story.slice(3)}`,
-    description: s.desc + (['M1', 'M2', 'M3', 'M4'].includes(s.module) ? '' : ' (título provisional)'),
+    description: s.desc,
     module: s.module,
     story: s.story,
-    criterion: ({ 'HU-M1-01': 'AC-01', 'HU-M1-02': 'AC-01', 'HU-M1-03': 'AC-02', 'HU-M2-01': 'AC-03 / AC-04', 'HU-M2-02': 'AC-03', 'HU-M2-03': 'AC-04', 'HU-M3-01': 'AC-05', 'HU-M3-02': 'AC-06', 'HU-M3-03': 'AC-06', 'HU-M4-01': 'AC-07', 'HU-M4-02': 'AC-07 / AC-08', 'HU-M4-03': 'AC-08' } as Record<string, string>)[s.story] ?? 'Por confirmar (AC)',
+    criterion: ({ 'HU-M1-01': 'AC-01', 'HU-M1-02': 'AC-01', 'HU-M1-03': 'AC-02', 'HU-M2-01': 'AC-03 / AC-04', 'HU-M2-02': 'AC-03', 'HU-M2-03': 'AC-04', 'HU-M3-01': 'AC-05', 'HU-M3-02': 'AC-06', 'HU-M3-03': 'AC-06', 'HU-M4-01': 'AC-07', 'HU-M4-02': 'AC-07 / AC-08', 'HU-M4-03': 'AC-08', 'HU-M5-01': 'AC-09', 'HU-M5-02': 'AC-09 / AC-10', 'HU-M5-03': 'AC-10', 'HU-M6-01': 'AC-11', 'HU-M6-02': 'AC-12', 'HU-TR-01': 'AT-01', 'HU-TR-02': 'AT-02', 'HU-TR-03': 'AT-03', 'HU-TR-04': 'AT-04', 'HU-TR-05': 'AT-05', 'HU-TR-06': 'AT-06', 'HU-TR-07': 'AT-07' } as Record<string, string>)[s.story] ?? 'No asignado',
     testCase: `CP-${s.story.slice(3)}`,
-    expected: ['M1', 'M2', 'M3', 'M4'].includes(s.module) ? `${s.desc}; conforme al documento de criterios recibido. DEC pendientes y resultados de AC-05 sujetos a hoja firmada.` : 'Por confirmar con la Complementación técnica',
-    state: ['M1', 'M2', 'M3', 'M4'].includes(s.module) || s.story === 'HU-TR-02' || s.story === 'HU-TR-05' ? 'Simulado' : 'Pendiente de decisión empresarial',
+    expected: `${s.desc}; conforme a criterios recibidos. DEC aprobadas; validación formal, infraestructura y firmas reales no acreditadas.`,
+    state: 'Simulado',
     evidence: "",
     limitation: s.module === "TR" ? "Control solo en la interfaz; sin seguridad productiva" : "Datos en memoria; se pierden al recargar",
   }));
   for (let i = 1; i <= 7; i++) {
     reqs.push({
       code: `RQ-AT-0${i}`,
-      description: `Atributo técnico AT-0${i} (texto por incorporar)`,
+      description: ['Autenticación y sesiones', 'Autorización', 'Protección de datos', 'Respaldos', 'Rendimiento', 'Auditoría y seguridad', 'Manuales, capacitación y UAT'][i - 1] ?? '',
       module: "TR",
       story: "Transversal",
       criterion: `AT-0${i}`,
       testCase: `CP-AT-0${i}`,
-      expected: "Por confirmar",
+      expected: ['Quinto fallo bloquea; MFA privilegiado y expiración simulados', 'Denegación por defecto; matriz rol/recurso/acción/alcance/finalidad', 'Datos ficticios; TLS, cifrado y llaves documentados', 'RPO ≤24 h; RTO ≤8 h; sin restauración real', '50 concurrentes; P95 ≤3 s; carga real pendiente', 'Auditoría temporal; crítico/alto abierto bloquea sin riesgo formal', 'Manuales y plan UAT; objetivo asistencia ≥90 %; sin firmas reales'][i - 1] ?? '',
       state: "No verificable sin backend o infraestructura",
       evidence: "",
       limitation: "Requiere backend o infraestructura real",
