@@ -1,6 +1,8 @@
 import { createContext, useContext, useReducer, type ReactNode } from "react";
 import { seedAudit, seedDecisions, seedDocuments, seedEmployees, seedEvaluations, seedNovelties, seedRequirements, seedVacations } from "./seed";
 import type { AuditEntry, Decision, Employee, Evaluation, HrDocument, Novelty, Requirement, RoleId, VacationRequest } from "./types";
+import type { HrCommand, HrData } from './hr-types';
+import { applyHr, commandAudit, seedHr } from './hr-domain';
 
 // In-memory only: no localStorage/sessionStorage. Reload resets to seed.
 export interface State {
@@ -14,9 +16,11 @@ export interface State {
   requirements: Requirement[];
   decisions: Decision[];
   audit: AuditEntry[];
+  hr: HrData;
 }
 
 type Action =
+  | { type: 'hr'; command: HrCommand }
   | { type: "setRole"; role: RoleId }
   | { type: "markAlertsRead"; ids: string[] }
   | { type: "updateRequirement"; code: string; patch: Partial<Requirement> }
@@ -31,6 +35,10 @@ function audit(s: State, action: string, resource: string, detail: string): Audi
 
 export function reducer(s: State, a: Action): State {
   switch (a.type) {
+    case 'hr': {
+      const next = applyHr(s, a.command);
+      return { ...next, audit: audit(s, next.hr.error ? 'Denegado / validación' : a.command.kind, 'M1–M4', commandAudit(s, a.command, next)) };
+    }
     case "setRole":
       return { ...s, role: a.role, audit: audit(s, "Cambio de rol (demo)", "Sesión", a.role) };
     case "markAlertsRead":
@@ -63,6 +71,7 @@ export function initialState(): State {
     requirements: seedRequirements(),
     decisions: seedDecisions(),
     audit: seedAudit(),
+    hr: seedHr(employees, seedDocuments(employees)),
   };
 }
 

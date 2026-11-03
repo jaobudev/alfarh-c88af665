@@ -12,3 +12,6 @@
 ## Project rules
 - All app data lives in the in-memory store (`src/store/`, Context + reducer) seeded deterministically; never add a backend, Lovable Cloud, localStorage or sessionStorage — the client requires reset-on-reload demo behavior.
 - Every state change goes through the reducer and appends an audit entry, so the transversal audit log stays complete.
+- M1–M4 domain commands are validated in `src/store/hr-domain.ts` and dispatched through the root reducer; UI controls cannot bypass role, scope, validation, or audit rules.
+- Versioned documents and workflow records use `state.hr`; legacy summary collections are updated together for dashboard compatibility, without duplicating employee master data.
+- Audit summaries exclude free-text reasons, filenames and support content; novelty history keeps decisions but never clinical fields.
