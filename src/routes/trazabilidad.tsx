@@ -57,7 +57,7 @@ function Trazabilidad() {
 
   return (
     <>
-      <PageHeader title="Matriz de trazabilidad" subtitle="AC-01–AC-08 incorporados. DEC y validación empresarial pendientes; M5–M6 y AT por completar.">
+      <PageHeader title="Matriz de trazabilidad" subtitle="AC-01–AC-12 y AT-01–AT-07 incorporados. DEC aprobadas; pruebas externas y firmas no ejecutadas.">
         <Button variant="outline" onClick={exportCsv}><Download className="h-4 w-4" /> Exportar CSV</Button>
       </PageHeader>
       <div className="mb-4 flex flex-wrap gap-3">

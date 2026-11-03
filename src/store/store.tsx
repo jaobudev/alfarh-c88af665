@@ -3,6 +3,8 @@ import { seedAudit, seedDecisions, seedDocuments, seedEmployees, seedEvaluations
 import type { AuditEntry, Decision, Employee, Evaluation, HrDocument, Novelty, Requirement, RoleId, VacationRequest } from "./types";
 import type { HrCommand, HrData } from './hr-types';
 import { applyHr, commandAudit, seedHr } from './hr-domain';
+import { applySuite } from './suite-domain';
+import type { SuiteCommand } from './suite-types';
 
 // In-memory only: no localStorage/sessionStorage. Reload resets to seed.
 export interface State {
@@ -20,6 +22,7 @@ export interface State {
 }
 
 type Action =
+  | { type: 'suite'; command: SuiteCommand }
   | { type: 'hr'; command: HrCommand }
   | { type: "setRole"; role: RoleId }
   | { type: "markAlertsRead"; ids: string[] }
@@ -35,6 +38,13 @@ function audit(s: State, action: string, resource: string, detail: string): Audi
 
 export function reducer(s: State, a: Action): State {
   switch (a.type) {
+    case 'suite': {
+      const next = applySuite(s, a.command);
+      const detail = a.command.kind === 'reportAccess' ? `${a.command.action}; ${a.command.report}; ${a.command.filters.from}/${a.command.filters.to}; corte ${a.command.filters.cutoff}; área ${a.command.filters.area || 'Todas'}; contrato ${a.command.filters.contract || 'Todos'}` : a.command.kind;
+      const evaluations = next.hr.suite.evaluations.map(e => ({ id: e.id, employeeId: e.employeeId, evaluatorId: e.evaluatorId, cycle: next.hr.suite.cycles.find(c => c.id === e.cycleId)?.name ?? e.cycleId, state: e.published ? 'Publicada' as const : 'En curso' as const }));
+      const tested = (code: string) => code === 'RQ-M5-01' ? next.hr.suite.performanceChecks : code === 'RQ-M6-01' ? next.hr.suite.comparisons : [];
+      return { ...next, evaluations, requirements: next.requirements.map(r => tested(r.code).length ? { ...r, state: tested(r.code).every(c => c.passed) ? 'Probado satisfactoriamente en el prototipo' : 'Defecto identificado', evidence: `${tested(r.code).filter(c => c.passed).length}/${tested(r.code).length} comparaciones sintéticas; no certificación empresarial` } : r), audit: audit(s, next.hr.suite.error ? 'Denegado / validación' : a.command.kind, 'M5–M6 / Transversal', detail) };
+    }
     case 'hr': {
       const next = applyHr(s, a.command);
       return { ...next, audit: audit(s, next.hr.error ? 'Denegado / validación' : a.command.kind, 'M1–M4', commandAudit(s, a.command, next)) };
@@ -44,12 +54,14 @@ export function reducer(s: State, a: Action): State {
     case "markAlertsRead":
       return { ...s, readAlerts: [...new Set([...s.readAlerts, ...a.ids])], audit: audit(s, "Marcar leídas", "Notificaciones", `${a.ids.length}`) };
     case "updateRequirement":
+      if (!['rrhh', 'ti'].includes(s.role) || (a.patch.state === 'Probado satisfactoriamente en el prototipo' && (a.code.includes('AT-') || a.code === 'RQ-M6-01' && (!s.hr.suite.comparisons.length || !s.hr.suite.comparisons.every(c => c.passed))))) return { ...s, audit: audit(s, 'Denegado', 'Requisito', a.code) };
       return {
         ...s,
         requirements: s.requirements.map((r) => (r.code === a.code ? { ...r, ...a.patch } : r)),
         audit: audit(s, "Actualizar", "Requisito", a.code),
       };
     case "updateDecision":
+      if (!['rrhh', 'ti'].includes(s.role)) return { ...s, audit: audit(s, 'Denegado', 'Decisión', a.code) };
       return {
         ...s,
         decisions: s.decisions.map((d) => (d.code === a.code ? { ...d, ...a.patch } : d)),

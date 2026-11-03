@@ -20,12 +20,12 @@ export const ROUTE_ACCESS: Record<string, RoleId[]> = {
   "/decisiones": ["ti", "rrhh", "jefe", "empleado", "direccion"],
 };
 
-/** Longest registered prefix decides; unknown paths are allowed (404 handles them). */
+/** Longest registered prefix decides; deny unknown resources by default. */
 export function canAccess(role: RoleId, pathname: string): boolean {
   const key = Object.keys(ROUTE_ACCESS)
     .filter((k) => (k === "/" ? pathname === "/" : pathname === k || pathname.startsWith(k + "/")))
     .sort((a, b) => b.length - a.length)[0];
-  return key ? (ROUTE_ACCESS[key] ?? []).includes(role) : true;
+  return key ? (ROUTE_ACCESS[key] ?? []).includes(role) : false;
 }
 
 export const DEMO_USERS: Record<RoleId, { name: string; employeeId: string | null }> = {
