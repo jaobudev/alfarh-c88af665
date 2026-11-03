@@ -1,4 +1,5 @@
-import { createContext, useContext, useReducer, type ReactNode } from "react";
+import { useContext, useReducer, type ReactNode } from "react";
+import { StoreContext } from './context';
 import { seedAudit, seedDecisions, seedDocuments, seedEmployees, seedNovelties, seedRequirements, seedVacations } from "./seed";
 import type { AuditEntry, Decision, Employee, Evaluation, HrDocument, Novelty, Requirement, RoleId, VacationRequest } from "./types";
 import type { HrCommand, HrData } from './hr-types';
@@ -21,7 +22,7 @@ export interface State {
   hr: HrData;
 }
 
-type Action =
+export type Action =
   | { type: 'traceabilityExport'; filters: string }
   | { type: 'suite'; command: SuiteCommand }
   | { type: 'hr'; command: HrCommand }
@@ -91,15 +92,13 @@ export function initialState(): State {
   };
 }
 
-const Ctx = createContext<{ state: State; dispatch: (a: Action) => void } | null>(null);
-
 export function StoreProvider({ children }: { children: ReactNode }) {
   const [state, dispatch] = useReducer(reducer, undefined, initialState);
-  return <Ctx.Provider value={{ state, dispatch }}>{children}</Ctx.Provider>;
+  return <StoreContext.Provider value={{ state, dispatch }}>{children}</StoreContext.Provider>;
 }
 
 export function useStore() {
-  const c = useContext(Ctx);
+  const c = useContext(StoreContext);
   if (!c) throw new Error("useStore outside StoreProvider");
   return c;
 }
