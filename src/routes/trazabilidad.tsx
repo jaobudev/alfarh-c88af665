@@ -13,6 +13,8 @@ import { stateClass } from "@/lib/status";
 export const Route = createFileRoute("/trazabilidad")({
   head: () => ({
     meta: [
+      { property: "og:type", content: "website" },
+      { name: "twitter:card", content: "summary_large_image" },
       { title: "Matriz de trazabilidad · Alfa S.A.S." },
       { name: "description", content: "Registro de requisitos, historias, criterios AC/AT, casos de prueba y estado." },
       { property: "og:title", content: "Matriz de trazabilidad · Alfa S.A.S." },
@@ -55,7 +57,7 @@ function Trazabilidad() {
 
   return (
     <>
-      <PageHeader title="Matriz de trazabilidad" subtitle="Los AC/AT y casos de prueba se completarán con la Complementación técnica v1.0.">
+      <PageHeader title="Matriz de trazabilidad" subtitle="AC-01–AC-08 incorporados. DEC y validación empresarial pendientes; M5–M6 y AT por completar.">
         <Button variant="outline" onClick={exportCsv}><Download className="h-4 w-4" /> Exportar CSV</Button>
       </PageHeader>
       <div className="mb-4 flex flex-wrap gap-3">

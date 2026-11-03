@@ -10,6 +10,8 @@ import { decClass } from "@/lib/status";
 export const Route = createFileRoute("/decisiones")({
   head: () => ({
     meta: [
+      { property: "og:type", content: "website" },
+      { name: "twitter:card", content: "summary_large_image" },
       { title: "Decisiones pendientes · Alfa S.A.S." },
       { name: "description", content: "Registro administrable de las decisiones empresariales DEC-01 a DEC-14." },
       { property: "og:title", content: "Decisiones pendientes · Alfa S.A.S." },

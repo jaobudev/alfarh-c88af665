@@ -18,6 +18,7 @@ import { Route as NovedadesRouteImport } from './routes/novedades'
 import { Route as ReportesRouteImport } from './routes/reportes'
 import { Route as TrazabilidadRouteImport } from './routes/trazabilidad'
 import { Route as VacacionesRouteImport } from './routes/vacaciones'
+import { Route as EmpleadosIdRouteImport } from './routes/empleados_.$id'
 import { Route as PlataformaAuditoriaRouteImport } from './routes/plataforma/auditoria'
 import { Route as PlataformaCatalogosRouteImport } from './routes/plataforma/catalogos'
 import { Route as PlataformaConfiguracionRouteImport } from './routes/plataforma/configuracion'
@@ -69,6 +70,11 @@ const VacacionesRoute = VacacionesRouteImport.update({
   path: '/vacaciones',
   getParentRoute: () => rootRouteImport,
 } as any)
+const EmpleadosIdRoute = EmpleadosIdRouteImport.update({
+  id: '/empleados_/$id',
+  path: '/empleados/$id',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const PlataformaAuditoriaRoute = PlataformaAuditoriaRouteImport.update({
   id: '/plataforma/auditoria',
   path: '/plataforma/auditoria',
@@ -105,6 +111,7 @@ export interface FileRoutesByFullPath {
   '/reportes': typeof ReportesRoute
   '/trazabilidad': typeof TrazabilidadRoute
   '/vacaciones': typeof VacacionesRoute
+  '/empleados/$id': typeof EmpleadosIdRoute
   '/plataforma/auditoria': typeof PlataformaAuditoriaRoute
   '/plataforma/catalogos': typeof PlataformaCatalogosRoute
   '/plataforma/configuracion': typeof PlataformaConfiguracionRoute
@@ -121,6 +128,7 @@ export interface FileRoutesByTo {
   '/reportes': typeof ReportesRoute
   '/trazabilidad': typeof TrazabilidadRoute
   '/vacaciones': typeof VacacionesRoute
+  '/empleados/$id': typeof EmpleadosIdRoute
   '/plataforma/auditoria': typeof PlataformaAuditoriaRoute
   '/plataforma/catalogos': typeof PlataformaCatalogosRoute
   '/plataforma/configuracion': typeof PlataformaConfiguracionRoute
@@ -138,6 +146,7 @@ export interface FileRoutesById {
   '/reportes': typeof ReportesRoute
   '/trazabilidad': typeof TrazabilidadRoute
   '/vacaciones': typeof VacacionesRoute
+  '/empleados_/$id': typeof EmpleadosIdRoute
   '/plataforma/auditoria': typeof PlataformaAuditoriaRoute
   '/plataforma/catalogos': typeof PlataformaCatalogosRoute
   '/plataforma/configuracion': typeof PlataformaConfiguracionRoute
@@ -156,6 +165,7 @@ export interface FileRouteTypes {
     | '/reportes'
     | '/trazabilidad'
     | '/vacaciones'
+    | '/empleados/$id'
     | '/plataforma/auditoria'
     | '/plataforma/catalogos'
     | '/plataforma/configuracion'
@@ -172,6 +182,7 @@ export interface FileRouteTypes {
     | '/reportes'
     | '/trazabilidad'
     | '/vacaciones'
+    | '/empleados/$id'
     | '/plataforma/auditoria'
     | '/plataforma/catalogos'
     | '/plataforma/configuracion'
@@ -188,6 +199,7 @@ export interface FileRouteTypes {
     | '/reportes'
     | '/trazabilidad'
     | '/vacaciones'
+    | '/empleados_/$id'
     | '/plataforma/auditoria'
     | '/plataforma/catalogos'
     | '/plataforma/configuracion'
@@ -205,6 +217,7 @@ export interface RootRouteChildren {
   ReportesRoute: typeof ReportesRoute
   TrazabilidadRoute: typeof TrazabilidadRoute
   VacacionesRoute: typeof VacacionesRoute
+  EmpleadosIdRoute: typeof EmpleadosIdRoute
   PlataformaAuditoriaRoute: typeof PlataformaAuditoriaRoute
   PlataformaCatalogosRoute: typeof PlataformaCatalogosRoute
   PlataformaConfiguracionRoute: typeof PlataformaConfiguracionRoute
@@ -277,6 +290,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof VacacionesRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/empleados_/$id': {
+      id: '/empleados_/$id'
+      path: '/empleados/$id'
+      fullPath: '/empleados/$id'
+      preLoaderRoute: typeof EmpleadosIdRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/plataforma/auditoria': {
       id: '/plataforma/auditoria'
       path: '/plataforma/auditoria'
@@ -325,6 +345,7 @@ const rootRouteChildren: RootRouteChildren = {
   ReportesRoute: ReportesRoute,
   TrazabilidadRoute: TrazabilidadRoute,
   VacacionesRoute: VacacionesRoute,
+  EmpleadosIdRoute: EmpleadosIdRoute,
   PlataformaAuditoriaRoute: PlataformaAuditoriaRoute,
   PlataformaCatalogosRoute: PlataformaCatalogosRoute,
   PlataformaConfiguracionRoute: PlataformaConfiguracionRoute,

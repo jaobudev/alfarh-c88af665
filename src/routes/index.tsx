@@ -10,6 +10,8 @@ import { dashboardMetrics } from "@/store/selectors";
 export const Route = createFileRoute("/")({
   head: () => ({
     meta: [
+      { property: "og:type", content: "website" },
+      { name: "twitter:card", content: "summary_large_image" },
       { title: "Tablero · Prototipo RR. HH. Alfa S.A.S." },
       { name: "description", content: "Tablero del prototipo funcional de gestión de Recursos Humanos de Empresa Alfa S.A.S." },
       { property: "og:title", content: "Prototipo RR. HH. · Empresa Alfa S.A.S." },

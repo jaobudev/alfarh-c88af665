@@ -15,3 +15,4 @@
 - M1–M4 domain commands are validated in `src/store/hr-domain.ts` and dispatched through the root reducer; UI controls cannot bypass role, scope, validation, or audit rules.
 - Versioned documents and workflow records use `state.hr`; legacy summary collections are updated together for dashboard compatibility, without duplicating employee master data.
 - Audit summaries exclude free-text reasons, filenames and support content; novelty history keeps decisions but never clinical fields.
+- HR views live in `src/components/hr/` and use shared design-system controls; leaf routes provide metadata and scope-checked entry points, including the unnested employee-detail route.

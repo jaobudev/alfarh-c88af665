@@ -6,7 +6,7 @@ export const DEMO_TODAY = "2026-11-02";
 export const ROUTE_ACCESS: Record<string, RoleId[]> = {
   "/": ["ti", "rrhh", "jefe", "empleado", "direccion"],
   "/empleados": ["rrhh", "jefe", "empleado"],
-  "/documentos": ["rrhh", "empleado"],
+  "/documentos": ["rrhh", "jefe", "empleado"],
   "/vacaciones": ["rrhh", "jefe", "empleado"],
   "/novedades": ["rrhh", "jefe", "empleado"],
   "/desempeno": ["rrhh", "jefe", "empleado"],
