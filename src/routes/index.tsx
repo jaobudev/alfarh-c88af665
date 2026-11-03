@@ -19,7 +19,7 @@ export const Route = createFileRoute("/")({
   component: Index,
 });
 
-function Kpi({ label, value, icon, tone = "primary", to }: { label: string; value: number; icon: ReactNode; tone?: "primary" | "approved" | "pending"; to?: string }) {
+function Kpi({ label, value, icon, tone = "primary", to }: { label: string; value: number; icon: ReactNode; tone?: "primary" | "approved" | "pending"; to?: string | undefined }) {
   const toneCls = { primary: "bg-accent text-primary", approved: "bg-approved/12 text-approved", pending: "bg-pending/15 text-pending" }[tone];
   const body = (
     <div className="flex items-center gap-4 rounded-lg border bg-card p-4 shadow-soft transition-shadow hover:shadow-md">

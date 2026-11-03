@@ -18,23 +18,23 @@ export function seedEmployees(): Employee[] {
   const r = rng(42);
   const list: Employee[] = [];
   for (let i = 1; i <= 200; i++) {
-    const area = AREAS[Math.floor(r() * AREAS.length)];
+    const area = AREAS[Math.floor(r() * AREAS.length)]!;
     const y = 2012 + Math.floor(r() * 13);
     const m = 1 + Math.floor(r() * 12);
     list.push({
       id: `E${String(i).padStart(3, "0")}`,
       document: `DEMO-${100000 + i}`,
-      name: `${FIRST[Math.floor(r() * FIRST.length)]} ${LAST[Math.floor(r() * LAST.length)]}`,
-      position: i <= 6 ? `Jefe de ${AREAS[i - 1]}` : POSITIONS[Math.floor(r() * POSITIONS.length)],
-      area: i <= 6 ? AREAS[i - 1] : area,
+      name: `${FIRST[Math.floor(r() * FIRST.length)]!} ${LAST[Math.floor(r() * LAST.length)]!}`,
+      position: i <= 6 ? `Jefe de ${AREAS[i - 1]!}` : POSITIONS[Math.floor(r() * POSITIONS.length)]!,
+      area: i <= 6 ? AREAS[i - 1]! : area,
       hireDate: `${y}-${String(m).padStart(2, "0")}-01`,
-      contract: CONTRACTS[Math.floor(r() * CONTRACTS.length)],
+      contract: CONTRACTS[Math.floor(r() * CONTRACTS.length)]!,
       managerId: i <= 6 ? null : `E00${AREAS.indexOf(area) + 1}`,
       status: r() < 0.94 ? "Activo" : "Inactivo",
     });
   }
   // Fixed demo employee for the "Empleado" profile, reporting to E001.
-  Object.assign(list[11], { area: "Operaciones", managerId: "E001", status: "Activo" });
+  Object.assign(list[11]!, { area: "Operaciones", managerId: "E001", status: "Activo" });
   return list;
 }
 
@@ -134,7 +134,7 @@ export function seedVacations(emps: Employee[]): VacationRequest[] {
   const r = rng(7);
   const out: VacationRequest[] = [];
   for (let i = 1; i <= 30; i++) {
-    const e = i === 1 ? emps[11] : emps[6 + Math.floor(r() * 194)];
+    const e = i === 1 ? emps[11]! : emps[6 + Math.floor(r() * 194)]!;
     const start = Math.floor(r() * 60) - 10;
     const days = 3 + Math.floor(r() * 12);
     out.push({ id: `VAC-${pad(i)}`, employeeId: e.id, from: day(start), to: day(start + days), days, state: flow(r()) });
@@ -147,9 +147,9 @@ export function seedNovelties(emps: Employee[]): Novelty[] {
   const r = rng(11);
   const out: Novelty[] = [];
   for (let i = 1; i <= 24; i++) {
-    const e = i === 1 ? emps[11] : emps[6 + Math.floor(r() * 194)];
+    const e = i === 1 ? emps[11]! : emps[6 + Math.floor(r() * 194)]!;
     const start = Math.floor(r() * 40) - 20;
-    out.push({ id: `NOV-${pad(i)}`, employeeId: e.id, type: NOV_TYPES[Math.floor(r() * 4)], from: day(start), to: day(start + 1 + Math.floor(r() * 5)), state: flow(r()) });
+    out.push({ id: `NOV-${pad(i)}`, employeeId: e.id, type: NOV_TYPES[Math.floor(r() * 4)]!, from: day(start), to: day(start + 1 + Math.floor(r() * 5)), state: flow(r()) });
   }
   return out;
 }
@@ -160,7 +160,7 @@ export function seedDocuments(emps: Employee[]): HrDocument[] {
   return emps.flatMap((e, i) => {
     const n = 1 + Math.floor(r() * 2);
     return Array.from({ length: n }, (_, k) => {
-      const type = DOC_TYPES[Math.floor(r() * DOC_TYPES.length)];
+      const type = DOC_TYPES[Math.floor(r() * DOC_TYPES.length)]!;
       const exp = type === "Examen médico" || type === "Contrato" ? day(Math.floor(r() * 200) - 20) : null;
       return { id: `DOC-${i}-${k}`, employeeId: e.id, type, fileName: `${type.toLowerCase().replace(/ /g, "_")}_${e.id}.pdf`, version: 1, expires: exp };
     });

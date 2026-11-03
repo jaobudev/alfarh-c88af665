@@ -16,7 +16,7 @@ describe("estado en memoria", () => {
   it("audita el cambio de estado de un requisito", () => {
     const s = reducer(initialState(), { type: "updateRequirement", code: "RQ-M1-01", patch: { state: "Defecto identificado" } });
     expect(s.requirements.find((r) => r.code === "RQ-M1-01")?.state).toBe("Defecto identificado");
-    expect(s.audit[0].resource).toBe("Requisito");
+    expect(s.audit[0]?.resource).toBe("Requisito");
   });
   it("niega rutas no autorizadas por perfil", async () => {
     const { canAccess } = await import("@/store/access");
