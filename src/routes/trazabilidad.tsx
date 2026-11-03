@@ -13,6 +13,8 @@ import { stateClass } from "@/lib/status";
 export const Route = createFileRoute("/trazabilidad")({
   head: () => ({
     meta: [
+      { property: "og:type", content: "website" },
+      { name: "twitter:card", content: "summary_large_image" },
       { title: "Matriz de trazabilidad · Alfa S.A.S." },
       { name: "description", content: "Registro de requisitos, historias, criterios AC/AT, casos de prueba y estado." },
       { property: "og:title", content: "Matriz de trazabilidad · Alfa S.A.S." },

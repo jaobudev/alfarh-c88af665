@@ -87,7 +87,7 @@ function event(s: State, state: Workflow, reason = ''): WorkflowEvent { return {
 
 export function negativeScenarios(s: State): NegativeResult[] {
   const own = s.hr.documents.find(d => d.employeeId === 'E012' && !d.versions[0]?.restricted);
-  const other = s.hr.documents.find(d => d.employeeId !== 'E012' && s.employees.find(e => e.id === d.employeeId)?.managerId !== 'E001');
+  const other = s.hr.documents.find(d => d.employeeId !== 'E012' && d.employeeId !== 'E001' && s.employees.find(e => e.id === d.employeeId)?.managerId !== 'E001');
   const restricted = s.hr.documents.find(d => d.employeeId === 'E012' && d.versions.some(v => v.restricted));
   const cases: { scenario: string; role: RoleId; employeeId: string; doc: string; version: number; action: 'view' | 'download' | 'edit'; route?: string }[] = [
     { scenario: 'Empleado consulta documento ajeno', role: 'empleado', employeeId: other?.employeeId ?? 'E002', doc: other?.id ?? 'inexistente', version: 1, action: 'view' },
