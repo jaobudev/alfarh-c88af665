@@ -1,0 +1,2 @@
+ALTER TABLE public.employee_movements DROP CONSTRAINT employee_movements_field_check;
+ALTER TABLE public.employee_movements ADD CONSTRAINT employee_movements_field_check CHECK (field IN ('given_names','family_names','site_id','area_id','position_id','contract_type_id','status','hire_date','termination_date','document_type','document_number'));

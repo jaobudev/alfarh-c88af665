@@ -415,10 +415,13 @@ export type Database = {
         Row: {
           area_id: string
           code: string
+          contract_type_id: string
           created_at: string
           display_name: string
           document_number: string
           document_type: string
+          family_names: string
+          given_names: string
           hire_date: string
           id: string
           position_id: string
@@ -426,15 +429,19 @@ export type Database = {
           status: string
           synthetic: boolean
           termination_date: string | null
+          updated_at: string
         }
         ComputedFields: never
         Insert: {
           area_id: string
           code: string
+          contract_type_id: string
           created_at?: string
           display_name: string
           document_number: string
           document_type: string
+          family_names: string
+          given_names: string
           hire_date: string
           id?: string
           position_id: string
@@ -442,14 +449,18 @@ export type Database = {
           status: string
           synthetic?: boolean
           termination_date?: string | null
+          updated_at?: string
         }
         Update: {
           area_id?: string
           code?: string
+          contract_type_id?: string
           created_at?: string
           display_name?: string
           document_number?: string
           document_type?: string
+          family_names?: string
+          given_names?: string
           hire_date?: string
           id?: string
           position_id?: string
@@ -457,6 +468,7 @@ export type Database = {
           status?: string
           synthetic?: boolean
           termination_date?: string | null
+          updated_at?: string
         }
         Relationships: [
           {
@@ -464,6 +476,13 @@ export type Database = {
             columns: ["area_id"]
             isOneToOne: false
             referencedRelation: "areas"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "employees_contract_type_id_fkey"
+            columns: ["contract_type_id"]
+            isOneToOne: false
+            referencedRelation: "catalogs"
             referencedColumns: ["id"]
           },
           {
@@ -897,8 +916,50 @@ export type Database = {
         Args: { _page?: number; _page_size?: number; _search?: string }
         Returns: Json
       }
+      m1_aggregates: { Args: Record<PropertyKey, never>; Returns: Json }
+      m1_apply_employee: {
+        Args: { _actor: string; _d: Json; _id: string; _synthetic?: boolean }
+        Returns: Json
+      }
+      m1_can_write: { Args: Record<PropertyKey, never>; Returns: boolean }
+      m1_catalogs: { Args: Record<PropertyKey, never>; Returns: Json }
       m1_import_batch: {
-        Args: { _idempotency_key: string; _rows: Json }
+        Args: { _commit?: boolean; _idempotency_key: string; _rows: Json }
+        Returns: Json
+      }
+      m1_import_core: {
+        Args: {
+          _actor: string
+          _commit: boolean
+          _key: string
+          _rows: Json
+          _synthetic?: boolean
+        }
+        Returns: Json
+      }
+      m1_mask_document: {
+        Args: { _employee_id: string; _number: string }
+        Returns: string
+      }
+      m1_qa_cleanup: { Args: { _prefix: string }; Returns: Json }
+      m1_retire_core: {
+        Args: { _actor: string; _id: string; _termination: string }
+        Returns: Json
+      }
+      m1_retire_employee: {
+        Args: { _id: string; _termination: string }
+        Returns: Json
+      }
+      m1_search_employees: {
+        Args: {
+          _area: string
+          _contract: string
+          _page: number
+          _page_size: number
+          _search: string
+          _site: string
+          _status: string
+        }
         Returns: Json
       }
       m1_upsert_employee: { Args: { _d: Json; _id: string }; Returns: Json }
