@@ -58,3 +58,6 @@
 - [x] Verificar descriptivamente 200 sintéticos/0 reales, 190 activos, 0 perfiles/roles/Auth y 14 subordinados de ALFA-176; sin pruebas formales.
 - [x] Evaluar tarea 07:00 Colombia con gate académico; pg_cron ausente, manual autorizada y correo externo deshabilitado.
 - [x] Actualizar documentación, manuales y UI; compilación OK y commit de cierre; no publicar.
+- [x] Bootstrap TI con correo institucional autorizado exclusivo (huella protegida, solo rol TI, uso único).
+- [ ] Titular: crear la cuenta TI en Cloud Users, vincularla, TOTP y cambio inicial.
+- [ ] TI: crear las 193 cuentas ficticias por lote (pendiente si la API rechaza `.invalid`).

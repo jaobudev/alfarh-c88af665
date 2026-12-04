@@ -91,3 +91,6 @@ H1–H10 y AT-01 siguen pendientes de autorización y ejecución posterior:
 ## 8. Riesgo residual
 
 La aceptación es temporal, revocable y limitada a datos ficticios. No elimina la posibilidad de fuerza bruta contra Auth directo ni convierte los límites por IP en bloqueo por cuenta. El riesgo reaparece al crear cuentas y se mantiene visible en login y workspace: **«Entorno académico — datos ficticios — SEG-02 pendiente»**.
+
+## Actualización 04/12/2026 21:16 UTC
+El bootstrap TI usa el correo institucional exacto autorizado por el titular (Cloud Users rechaza `.invalid`). Pasos: More → Users → Add user → Create new user con ese correo y una contraseña propia (mín. 12, ideal 24+); entrar en la preview; Vincular el bootstrap TI; configurar TOTP; cambiar contraseña inicial. SEG-02 sigue abierto.

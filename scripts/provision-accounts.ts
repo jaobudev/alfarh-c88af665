@@ -104,7 +104,8 @@ async function gate(db:SupabaseClient,seg02File:string){
 }
 
 async function bootstrapTi(db:SupabaseClient,manifest:Entry[],seg02File:string,out:string){
-  const {policy}=await gate(db,seg02File);
+  const {policy,basis}=await gate(db,seg02File);
+  if(basis==='academic')fail('Academic TI bootstrap is manual-only: the owner creates the single authorized TI address in Cloud Users and links it in the app.');
   const state=await reconcile(db,manifest);
   if(state.manifestDuplicates)fail('Manifest has duplicates.');
   if(state.existingTi>0)fail('A TI identity already exists; bootstrap is single-use. Use the in-app TI flow.');

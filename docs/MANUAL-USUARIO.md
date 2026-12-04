@@ -52,3 +52,6 @@ Las 24 decisiones ya están registradas; no volver a registrarlas como si faltar
 Las 194 identidades están preparadas, pero no se crearon cuentas en esta fase porque la primera requiere alta manual segura del titular. No existen firmas ni salarios sembrados. Las pantallas no están aceptadas mediante pruebas en esta fase.
 
 RRHH: en Novedades puedes vincular una versión privada cargada con propósito Soporte de novedad. Para periodos multidiarios registra las horas reales por fecha; deben coincidir con el total. Si corriges fechas u horas, registra nuevamente la distribución antes de usar indicadores.
+
+## Primer acceso TI
+El administrador TI usa el correo institucional autorizado; tras iniciar sesión vincula la cuenta, configura su aplicación TOTP y cambia la contraseña inicial.

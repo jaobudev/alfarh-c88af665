@@ -45,3 +45,4 @@
 - Enterprise bootstrap requires activation_evidence carrying the SEG-02 SHA-256; academic bootstrap instead requires security.academic_exception active. Manifests stay outside the repo.
 - While the academic exception is active, server/database guards allow only synthetic records and @alfarh.invalid identities; revocation closes sessions and jobs without closing SEG-02.
 - Absence reports use explicit novelty_daily_hours for multi-day records and return not calculable when missing; changing dates or totals invalidates allocation to prevent inferred attendance.
+- Academic identities resolve through the SQL predicate academic_identity_allowed (service_role only); the TI bootstrap email is stored only as a SHA-256 hash so it never reaches other users.

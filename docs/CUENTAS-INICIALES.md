@@ -1,12 +1,14 @@
 # Identidades académicas iniciales — 04/12/2026
 
+> **Corrección 04/12/2026 21:16 UTC.** Cloud Users rechazó `admin.ti@alfarh.invalid`. Por autorización literal del titular (registrada en el historial protegido de `security.academic_exception`), la única cuenta TI inicial usa su correo institucional exacto. Solo puede vincularse una vez y solo al rol TI; no se acepta el dominio institucional completo ni subdominios. Las otras 193 cuentas siguen siendo `@alfarh.invalid` y se crean por el lote TI; si la API administrativa también rechaza `.invalid`, quedarán pendientes de una alternativa autorizada (no se inventan correos ajenos). Si la cuenta TI cambia de correo, pierde acceso.
+
 **Estado: 194 identidades preparadas; 0 cuentas creadas.** La excepción académica está activa, SEG-02 sigue abierto y `security.activation_evidence` permanece `pending/null`. No se creó la cuenta TI porque no existe un canal verificado para que el agente entregue una contraseña inicial de forma privada.
 
 ## Manifiesto previsto
 
 | Identidad | Cantidad | Rol | Vínculo y alcance |
 |---|---:|---|---|
-| `admin.ti@alfarh.invalid` | 1 | TI | Bootstrap único; cuentas/configuración/auditoría técnica, sin contenido laboral |
+| Correo institucional autorizado del titular (no se repite aquí; huella SHA-256 en la excepción) | 1 | TI | Bootstrap manual único (`admin.ti@alfarh.invalid` ya no es válido); cuentas/configuración/auditoría técnica, sin contenido laboral |
 | `rrhh@alfarh.invalid` | 1 | RRHH | Administración funcional |
 | `jefatura@alfarh.invalid` | 1 | Jefatura | ALFA-176; conserva 14 subordinados activos |
 | `direccion@alfarh.invalid` | 1 | Dirección | Agregados |
@@ -22,7 +24,7 @@ Todas las contraseñas son temporales, independientes y aleatorias, con cambio i
 La documentación de Lovable no ofrece un archivo privado descargable autenticado exclusivamente para el titular del workspace. Los enlaces compartidos de preview tampoco se consideran privados o vinculados a una identidad. Por eso no se genera una contraseña que después quede inaccesible ni se adjunta en el chat.
 
 1. El titular abre **More → Users → Add user → Create new user** en este proyecto.
-2. Usa el correo `admin.ti@alfarh.invalid` y una contraseña que él genere localmente, mínimo 12 caracteres y preferiblemente aleatoria de 24 o más. La opción administrativa crea la cuenta confirmada; no se envía correo.
+2. Usa exactamente el correo institucional autorizado el 04/12/2026 21:16 UTC (el formulario de Cloud rechaza dominios `.invalid`) y una contraseña que él genere localmente, mínimo 12 caracteres y preferiblemente aleatoria de 24 o más. La opción administrativa crea la cuenta confirmada; no se envía correo.
 3. La contraseña no se pega en el chat, documentos, tickets ni repositorio. El titular solo confirma que la cuenta fue creada.
 4. El titular inicia sesión en la preview mediante el flujo normal de AlfaRH. La pantalla **Vincular el bootstrap TI** solo aparece si la excepción está activa, el correo es exactamente el del manifiesto, la cuenta no tiene rol y no existe otra TI. Al continuar, la identidad se vincula sin leer, cambiar ni imprimir su contraseña.
 5. Inmediatamente después, la misma pantalla exige configurar su TOTP real y completar el cambio inicial obligatorio antes de abrir el workspace. No se simula MFA ni se inicia sesión como él.

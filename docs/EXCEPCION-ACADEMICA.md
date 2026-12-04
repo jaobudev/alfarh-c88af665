@@ -43,3 +43,6 @@ No se adjuntan contraseñas al chat, documentos, repositorio, registros ni URL. 
 ## Evidencia y pruebas
 
 Este documento registra únicamente la autorización humana. No acredita pruebas H1–H10, AT-01, MFA de ninguna persona, activación empresarial, firmas, aceptación UAT ni resolución de SEG-02.
+
+## Corrección bootstrap TI — 04/12/2026 21:16 UTC
+Autorización literal registrada en `decision_history` (visible solo a TI/RRHH con acceso completo). La excepción guarda `bootstrapTiEmailSha256`, `bootstrapTiRole=ti`, `bootstrapTiSingleUse=true` y conserva `allowedEmailDomain=alfarh.invalid` y la autorización original. El predicado único `academic_identity_allowed(email, rol)` (solo service_role) se usa en signIn, creación de perfil, `provision_identity`, `academic_role_guard`, `access_ready`, `security_status` y `academic_bootstrap_ti` (bloqueo transaccional, correo confirmado, identidad Auth actual, no el JWT). No aprueba `security.activation_evidence` ni cierra SEG-02.

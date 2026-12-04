@@ -2172,12 +2172,20 @@ export type Database = {
       [_ in never]: never
     }
     Functions: {
+      academic_bootstrap_ti: { Args: { _user_id: string }; Returns: undefined }
       academic_data_ready: {
         Args: Record<PropertyKey, never>
         Returns: boolean
       }
       academic_exception_active: {
         Args: Record<PropertyKey, never>
+        Returns: boolean
+      }
+      academic_identity_allowed: {
+        Args: {
+          _email: string
+          _role: Database["public"]["Enums"]["alfarh_role"]
+        }
         Returns: boolean
       }
       academic_notifications_for_me: {

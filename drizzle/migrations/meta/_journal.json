@@ -183,6 +183,13 @@
       "when": 1796417515309,
       "tag": "0025_manual_ti_bootstrap_eligibility",
       "breakpoints": true
+    },
+    {
+      "idx": 26,
+      "version": "7",
+      "when": 1796419091033,
+      "tag": "0026_academic_bootstrap_ti_authorized_email",
+      "breakpoints": true
     }
   ]
 }

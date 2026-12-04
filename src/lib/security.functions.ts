@@ -12,7 +12,7 @@ export const signIn=createServerFn({method:'POST'}).inputValidator((d:unknown)=>
   const email=data.email.normalize('NFKC').trim().toLowerCase();
   const db=await admin();
   const mode=await accessGate(db);
-  if(mode==='academic'&&!email.endsWith('@alfarh.invalid'))return {ok:false,error:GENERIC_LOGIN_ERROR};
+  if(mode==='academic'){const ok=await db.rpc('academic_identity_allowed',{_email:email,_role:null as unknown as 'ti'});if(ok.error||ok.data!==true)return {ok:false,error:GENERIC_LOGIN_ERROR};}
   const hash=identifierHash(email);
   const gate=await db.rpc('auth_login_begin',{_identifier_hash:hash});
   const allowed=!gate.error&&(gate.data as {allowed?:boolean}|null)?.allowed===true;
@@ -101,13 +101,8 @@ export const completeManualTiBootstrap=createServerFn({method:'POST'}).middlewar
   if(status.session!=='valid'||!status.bootstrapEligible)return {ok:false as const,error:'Este bootstrap no está disponible para la cuenta.'};
   const {admin}=await import('./security.server');
   const db=await admin();
-  const user=await db.auth.admin.getUserById(context.userId);
-  if(user.error||user.data.user.email?.toLowerCase()!=='admin.ti@alfarh.invalid')return {ok:false as const,error:'La identidad no coincide con el bootstrap autorizado.'};
-  const roles=await db.from('user_roles').select('role,user_id');
-  if(roles.error||roles.data.some(r=>r.role==='ti'||r.user_id===context.userId))return {ok:false as const,error:'El bootstrap TI único ya no está disponible.'};
-  const linked=await db.rpc('provision_identity',{_user_id:context.userId,_role:'ti',_employee_id:null as unknown as string,_display_name:'Administración TI'});
-  if(linked.error)return {ok:false as const,error:'No se pudo vincular la identidad TI.'};
-  await db.rpc('record_audit',{_actor:context.userId,_action:'identity.bootstrap_manual',_resource:'profiles',_resource_id:context.userId,_outcome:'changed'});
+  const linked=await db.rpc('academic_bootstrap_ti',{_user_id:context.userId});
+  if(linked.error)return {ok:false as const,error:'No se pudo vincular la identidad TI autorizada.'};
   return {ok:true as const};
 });
 

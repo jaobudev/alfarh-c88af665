@@ -88,3 +88,6 @@ No se siembran firmas, salarios, perfiles ni cuentas; no se ejecuta proceso de c
 
 ## 10. Limitaciones
 SEG-02 (bloqueo en endpoint directo de Auth) sigue abierto y su riesgo solo fue aceptado temporalmente para datos ficticios. La excepción no aprueba seguridad empresarial ni `security.activation_evidence`. No se crearon cuentas en esta fase por no existir un canal seguro para entregar la contraseña inicial del agente; el alta manual del titular queda preparada. Sin pruebas integrales, carga, respaldo medido ni UAT. Las previews compartidas no se consideran privadas; no se publica.
+
+## Identidad TI académica (04/12/2026)
+La cuenta TI inicial es la única identidad no `.invalid` permitida; se valida por huella SHA-256 en `security.academic_exception` con `academic_identity_allowed`. Revocar la excepción o cambiar el correo cierra el acceso.
