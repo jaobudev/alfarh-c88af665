@@ -82,3 +82,26 @@ Paso de configuración requerido tras aprobar contraseña: **Más → Usuarios �
 `src/domain/traceability.ts` y `/trazabilidad` contienen HU-M1-01..03 hasta HU-M6-01..02, HU-TR-01..07 con AC/AT correctos y H-01..13. Estado parcial/pendiente, no aprobación automática. Fuente: Project Knowledge actualizado; el DOCX de formulación no estuvo adjunto en esta solicitud, no se declara revisado página a página.
 
 Prioridad siguiente: aprobar individualmente parámetros de seguridad → implementar y verificar bloqueo/expiración/cambio inicial/MFA → aprovisionar y entregar cuentas privadas → pruebas positivas por alcance → completar M1 creación/actualización/importación → M2 y restantes por fases.
+
+
+## Fase 1B — seguridad (4 dic 2026)
+Migración `drizzle/migrations/0004_alfarh_phase1b_security_m1.sql`.
+- DEC-09.01–07 registradas como aprobadas (Jair Otero, 04/12/2026) en `business_decisions` + `decision_history`; nuevas claves `security.initial_password_change` y `security.account_creation`. `security.activation_evidence` sigue pendiente; ninguna otra decisión cambió.
+- Tablas: `auth_lockouts` (solo servidor, hash SHA-256 del identificador normalizado) y `app_sessions` (lectura propia).
+- Login: función de servidor `signIn` → `auth_login_begin` (reserva atómica con bloqueo de fila; 5.º fallo bloquea 15 min) → Auth → `auth_login_finish` registra la sesión con el `session_id` del JWT. Mensaje genérico idéntico para fallo, bloqueo o cuenta inexistente.
+- Sesión: `app_session_touch` en cada caso de uso de servidor; inactividad 15 min y vida absoluta 8 h desde el inicio real; la renovación del JWT no la extiende. Logout revoca en servidor. `access_ready` exige sesión registrada vigente, AAL2 según `security.mfa_roles`, cambio inicial y las 7 decisiones de seguridad aprobadas (incluida evidencia de activación).
+- MFA TOTP: inscripción/verificación en la pantalla de seguridad; precede al cambio inicial. Cambio inicial: servidor valida política aprobada (12) y AAL2.
+- Aprovisionamiento: `provisionAccount` solo TI con sesión lista y AAL2; bloqueado mientras falte la evidencia de activación; contraseña temporal mostrada una vez al operador TI, nunca registrada.
+- M1: `m1_upsert_employee` y `m1_import_batch` (≤100 filas, validación por fila, idempotente por clave), trigger de historial `employees_movement` activado. Sin campos de contrato ni obligatorios adicionales.
+
+### Evidencia ejecutada (cuentas QA aisladas, eliminadas al final)
+- 28/28 API: 10 intentos concurrentes → exactamente 5 llegan a Auth y 5 bloqueados; contraseña correcta rechazada durante bloqueo; identificador en mayúsculas/espacios comparte bloqueo; cuenta inexistente mismo patrón; bypass Auth directo → sesión no registrada y M1 denegada; RPC de servidor denegadas a usuarios; inserción directa de sesión denegada; TOTP inscrito y AAL2 en la misma sesión; código erróneo rechazado; inactividad 16 min expira y 14 min no; 8 h absolutas expiran pese a token renovado; logout revoca; MFA obligatorio TI/RRHH/Dirección y no empleado; TI sin lectura laboral.
+- Navegador 6/6: error genérico, cambio inicial obligatorio, 11 caracteres rechazados en servidor, 12 aceptados, acceso laboral sigue cerrado, logout y redirección protegida.
+- 7/7 validaciones M1 (fechas, sede, cargo/área, tipo documento, nombre). 99 pruebas automáticas.
+
+### Limitaciones específicas
+- Los fallos hechos directamente contra la API de Auth (sin pasar por `signIn`) no se cuentan para el bloqueo: requiere el hook de verificación de contraseña de Auth, no configurable con las herramientas disponibles. Mitigación verificada: esa sesión no obtiene acceso a datos.
+- Longitud mínima 12 en Auth administrado no configurable por herramienta: un usuario podría fijar una contraseña corta vía API directa de Auth; el servidor la exige en el flujo de la app.
+- Recuperación de contraseña no habilitada (correos sintéticos no entregables); una sesión de recuperación no tiene sesión registrada y no accede.
+- Positivos M1 reales (crear/editar/importar 100 mixtas, historial en UI) no ejecutados: exigen `security.activation_evidence` aprobada; no se aprobó temporalmente para no fabricar evidencia.
+- Cuentas definitivas (4 iniciales + empleados activos) NO creadas por la misma razón. Procedimiento: aprobar la evidencia de activación → bootstrap de la cuenta TI con `scripts/provision-accounts.ts` (operador, archivo privado 0600) → TI completa MFA y cambio inicial → TI crea las demás desde la función autorizada; cada contraseña temporal se muestra una sola vez.

@@ -5,9 +5,11 @@
 - [x] Clases, repositorios y consultas M1 auditadas con paginación e historial.
 - [x] Pruebas: 89 tests (79 históricos +10 nuevos), negativos API con cinco roles, navegador login real/notificación/denegación/logout y recuentos; positivos laborales pendientes de activación.
 - [x] Documentar arquitectura, trazabilidad HU/AC/AT/H y evidencia de fase 1.
-- [ ] Aprovisionar cuentas definitivas: bloqueado por política de contraseñas y entrega segura aprobadas.
-- [ ] Activar acceso laboral: bloqueado por duración de bloqueo, expiración, perfiles MFA y validación real AT-01.
-- [ ] M1 escritura/importación real y M2–M6: siguientes fases; requieren parámetros particulares aprobados.
+- [x] Fase 1B: DEC-09.01–07 registradas con historial; bloqueo, sesión servidor, MFA, cambio inicial, aprovisionamiento TI (28 API + 6 navegador).
+- [x] M1 escritura: crear/editar/importar RPC RRHH con validación e historial (positivo real espera activación).
+- [ ] Aprovisionar cuentas definitivas: espera security.activation_evidence aprobada.
+- [ ] Activar acceso laboral: espera security.activation_evidence; ajuste de longitud mínima en Auth administrado no disponible por herramienta.
+- [ ] M1 campos/contratos (m1.required_fields, m1.contract_types) y M2–M6: requieren parámetros aprobados.
 
 ## Referencia histórica del prototipo (no cumplimiento de la versión real)
 # M1–M4 · Criterios recibidos

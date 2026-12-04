@@ -29,6 +29,13 @@
       "when": 1796392798126,
       "tag": "0003_alfarh_explicit_readonly_grants",
       "breakpoints": true
+    },
+    {
+      "idx": 4,
+      "version": "7",
+      "when": 1796395702585,
+      "tag": "0004_alfarh_phase1b_security_m1",
+      "breakpoints": true
     }
   ]
 }

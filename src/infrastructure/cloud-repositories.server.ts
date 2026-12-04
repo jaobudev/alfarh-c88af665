@@ -8,6 +8,9 @@ export class CloudIdentityRepository implements IdentityRepository {
   async current() {
     const verified=await this.client.auth.getUser();
     if(verified.error || !verified.data.user) throw new Error('Sesión no válida. Vuelve a iniciar sesión.');
+    // Server-side inactivity/absolute expiry: every use case touches the app session bound to the JWT session_id.
+    const touch=await this.client.rpc('app_session_touch');
+    if(touch.error || touch.data!=='valid') throw new Error('SESSION_INVALID');
     const {data,error}=await this.client.rpc('phase1_session');
     if(error) throw new Error('No se pudo consultar tu cuenta.');
     return sessionSchema.parse(data);

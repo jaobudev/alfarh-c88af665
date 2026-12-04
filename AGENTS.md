@@ -21,3 +21,8 @@
 - Provisioning is a trusted offline operator task with service-only RPC and secure credentials, never a public endpoint or editable metadata.
 - Preserve document versions and workflow schema without opening policies before their use cases exist; private storage remains closed in Phase 1.
 - Route metadata is unique to each content surface; no production route imports the reference AppShell or seed.
+
+- Login goes only through the signIn server function (atomic lock reservation by normalized-identifier hash, generic error); direct Auth logins get no app session and therefore no data access.
+- Session validity is decided by app_sessions bound to the JWT session_id (inactivity and absolute lifetime from approved decisions); never by client timers or JWT iat.
+- Security step order is MFA (AAL2) before initial password change before workspace; password policy is read from business_decisions, never hardcoded.
+- Account creation runs only via TI-authorized server function and stays blocked until security.activation_evidence is approved.

@@ -14,6 +14,42 @@ export type Database = {
   }
   public: {
     Tables: {
+      app_sessions: {
+        Row: {
+          last_activity_at: string
+          revoke_reason: string | null
+          revoked_at: string | null
+          session_id: string
+          started_at: string
+          user_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          last_activity_at?: string
+          revoke_reason?: string | null
+          revoked_at?: string | null
+          session_id: string
+          started_at?: string
+          user_id: string
+        }
+        Update: {
+          last_activity_at?: string
+          revoke_reason?: string | null
+          revoked_at?: string | null
+          session_id?: string
+          started_at?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "app_sessions_user_id_fkey"
+            columns: ["user_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       areas: {
         Row: {
           code: string
@@ -104,10 +140,33 @@ export type Database = {
         }
         Relationships: []
       }
+      auth_lockouts: {
+        Row: {
+          failures: number
+          identifier_hash: string
+          locked_until: string | null
+          updated_at: string
+        }
+        ComputedFields: never
+        Insert: {
+          failures?: number
+          identifier_hash: string
+          locked_until?: string | null
+          updated_at?: string
+        }
+        Update: {
+          failures?: number
+          identifier_hash?: string
+          locked_until?: string | null
+          updated_at?: string
+        }
+        Relationships: []
+      }
       business_decisions: {
         Row: {
           approved_at: string | null
           approved_by: string | null
+          approver_label: string | null
           evidence_reference: string | null
           key: string
           label: string
@@ -119,6 +178,7 @@ export type Database = {
         Insert: {
           approved_at?: string | null
           approved_by?: string | null
+          approver_label?: string | null
           evidence_reference?: string | null
           key: string
           label: string
@@ -129,6 +189,7 @@ export type Database = {
         Update: {
           approved_at?: string | null
           approved_by?: string | null
+          approver_label?: string | null
           evidence_reference?: string | null
           key?: string
           label?: string
@@ -166,6 +227,7 @@ export type Database = {
       decision_history: {
         Row: {
           actor_id: string
+          approver_label: string | null
           decision_key: string
           evidence_reference: string
           id: string
@@ -175,6 +237,7 @@ export type Database = {
         ComputedFields: never
         Insert: {
           actor_id: string
+          approver_label?: string | null
           decision_key: string
           evidence_reference: string
           id?: string
@@ -183,6 +246,7 @@ export type Database = {
         }
         Update: {
           actor_id?: string
+          approver_label?: string | null
           decision_key?: string
           evidence_reference?: string
           id?: string
@@ -804,7 +868,23 @@ export type Database = {
     }
     Functions: {
       access_ready: { Args: Record<PropertyKey, never>; Returns: boolean }
+      app_session_revoke: { Args: Record<PropertyKey, never>; Returns: boolean }
+      app_session_state: { Args: { _touch: boolean }; Returns: string }
+      app_session_touch: { Args: Record<PropertyKey, never>; Returns: string }
+      auth_login_begin: { Args: { _identifier_hash: string }; Returns: Json }
+      auth_login_finish: {
+        Args: {
+          _identifier_hash: string
+          _session_id: string
+          _user_id: string
+        }
+        Returns: undefined
+      }
       can_read_employee: { Args: { _employee_id: string }; Returns: boolean }
+      complete_initial_password_change: {
+        Args: { _user_id: string }
+        Returns: undefined
+      }
       employee_card: { Args: { _id: string }; Returns: Json }
       has_role: {
         Args: {
@@ -817,6 +897,13 @@ export type Database = {
         Args: { _page?: number; _page_size?: number; _search?: string }
         Returns: Json
       }
+      m1_import_batch: {
+        Args: { _idempotency_key: string; _rows: Json }
+        Returns: Json
+      }
+      m1_upsert_employee: { Args: { _d: Json; _id: string }; Returns: Json }
+      m1_validate_employee: { Args: { _d: Json }; Returns: string }
+      mfa_required: { Args: Record<PropertyKey, never>; Returns: boolean }
       phase1_session: { Args: Record<PropertyKey, never>; Returns: Json }
       provision_identity: {
         Args: {
@@ -828,6 +915,17 @@ export type Database = {
         Returns: undefined
       }
       read_notification: { Args: { _id: string }; Returns: boolean }
+      record_audit: {
+        Args: {
+          _action: string
+          _actor: string
+          _outcome: string
+          _resource: string
+          _resource_id: string
+        }
+        Returns: undefined
+      }
+      security_status: { Args: Record<PropertyKey, never>; Returns: Json }
     }
     Enums: {
       alfarh_role: "ti" | "rrhh" | "jefe" | "empleado" | "direccion"
