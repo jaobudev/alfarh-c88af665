@@ -224,6 +224,104 @@ export type Database = {
         }
         Relationships: []
       }
+      competencies: {
+        Row: {
+          code: string
+          created_at: string
+          created_by: string
+          description: string | null
+          id: string
+          label: string
+        }
+        ComputedFields: never
+        Insert: {
+          code: string
+          created_at?: string
+          created_by: string
+          description?: string | null
+          id?: string
+          label: string
+        }
+        Update: {
+          code?: string
+          created_at?: string
+          created_by?: string
+          description?: string | null
+          id?: string
+          label?: string
+        }
+        Relationships: []
+      }
+      cycle_competencies: {
+        Row: {
+          competency_id: string
+          cycle_id: string
+          weight: number
+        }
+        ComputedFields: never
+        Insert: {
+          competency_id: string
+          cycle_id: string
+          weight: number
+        }
+        Update: {
+          competency_id?: string
+          cycle_id?: string
+          weight?: number
+        }
+        Relationships: [
+          {
+            foreignKeyName: "cycle_competencies_competency_id_fkey"
+            columns: ["competency_id"]
+            isOneToOne: false
+            referencedRelation: "competencies"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "cycle_competencies_cycle_id_fkey"
+            columns: ["cycle_id"]
+            isOneToOne: false
+            referencedRelation: "evaluation_cycles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      cycle_history: {
+        Row: {
+          action: string
+          actor_id: string
+          cycle_id: string
+          id: string
+          reason: string | null
+          recorded_at: string
+        }
+        ComputedFields: never
+        Insert: {
+          action: string
+          actor_id: string
+          cycle_id: string
+          id?: string
+          reason?: string | null
+          recorded_at?: string
+        }
+        Update: {
+          action?: string
+          actor_id?: string
+          cycle_id?: string
+          id?: string
+          reason?: string | null
+          recorded_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "cycle_history_cycle_id_fkey"
+            columns: ["cycle_id"]
+            isOneToOne: false
+            referencedRelation: "evaluation_cycles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       decision_history: {
         Row: {
           actor_id: string
@@ -263,25 +361,107 @@ export type Database = {
           },
         ]
       }
+      defects: {
+        Row: {
+          acceptance_reference: string | null
+          created_at: string
+          created_by: string
+          id: string
+          severity: string
+          state: string
+          title: string
+          updated_at: string
+        }
+        ComputedFields: never
+        Insert: {
+          acceptance_reference?: string | null
+          created_at?: string
+          created_by: string
+          id?: string
+          severity: string
+          state?: string
+          title: string
+          updated_at?: string
+        }
+        Update: {
+          acceptance_reference?: string | null
+          created_at?: string
+          created_by?: string
+          id?: string
+          severity?: string
+          state?: string
+          title?: string
+          updated_at?: string
+        }
+        Relationships: []
+      }
+      document_alerts: {
+        Row: {
+          created_at: string
+          due_on: string
+          id: string
+          milestone: number
+          version_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          due_on: string
+          id?: string
+          milestone: number
+          version_id: string
+        }
+        Update: {
+          created_at?: string
+          due_on?: string
+          id?: string
+          milestone?: number
+          version_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "document_alerts_version_id_fkey"
+            columns: ["version_id"]
+            isOneToOne: false
+            referencedRelation: "document_versions"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       document_records: {
         Row: {
           catalog_id: string
+          classification: string
           created_at: string
+          created_by: string | null
           employee_id: string
           id: string
+          purpose: string
+          state: string
+          title: string | null
         }
         ComputedFields: never
         Insert: {
           catalog_id: string
+          classification?: string
           created_at?: string
+          created_by?: string | null
           employee_id: string
           id?: string
+          purpose?: string
+          state?: string
+          title?: string | null
         }
         Update: {
           catalog_id?: string
+          classification?: string
           created_at?: string
+          created_by?: string | null
           employee_id?: string
           id?: string
+          purpose?: string
+          state?: string
+          title?: string | null
         }
         Relationships: [
           {
@@ -306,7 +486,12 @@ export type Database = {
           document_id: string
           expires_on: string | null
           id: string
+          mime_type: string | null
+          original_name: string | null
+          sha256: string | null
+          size_bytes: number | null
           storage_path: string
+          upload_state: string
           uploaded_by: string
           version: number
         }
@@ -316,7 +501,12 @@ export type Database = {
           document_id: string
           expires_on?: string | null
           id?: string
+          mime_type?: string | null
+          original_name?: string | null
+          sha256?: string | null
+          size_bytes?: number | null
           storage_path: string
+          upload_state?: string
           uploaded_by: string
           version: number
         }
@@ -325,7 +515,12 @@ export type Database = {
           document_id?: string
           expires_on?: string | null
           id?: string
+          mime_type?: string | null
+          original_name?: string | null
+          sha256?: string | null
+          size_bytes?: number | null
           storage_path?: string
+          upload_state?: string
           uploaded_by?: string
           version?: number
         }
@@ -517,27 +712,73 @@ export type Database = {
       evaluation_cycles: {
         Row: {
           closed_at: string | null
+          created_by: string | null
           ends_on: string
           id: string
           name: string
+          published_at: string | null
+          scale: Json | null
           starts_on: string
+          state: string
         }
         ComputedFields: never
         Insert: {
           closed_at?: string | null
+          created_by?: string | null
           ends_on: string
           id?: string
           name: string
+          published_at?: string | null
+          scale?: Json | null
           starts_on: string
+          state?: string
         }
         Update: {
           closed_at?: string | null
+          created_by?: string | null
           ends_on?: string
           id?: string
           name?: string
+          published_at?: string | null
+          scale?: Json | null
           starts_on?: string
+          state?: string
         }
         Relationships: []
+      }
+      evaluation_scores: {
+        Row: {
+          competency_id: string
+          evaluation_id: string
+          score: number
+        }
+        ComputedFields: never
+        Insert: {
+          competency_id: string
+          evaluation_id: string
+          score: number
+        }
+        Update: {
+          competency_id?: string
+          evaluation_id?: string
+          score?: number
+        }
+        Relationships: [
+          {
+            foreignKeyName: "evaluation_scores_competency_id_fkey"
+            columns: ["competency_id"]
+            isOneToOne: false
+            referencedRelation: "competencies"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "evaluation_scores_evaluation_id_fkey"
+            columns: ["evaluation_id"]
+            isOneToOne: false
+            referencedRelation: "evaluations"
+            referencedColumns: ["id"]
+          },
+        ]
       }
       evaluations: {
         Row: {
@@ -547,6 +788,7 @@ export type Database = {
           id: string
           published_at: string | null
           result: number | null
+          submitted_at: string | null
         }
         ComputedFields: never
         Insert: {
@@ -556,6 +798,7 @@ export type Database = {
           id?: string
           published_at?: string | null
           result?: number | null
+          submitted_at?: string | null
         }
         Update: {
           cycle_id?: string
@@ -564,6 +807,7 @@ export type Database = {
           id?: string
           published_at?: string | null
           result?: number | null
+          submitted_at?: string | null
         }
         Relationships: [
           {
@@ -588,6 +832,31 @@ export type Database = {
             referencedColumns: ["id"]
           },
         ]
+      }
+      holidays: {
+        Row: {
+          created_at: string
+          created_by: string
+          day: string
+          label: string
+          synthetic: boolean
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          created_by: string
+          day: string
+          label: string
+          synthetic?: boolean
+        }
+        Update: {
+          created_at?: string
+          created_by?: string
+          day?: string
+          label?: string
+          synthetic?: boolean
+        }
+        Relationships: []
       }
       import_batches: {
         Row: {
@@ -616,6 +885,57 @@ export type Database = {
           rejected?: number
         }
         Relationships: []
+      }
+      justified_exceptions: {
+        Row: {
+          created_at: string
+          decided_at: string | null
+          decided_by: string | null
+          decision_reason: string | null
+          employee_id: string | null
+          expires_on: string | null
+          id: string
+          justification: string
+          requested_by: string
+          resource: string
+          state: string
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          decided_at?: string | null
+          decided_by?: string | null
+          decision_reason?: string | null
+          employee_id?: string | null
+          expires_on?: string | null
+          id?: string
+          justification: string
+          requested_by: string
+          resource: string
+          state?: string
+        }
+        Update: {
+          created_at?: string
+          decided_at?: string | null
+          decided_by?: string | null
+          decision_reason?: string | null
+          employee_id?: string | null
+          expires_on?: string | null
+          id?: string
+          justification?: string
+          requested_by?: string
+          resource?: string
+          state?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "justified_exceptions_employee_id_fkey"
+            columns: ["employee_id"]
+            isOneToOne: false
+            referencedRelation: "employees"
+            referencedColumns: ["id"]
+          },
+        ]
       }
       notifications: {
         Row: {
@@ -649,6 +969,171 @@ export type Database = {
             columns: ["recipient_id"]
             isOneToOne: false
             referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      novelties: {
+        Row: {
+          created_at: string
+          created_by: string
+          decided_at: string | null
+          decided_by: string | null
+          decision_reason: string | null
+          details: NonNullable<Json>
+          employee_id: string
+          ends_on: string
+          exception_id: string | null
+          hours: number
+          id: string
+          idempotency_key: string | null
+          starts_on: string
+          state: string
+          support_version_id: string | null
+          type_id: string
+          updated_at: string
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          created_by: string
+          decided_at?: string | null
+          decided_by?: string | null
+          decision_reason?: string | null
+          details?: NonNullable<Json>
+          employee_id: string
+          ends_on: string
+          exception_id?: string | null
+          hours: number
+          id?: string
+          idempotency_key?: string | null
+          starts_on: string
+          state: string
+          support_version_id?: string | null
+          type_id: string
+          updated_at?: string
+        }
+        Update: {
+          created_at?: string
+          created_by?: string
+          decided_at?: string | null
+          decided_by?: string | null
+          decision_reason?: string | null
+          details?: NonNullable<Json>
+          employee_id?: string
+          ends_on?: string
+          exception_id?: string | null
+          hours?: number
+          id?: string
+          idempotency_key?: string | null
+          starts_on?: string
+          state?: string
+          support_version_id?: string | null
+          type_id?: string
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "novelties_employee_id_fkey"
+            columns: ["employee_id"]
+            isOneToOne: false
+            referencedRelation: "employees"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "novelties_exception_id_fkey"
+            columns: ["exception_id"]
+            isOneToOne: false
+            referencedRelation: "justified_exceptions"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "novelties_support_version_id_fkey"
+            columns: ["support_version_id"]
+            isOneToOne: false
+            referencedRelation: "document_versions"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "novelties_type_id_fkey"
+            columns: ["type_id"]
+            isOneToOne: false
+            referencedRelation: "novelty_types"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      novelty_health: {
+        Row: {
+          certificate_reference: string
+          created_at: string
+          issuer: string
+          novelty_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          certificate_reference: string
+          created_at?: string
+          issuer: string
+          novelty_id: string
+        }
+        Update: {
+          certificate_reference?: string
+          created_at?: string
+          issuer?: string
+          novelty_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "novelty_health_novelty_id_fkey"
+            columns: ["novelty_id"]
+            isOneToOne: true
+            referencedRelation: "novelties"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      novelty_history: {
+        Row: {
+          action: string
+          actor_id: string
+          changed_fields: string[]
+          from_state: string | null
+          id: string
+          novelty_id: string
+          reason: string | null
+          recorded_at: string
+          to_state: string | null
+        }
+        ComputedFields: never
+        Insert: {
+          action: string
+          actor_id: string
+          changed_fields?: string[]
+          from_state?: string | null
+          id?: string
+          novelty_id: string
+          reason?: string | null
+          recorded_at?: string
+          to_state?: string | null
+        }
+        Update: {
+          action?: string
+          actor_id?: string
+          changed_fields?: string[]
+          from_state?: string | null
+          id?: string
+          novelty_id?: string
+          reason?: string | null
+          recorded_at?: string
+          to_state?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "novelty_history_novelty_id_fkey"
+            columns: ["novelty_id"]
+            isOneToOne: false
+            referencedRelation: "novelties"
             referencedColumns: ["id"]
           },
         ]
@@ -698,6 +1183,49 @@ export type Database = {
             referencedColumns: ["id"]
           },
         ]
+      }
+      novelty_types: {
+        Row: {
+          active: boolean
+          category: string
+          code: string
+          counts_absence: boolean
+          created_at: string
+          created_by: string
+          health: boolean
+          id: string
+          label: string
+          required_fields: NonNullable<Json>
+          requires_support: boolean
+        }
+        ComputedFields: never
+        Insert: {
+          active?: boolean
+          category: string
+          code: string
+          counts_absence?: boolean
+          created_at?: string
+          created_by: string
+          health?: boolean
+          id?: string
+          label: string
+          required_fields?: NonNullable<Json>
+          requires_support?: boolean
+        }
+        Update: {
+          active?: boolean
+          category?: string
+          code?: string
+          counts_absence?: boolean
+          created_at?: string
+          created_by?: string
+          health?: boolean
+          id?: string
+          label?: string
+          required_fields?: NonNullable<Json>
+          requires_support?: boolean
+        }
+        Relationships: []
       }
       permissions: {
         Row: {
@@ -861,31 +1389,158 @@ export type Database = {
         }
         Relationships: []
       }
-      vacation_requests: {
+      vacation_history: {
         Row: {
-          created_at: string
-          employee_id: string
-          ends_on: string
+          actor_id: string
+          from_state: string | null
           id: string
-          starts_on: string
-          state: string
+          reason: string | null
+          recorded_at: string
+          request_id: string
+          to_state: string
         }
         ComputedFields: never
         Insert: {
-          created_at?: string
-          employee_id: string
-          ends_on: string
+          actor_id: string
+          from_state?: string | null
           id?: string
-          starts_on: string
-          state: string
+          reason?: string | null
+          recorded_at?: string
+          request_id: string
+          to_state: string
         }
         Update: {
+          actor_id?: string
+          from_state?: string | null
+          id?: string
+          reason?: string | null
+          recorded_at?: string
+          request_id?: string
+          to_state?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "vacation_history_request_id_fkey"
+            columns: ["request_id"]
+            isOneToOne: false
+            referencedRelation: "vacation_requests"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      vacation_movements: {
+        Row: {
+          actor_id: string
+          created_at: string
+          days: number
+          employee_id: string
+          id: string
+          kind: string
+          reason: string | null
+          request_id: string | null
+        }
+        ComputedFields: never
+        Insert: {
+          actor_id: string
           created_at?: string
+          days: number
+          employee_id: string
+          id?: string
+          kind: string
+          reason?: string | null
+          request_id?: string | null
+        }
+        Update: {
+          actor_id?: string
+          created_at?: string
+          days?: number
+          employee_id?: string
+          id?: string
+          kind?: string
+          reason?: string | null
+          request_id?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "vacation_movements_employee_id_fkey"
+            columns: ["employee_id"]
+            isOneToOne: false
+            referencedRelation: "employees"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "vacation_movements_request_id_fkey"
+            columns: ["request_id"]
+            isOneToOne: false
+            referencedRelation: "vacation_requests"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      vacation_requests: {
+        Row: {
+          business_days: number | null
+          created_at: string
+          created_by: string | null
+          decided_at: string | null
+          decided_by: string | null
+          decision_reason: string | null
+          employee_id: string
+          ends_on: string
+          exception_id: string | null
+          id: string
+          idempotency_key: string | null
+          letter_generated_at: string | null
+          reason: string | null
+          signed_verified_at: string | null
+          signed_verified_by: string | null
+          signed_version_id: string | null
+          starts_on: string
+          state: string
+          updated_at: string
+        }
+        ComputedFields: never
+        Insert: {
+          business_days?: number | null
+          created_at?: string
+          created_by?: string | null
+          decided_at?: string | null
+          decided_by?: string | null
+          decision_reason?: string | null
+          employee_id: string
+          ends_on: string
+          exception_id?: string | null
+          id?: string
+          idempotency_key?: string | null
+          letter_generated_at?: string | null
+          reason?: string | null
+          signed_verified_at?: string | null
+          signed_verified_by?: string | null
+          signed_version_id?: string | null
+          starts_on: string
+          state: string
+          updated_at?: string
+        }
+        Update: {
+          business_days?: number | null
+          created_at?: string
+          created_by?: string | null
+          decided_at?: string | null
+          decided_by?: string | null
+          decision_reason?: string | null
           employee_id?: string
           ends_on?: string
+          exception_id?: string | null
           id?: string
+          idempotency_key?: string | null
+          letter_generated_at?: string | null
+          reason?: string | null
+          signed_verified_at?: string | null
+          signed_verified_by?: string | null
+          signed_version_id?: string | null
           starts_on?: string
           state?: string
+          updated_at?: string
         }
         Relationships: [
           {
@@ -893,6 +1548,20 @@ export type Database = {
             columns: ["employee_id"]
             isOneToOne: false
             referencedRelation: "employees"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "vacation_requests_exception_id_fkey"
+            columns: ["exception_id"]
+            isOneToOne: false
+            referencedRelation: "justified_exceptions"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "vacation_requests_signed_version_id_fkey"
+            columns: ["signed_version_id"]
+            isOneToOne: false
+            referencedRelation: "document_versions"
             referencedColumns: ["id"]
           },
         ]
@@ -903,6 +1572,10 @@ export type Database = {
     }
     Functions: {
       access_ready: { Args: Record<PropertyKey, never>; Returns: boolean }
+      acts_as: {
+        Args: { _role: Database["public"]["Enums"]["alfarh_role"] }
+        Returns: boolean
+      }
       app_session_revoke: { Args: Record<PropertyKey, never>; Returns: boolean }
       app_session_state: { Args: { _touch: boolean }; Returns: string }
       app_session_touch: { Args: Record<PropertyKey, never>; Returns: string }
@@ -915,10 +1588,22 @@ export type Database = {
         }
         Returns: undefined
       }
+      blocked: { Args: { _key: string }; Returns: Json }
       can_read_employee: { Args: { _employee_id: string }; Returns: boolean }
       complete_initial_password_change: {
         Args: { _user_id: string }
         Returns: undefined
+      }
+      decision_ok: { Args: { _key: string }; Returns: boolean }
+      decision_value: { Args: { _key: string }; Returns: Json }
+      denied: {
+        Args: {
+          _action: string
+          _actor: string
+          _id: string
+          _resource: string
+        }
+        Returns: Json
       }
       employee_card: { Args: { _id: string }; Returns: Json }
       has_role: {
@@ -980,7 +1665,169 @@ export type Database = {
       }
       m1_upsert_employee: { Args: { _d: Json; _id: string }; Returns: Json }
       m1_validate_employee: { Args: { _d: Json }; Returns: string }
+      m2_authorize_download: { Args: { _version: string }; Returns: Json }
+      m2_can_read_doc: { Args: { _doc: string }; Returns: boolean }
+      m2_certificate_data: { Args: { _employee: string }; Returns: Json }
+      m2_finish_version: {
+        Args: { _sha: string; _success: boolean; _version: string }
+        Returns: Json
+      }
+      m2_generate_alerts: { Args: Record<PropertyKey, never>; Returns: Json }
+      m2_generate_alerts_core: {
+        Args: { _actor: string; _today: string }
+        Returns: Json
+      }
+      m2_list_alerts: { Args: Record<PropertyKey, never>; Returns: Json }
+      m2_list_documents: { Args: { _employee: string }; Returns: Json }
+      m2_prepare_version: {
+        Args: {
+          _catalog: string
+          _classification: string
+          _document: string
+          _employee: string
+          _expires: string
+          _mime: string
+          _name: string
+          _purpose: string
+          _size: number
+          _title: string
+        }
+        Returns: Json
+      }
+      m2_retire_document: { Args: { _document: string }; Returns: Json }
+      m3_balance_core: { Args: { _employee: string }; Returns: Json }
+      m3_business_days: {
+        Args: { _from: string; _to: string }
+        Returns: number
+      }
+      m3_can_see: { Args: { _employee: string }; Returns: boolean }
+      m3_letter_data: { Args: { _id: string }; Returns: Json }
+      m3_log: {
+        Args: { _from: string; _reason: string; _req: string; _to: string }
+        Returns: undefined
+      }
+      m3_overview: { Args: { _employee: string }; Returns: Json }
+      m3_pending_approvals: { Args: Record<PropertyKey, never>; Returns: Json }
+      m3_record_movement: {
+        Args: {
+          _days: number
+          _employee: string
+          _kind: string
+          _reason: string
+        }
+        Returns: Json
+      }
+      m3_save_holiday: {
+        Args: { _day: string; _label: string; _remove: boolean }
+        Returns: Json
+      }
+      m3_signed: {
+        Args: { _id: string; _verify: boolean; _version: string }
+        Returns: Json
+      }
+      m3_submit: {
+        Args: {
+          _draft: boolean
+          _employee: string
+          _exception: string
+          _from: string
+          _idem: string
+          _reason: string
+          _to: string
+        }
+        Returns: Json
+      }
+      m3_transition: {
+        Args: { _action: string; _id: string; _reason: string }
+        Returns: Json
+      }
+      m4_list: { Args: { _employee: string }; Returns: Json }
+      m4_save_type: { Args: { _d: Json; _id: string }; Returns: Json }
+      m4_submit: {
+        Args: {
+          _details: Json
+          _employee: string
+          _exception: string
+          _from: string
+          _health: Json
+          _hours: number
+          _idem: string
+          _to: string
+          _type: string
+        }
+        Returns: Json
+      }
+      m4_transition: {
+        Args: { _action: string; _changes: Json; _id: string; _reason: string }
+        Returns: Json
+      }
+      m4_types: { Args: Record<PropertyKey, never>; Returns: Json }
+      m5_admin: { Args: { _action: string; _d: Json }; Returns: Json }
+      m5_overview: { Args: Record<PropertyKey, never>; Returns: Json }
+      m5_score: { Args: { _evaluation: string; _scores: Json }; Returns: Json }
+      m6_detail_rows: {
+        Args: {
+          _area: string
+          _contract: string
+          _cutoff: string
+          _site: string
+        }
+        Returns: Json
+      }
+      m6_filters: { Args: Record<PropertyKey, never>; Returns: Json }
+      m6_indicators: {
+        Args: {
+          _area: string
+          _contract: string
+          _cutoff: string
+          _from: string
+          _site: string
+          _to: string
+        }
+        Returns: Json
+      }
+      m6_log_export: {
+        Args: { _detail: boolean; _format: string }
+        Returns: undefined
+      }
+      m6_population: {
+        Args: {
+          _area: string
+          _contract: string
+          _cutoff: string
+          _site: string
+        }
+        Returns: {
+          area_id: string
+          code: string
+          contract_type_id: string
+          created_at: string
+          display_name: string
+          document_number: string
+          document_type: string
+          family_names: string
+          given_names: string
+          hire_date: string
+          id: string
+          manager_employee_id: string | null
+          position_id: string
+          qa_hierarchy_root: boolean
+          site_id: string
+          status: string
+          synthetic: boolean
+          termination_date: string | null
+          updated_at: string
+        }[]
+        SetofOptions: {
+          from: "*"
+          to: "employees"
+          isOneToOne: false
+          isSetofReturn: true
+        }
+      }
+      manages: { Args: { _employee: string }; Returns: boolean }
       mfa_required: { Args: Record<PropertyKey, never>; Returns: boolean }
+      my_employee: { Args: Record<PropertyKey, never>; Returns: string }
       phase1_session: { Args: Record<PropertyKey, never>; Returns: Json }
       provision_identity: {
         Args: {
@@ -1003,6 +1850,12 @@ export type Database = {
         Returns: undefined
       }
       security_status: { Args: Record<PropertyKey, never>; Returns: Json }
+      tr_admin: { Args: { _action: string; _d: Json }; Returns: Json }
+      tr_exceptions: { Args: { _action: string; _d: Json }; Returns: Json }
+      tr_record_decision: {
+        Args: { _evidence: string; _key: string; _value: Json }
+        Returns: Json
+      }
     }
     Enums: {
       alfarh_role: "ti" | "rrhh" | "jefe" | "empleado" | "direccion"

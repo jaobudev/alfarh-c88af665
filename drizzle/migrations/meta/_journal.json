@@ -64,6 +64,20 @@
       "when": 1796397301387,
       "tag": "0008_m1_import_manager_in_batch",
       "breakpoints": true
+    },
+    {
+      "idx": 9,
+      "version": "7",
+      "when": 1796398309880,
+      "tag": "0009_m2_m6_transversal",
+      "breakpoints": true
+    },
+    {
+      "idx": 10,
+      "version": "7",
+      "when": 1796398563008,
+      "tag": "0010_m2_m6_transversal_schema",
+      "breakpoints": true
     }
   ]
 }
