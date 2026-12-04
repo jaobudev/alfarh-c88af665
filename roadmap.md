@@ -13,7 +13,8 @@
 - [ ] M1 positivos con cuentas reales y navegador: esperan security.activation_evidence.
 - [x] DEC-01.04/.05: jefe obligatorio sin ciclos y fecha de retiro (35/35 DB, concurrencia real).
 - [x] m1.top_hierarchy_positions aprobada: GER-GRAL y DIRECTOR-SEDE (entorno académico).
-- [ ] SEG-02: bloqueo a nivel Auth directo no disponible en la plataforma (mitigado, no cumplido).
+- [ ] SEG-02: abierto. Cloud no expone Auth Hooks; hook candidato, casos y plan en docs/SEG-02-ACTIVACION.md; espera plataforma soportada y autorización.
+- [x] Manifiesto de identidades (generado fuera del repo) y bootstrap TI con gate de evidencia + SHA-256 SEG-02 (docs/CUENTAS-INICIALES.md).
 - [x] M2–M6 y transversal construidos (migraciones 0010–0012, servidor, pantallas, docs/FASE-2-M2-M6.md); parámetros académicos aprobados 04/12/2026; acceso laboral sigue bloqueado por seguridad.
 - [ ] Pruebas integrales finales (unitarias, API/RLS negativas y positivas, navegador, carga 50 concurrentes): por instrucción del usuario, tras construir todo.
 - [x] Registrar las 24 autorizaciones académicas del 04/12/2026 con historial (0014).

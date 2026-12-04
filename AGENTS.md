@@ -41,4 +41,6 @@
 - Academic evaluations and notifications without Auth accounts are segregated in academic_* tables and projected only through authorized DTOs; this prevents fictitious evaluator/recipient identities.
 - Approved decision provenance: [04/12/2026 academic authorization](docs/DECISIONES-APROBADAS-2026-12-04.md); the linked document is the canonical authorization record, not an application access grant.
 
+- SEG-02 hook SQL stays a non-applied candidate in docs/seg02/ until a supported hook registration exists; counting mode switches app→hook atomically to avoid double counters.
+- Account bootstrap requires approved activation_evidence carrying the SHA-256 of SEG-02 evidence; manifests are generated outside the repo, never committed.
 - Absence reports use explicit novelty_daily_hours for multi-day records and return not calculable when missing; changing dates or totals invalidates allocation to prevent inferred attendance.
