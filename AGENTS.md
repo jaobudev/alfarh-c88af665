@@ -9,13 +9,15 @@
 > the editor, so keep the branch in a working state.
 <!-- LOVABLE:END -->
 
-## Project rules
-- All app data lives in the in-memory store (`src/store/`, Context + reducer) seeded deterministically; never add a backend, Lovable Cloud, localStorage or sessionStorage — the client requires reset-on-reload demo behavior.
-- Define the shared React store context in `src/store/context.ts`, separate from reducer/provider updates, so hot reload cannot split provider and consumer context identities; this module must not hold application state.
-- Every state change goes through the reducer and appends an audit entry, so the transversal audit log stays complete.
-- M1–M4 domain commands are validated in `src/store/hr-domain.ts` and dispatched through the root reducer; UI controls cannot bypass role, scope, validation, or audit rules.
-- Versioned documents and workflow records use `state.hr`; legacy summary collections are updated together for dashboard compatibility, without duplicating employee master data.
-- Audit summaries exclude free-text reasons, filenames and support content; novelty history keeps decisions but never clinical fields.
-- HR views live in `src/components/hr/` and use shared design-system controls; leaf routes provide metadata and scope-checked entry points, including the unnested employee-detail route.
-- M5–M6 and transversal commands use `suite-domain.ts` through the root reducer and keep versioned evaluations, controls and scheduling sources in `state.hr.suite`; shared report selectors are read-only and exports derive role-authorized rows before serialization.
-- Absence hours are explicit dated M4 source values, never inferred from date spans; M6 uses employment dates and effective history for cutoff calculations and labels undocumented demo parameters as illustrative.
+## Architecture rules
+- Production routes use Cloud Auth and PostgreSQL use cases, never the reference in-memory store; this prevents demo identity/data fallbacks.
+- Keep the reference store context isolated in src/store/context.ts and preserve its tests; historical regressions must remain reproducible without becoming production evidence.
+- Protected screens live below _authenticated with client-only session validation; every server function independently validates the user and every database use case authorizes scope.
+- Domain classes and repository contracts live in src/domain and src/application; server-only Cloud adapters implement those contracts to separate business logic from infrastructure.
+- Return projected DTOs through authenticated createServerFn wrappers; load server-only adapters inside handlers to keep privileged code out of browser bundles.
+- Database migrations own constraints, grants, deny-by-default RLS and transactional audit writes; fixed-search-path functions revoke PUBLIC/anon execution.
+- Separate sensitive employee fields, roles, assignments, and technical audit from employee masters; table grants and record authorization prevent cross-role disclosure.
+- Pending business decisions are nullable persisted records; activating data access also requires validated security decisions, not just a client flag.
+- Provisioning is a trusted offline operator task with service-only RPC and secure credentials, never a public endpoint or editable metadata.
+- Preserve document versions and workflow schema without opening policies before their use cases exist; private storage remains closed in Phase 1.
+- Route metadata is unique to each content surface; no production route imports the reference AppShell or seed.

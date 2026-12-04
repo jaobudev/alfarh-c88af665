@@ -1,0 +1,34 @@
+{
+  "version": "7",
+  "dialect": "postgresql",
+  "entries": [
+    {
+      "idx": 0,
+      "version": "7",
+      "when": 1796392419613,
+      "tag": "0000_alfarh_phase1_foundations",
+      "breakpoints": true
+    },
+    {
+      "idx": 1,
+      "version": "7",
+      "when": 1796392490226,
+      "tag": "0001_alfarh_phase1_secure_use_cases",
+      "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "7",
+      "when": 1796392727876,
+      "tag": "0002_alfarh_notification_identity_lifecycle",
+      "breakpoints": true
+    },
+    {
+      "idx": 3,
+      "version": "7",
+      "when": 1796392798126,
+      "tag": "0003_alfarh_explicit_readonly_grants",
+      "breakpoints": true
+    }
+  ]
+}

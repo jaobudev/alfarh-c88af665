@@ -1,0 +1,84 @@
+# AlfaRH — entrega verificable de fase 1
+
+Fecha: 4 de diciembre de 2026. Solo esta copia. No publicada. No se modifica el original.
+
+## Resultado
+- PostgreSQL normalizado: sedes, áreas, cargos, empleados, campos sensibles separados, movimientos, catálogos, perfiles, roles, permisos, asignaciones, auditoría, decisiones/historial, notificaciones, lotes y bases de M2–M5.
+- 200 empleados sintéticos: Bogotá 100, Medellín 40, Cali 35, Barranquilla 25; 190 activos y 10 retirados. Identidad tipo+número única; fechas y estado coherentes. Catálogos de prueba, no políticas empresariales. La distribución de retirados por sede no es una regla empresarial.
+- Login email/contraseña administrado; registro público y acceso anónimo deshabilitados. Sin selector de rol ni importaciones del store demo en rutas reales.
+- Sesión validada con Auth en entrada protegida y servidor. Logout cancela consultas, limpia caché, cierra sesión y reemplaza navegación. Notificaciones propias persistentes; no correo externo.
+- Consultas M1 paginadas y búsqueda nombre/código/documento, ficha e historial mediante RPC auditados; no lecturas directas del maestro ni campos sensibles. TI y Dirección denegados; RRHH, jefatura y empleado sujetos a habilitación y alcance.
+- Storage `alfarh-private` privado y cerrado incluso a autenticados. No hay carga/descarga operativa: requiere M2 y decisiones particulares.
+
+## Migraciones aplicadas y versionadas
+1. `drizzle/migrations/0000_alfarh_phase1_foundations.sql`: estructura, RLS, seed determinista, decisiones nulas e historial.
+2. `0001_alfarh_phase1_secure_use_cases.sql`: funciones seguras y acceso condicionado, perfil automático, aprovisionamiento service-only, consultas/notificaciones auditadas.
+3. `0002_alfarh_notification_identity_lifecycle.sql`: retiro de identidad elimina sus notificaciones, no empleados ni auditoría.
+4. `0003_alfarh_explicit_readonly_grants.sql`: revocación explícita de privilegios por defecto; sin escritura directa para usuarios/visitantes.
+
+## Arquitectura
+Monolito modular TanStack Start: presentación React → `createServerFn` con validación Zod y sesión verificada → servicios/clases → contratos repositorio → adaptadores Cloud → RPC transaccionales PostgreSQL. Código privilegiado nunca importado por presentación. `search_path` fijo, ejecución pública revocada. RLS de denegación por defecto; privilegios mínimos explícitos además de RLS. Campos sensibles separados y sin endpoint habilitado.
+
+Archivos principales: `src/domain/identity.ts`, `src/application/repositories.ts`, `src/application/employee-service.ts`, `src/infrastructure/cloud-repositories.server.ts`, `src/lib/alfarh.functions.ts`, `src/routes/_authenticated/`, `src/components/real/`. Frontend histórico conservado en `src/components/hr/` y `src/store/` exclusivamente como referencia/regresión. No se ofrece en la aplicación final.
+
+## Seguridad y bloqueos honestos
+- No existe mecanismo operativo de cinco fallos/bloqueo empresarial todavía. Auth conserva su protección administrada, pero no se declara equivalente a AT-01.
+- MFA y expiración requieren valores aprobados, configuración y prueba real. `access_ready` niega acceso laboral mientras faltan decisiones, cambio inicial y habilitación. Incluye condición AAL2 según perfiles, pero no incorpora todavía inscripción/verificación MFA en UI.
+- El cálculo preliminar de expiración usa `iat` del token; no satisface por sí solo expiración absoluta de sesión y debe sustituirse cuando se apruebe su semántica. Por ello no se activaron cuentas definitivas.
+- No se implementó aún cambio inicial de contraseña ni aprobación/activación en UI. No hay operación pública que pueda activarlas.
+- Auditoría real de aprovisionamiento, consulta de cuenta/ficha/lista, denegación de consulta y lectura de notificación; Auth mantiene sus logs administrados. Falta consolidación de login/logout/fallos, intentos directos y monitoreo AT-06.
+- No se evaluaron TLS, cifrado en reposo/backup, restauración, RPO/RTO, 50 concurrentes/P95, UAT ni firmas. No certificación ISO/OWASP.
+- M1 crear/actualizar/importar 10/100 pendientes; M2–M6 no funcionales en esta fase. Sus esquemas iniciales no representan cumplimiento.
+- Permisos persistidos y asignaciones preparados; roles/scope M1 actualmente validados explícitamente en RPC. Falta motor configurable por acción/dato/finalidad y excepciones de Dirección. No se afirma AT-02 completo.
+
+## Evidencia ejecutada
+- 89 pruebas automáticas satisfactorias: 79 históricas y 10 nuevas; no confundir resultados históricos con aceptación real.
+- Cinco cuentas QA temporales creadas y vinculadas por mecanismo administrativo, login real verificado, retiradas al finalizar. No se conservaron contraseñas ni se enviaron emails.
+- 44 comprobaciones de API/navegador: direct reads de maestro/sensibles/historial negados para los cinco roles; consultas RPC sin habilitación denegadas; autoactivación sin cambio de datos; inserción de roles y aprovisionamiento privilegiado negados; notificaciones exclusivamente propias; metadata editable no asigna rol; anónimo y registro público negados. Navegador: login real empleado → notificación marcada y releída → 24 decisiones nulas → denegación M1 → logout → retorno protegido a auth; móvil 390×844 sin desbordamiento, sin errores runtime.
+- Las pruebas de lectura M1 positiva (RRHH habilitado, asignados, propio), paginación real con filas e historial leído en UI NO se ejecutaron: exigirían activar seguridad pendiente. No se inventan aprobaciones para hacerlo.
+- Durante prueba inicial, PATCH de perfil devolvió 204 sin modificar fila por RLS; se reforzó con revocación explícita, luego se repitieron negativos. Se corrigió una FK que impedía retirar cuentas QA.
+- SQL: 200 maestros, 24 decisiones pendientes nulas, 0 perfiles definitivos, 0 tablas públicas sin RLS, 0 funciones públicas ejecutables por anon.
+- Linter: seis tablas de módulos futuros sin políticas (cerradas intencionalmente) y siete RPC SECURITY DEFINER autenticadas (intencionales, revisadas por sesión/alcance y privilegios); no se reporta escaneo como certificación.
+- Compilación: comprobación automática de la plataforma, no build manual; último resultado antes de documentación `build OK`.
+
+## Parámetros pendientes: aprobación individual, sin valor elegido
+| Clave | Aprobación requerida |
+|---|---|
+| security.lock_duration | Duración de bloqueo después de cinco fallos |
+| security.password_policy | Longitud y requisitos de contraseña |
+| security.session_lifetime | Duración y semántica de expiración de sesión |
+| security.mfa_roles | Perfiles concretos sujetos a MFA |
+| security.activation_evidence | Evidencia real de seguridad previa a habilitación, no sustituto de implementación |
+| m1.required_fields | Campos adicionales obligatorios |
+| m1.contract_types | Contratos empresariales |
+| m2.allowed_formats | MIME y extensiones |
+| m2.max_file_size | Tamaño máximo |
+| m2.retention | Conservación |
+| m2.alert_timezone | Zona y calendario |
+| m2.alert_recipients | Destinatarios/canales por hito |
+| m2.certificate_template | Certificado laboral |
+| m3.calendar | Calendario hábil y festivos |
+| m3.accrual | Proporcionalidad, reconocidos y excepciones |
+| m3.advances | Anticipos y excepciones de saldo |
+| m3.cancellation | Cancelación y liberación |
+| m3.letter_template | Carta/hoja de validación RRHH |
+| m3.permissions_discount | Descuento de permisos |
+| m4.catalog_rules | Campos, soportes, catálogo y solapamientos por tipo |
+| m5.scale | Escala/descriptores |
+| m5.weights | Competencias/ponderaciones por ciclo |
+| m6.scheduled_hours | Horas programadas y elegibilidad |
+| email.sender | Remitente verificado y canal |
+
+## Credenciales iniciales — procedimiento seguro
+No se crearon las 194 cuentas definitivas: faltan política individual de contraseñas, responsable y canal de entrega privado. No existe archivo con contraseñas entregado.
+
+`scripts/provision-accounts.ts` es una herramienta offline para operador autorizado, no un endpoint ni una pantalla pública. Requiere variables administrativas proporcionadas por entorno seguro (no claves en código) y un manifiesto privado con email sintético `@alfarh.invalid`, rol, código empleado o null y nombre. Se detiene antes de crear cuentas si la política no está aprobada. Política de contraseña: objeto aprobado con `minimumLength` y `requiredCharacters`. Reserva archivo de salida exclusivo con permisos 0600 fuera del repositorio, genera secretos criptográficos y registra cada identidad en archivo privado antes de vincular. No imprime contraseñas. Reconciliar manualmente si hay error parcial; no duplicar usuarios ni sobrescribir entrega. Herramienta no ejecutada para cuentas definitivas.
+
+Aprovisionamiento previsto: una cuenta TI, una RRHH, una Jefatura, una Dirección y 190 empleados activos (194 identidades; Jefatura tiene vínculo a empleado, sin reemplazar su cuenta personal). No entregar el archivo entero a empleados: distribuir solo su secreto por canal privado aprobado y exigir cambio inicial cuando el flujo esté implementado. No enviar correo a direcciones ficticias. No abrir acceso hasta implementar/probar bloqueo, MFA, cambio inicial y expiración.
+
+Paso de configuración requerido tras aprobar contraseña: **Más → Usuarios → Configuración de autenticación → Email** para longitud/caracteres, que la herramienta de agente no modifica. La duración de bloqueo y perfiles MFA deben aprobarse individualmente antes de programar su comportamiento.
+
+## Trazabilidad y siguiente etapa
+`src/domain/traceability.ts` y `/trazabilidad` contienen HU-M1-01..03 hasta HU-M6-01..02, HU-TR-01..07 con AC/AT correctos y H-01..13. Estado parcial/pendiente, no aprobación automática. Fuente: Project Knowledge actualizado; el DOCX de formulación no estuvo adjunto en esta solicitud, no se declara revisado página a página.
+
+Prioridad siguiente: aprobar individualmente parámetros de seguridad → implementar y verificar bloqueo/expiración/cambio inicial/MFA → aprovisionar y entregar cuentas privadas → pruebas positivas por alcance → completar M1 creación/actualización/importación → M2 y restantes por fases.

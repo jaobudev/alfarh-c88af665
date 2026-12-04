@@ -10,153 +10,186 @@
 
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
-import { Route as DecisionesRouteImport } from './routes/decisiones'
-import { Route as DesempenoRouteImport } from './routes/desempeno'
-import { Route as DocumentosRouteImport } from './routes/documentos'
-import { Route as EmpleadosRouteImport } from './routes/empleados'
-import { Route as NovedadesRouteImport } from './routes/novedades'
-import { Route as ReportesRouteImport } from './routes/reportes'
-import { Route as TrazabilidadRouteImport } from './routes/trazabilidad'
-import { Route as VacacionesRouteImport } from './routes/vacaciones'
-import { Route as EmpleadosIdRouteImport } from './routes/empleados_.$id'
-import { Route as PlataformaAuditoriaRouteImport } from './routes/plataforma/auditoria'
-import { Route as PlataformaCatalogosRouteImport } from './routes/plataforma/catalogos'
-import { Route as PlataformaConfiguracionRouteImport } from './routes/plataforma/configuracion'
-import { Route as PlataformaPermisosRouteImport } from './routes/plataforma/permisos'
-import { Route as PlataformaUsuariosRouteImport } from './routes/plataforma/usuarios'
+import { Route as AuthenticatedRouteRouteImport } from './routes/_authenticated/route'
+import { Route as AuthRouteImport } from './routes/auth'
+import { Route as AuthenticatedDashboardRouteImport } from './routes/_authenticated/dashboard'
+import { Route as AuthenticatedDecisionesRouteImport } from './routes/_authenticated/decisiones'
+import { Route as AuthenticatedDesempenoRouteImport } from './routes/_authenticated/desempeno'
+import { Route as AuthenticatedDocumentosRouteImport } from './routes/_authenticated/documentos'
+import { Route as AuthenticatedEmpleadosRouteImport } from './routes/_authenticated/empleados'
+import { Route as AuthenticatedNovedadesRouteImport } from './routes/_authenticated/novedades'
+import { Route as AuthenticatedReportesRouteImport } from './routes/_authenticated/reportes'
+import { Route as AuthenticatedTrazabilidadRouteImport } from './routes/_authenticated/trazabilidad'
+import { Route as AuthenticatedVacacionesRouteImport } from './routes/_authenticated/vacaciones'
+import { Route as AuthenticatedEmpleadosIdRouteImport } from './routes/_authenticated/empleados_.$id'
+import { Route as AuthenticatedPlataformaAuditoriaRouteImport } from './routes/_authenticated/plataforma/auditoria'
+import { Route as AuthenticatedPlataformaCatalogosRouteImport } from './routes/_authenticated/plataforma/catalogos'
+import { Route as AuthenticatedPlataformaConfiguracionRouteImport } from './routes/_authenticated/plataforma/configuracion'
+import { Route as AuthenticatedPlataformaPermisosRouteImport } from './routes/_authenticated/plataforma/permisos'
+import { Route as AuthenticatedPlataformaUsuariosRouteImport } from './routes/_authenticated/plataforma/usuarios'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
   path: '/',
   getParentRoute: () => rootRouteImport,
 } as any)
-const DecisionesRoute = DecisionesRouteImport.update({
+const AuthenticatedRouteRoute = AuthenticatedRouteRouteImport.update({
+  id: '/_authenticated',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const AuthRoute = AuthRouteImport.update({
+  id: '/auth',
+  path: '/auth',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const AuthenticatedDashboardRoute = AuthenticatedDashboardRouteImport.update({
+  id: '/dashboard',
+  path: '/dashboard',
+  getParentRoute: () => AuthenticatedRouteRoute,
+} as any)
+const AuthenticatedDecisionesRoute = AuthenticatedDecisionesRouteImport.update({
   id: '/decisiones',
   path: '/decisiones',
-  getParentRoute: () => rootRouteImport,
+  getParentRoute: () => AuthenticatedRouteRoute,
 } as any)
-const DesempenoRoute = DesempenoRouteImport.update({
+const AuthenticatedDesempenoRoute = AuthenticatedDesempenoRouteImport.update({
   id: '/desempeno',
   path: '/desempeno',
-  getParentRoute: () => rootRouteImport,
+  getParentRoute: () => AuthenticatedRouteRoute,
 } as any)
-const DocumentosRoute = DocumentosRouteImport.update({
+const AuthenticatedDocumentosRoute = AuthenticatedDocumentosRouteImport.update({
   id: '/documentos',
   path: '/documentos',
-  getParentRoute: () => rootRouteImport,
+  getParentRoute: () => AuthenticatedRouteRoute,
 } as any)
-const EmpleadosRoute = EmpleadosRouteImport.update({
+const AuthenticatedEmpleadosRoute = AuthenticatedEmpleadosRouteImport.update({
   id: '/empleados',
   path: '/empleados',
-  getParentRoute: () => rootRouteImport,
+  getParentRoute: () => AuthenticatedRouteRoute,
 } as any)
-const NovedadesRoute = NovedadesRouteImport.update({
+const AuthenticatedNovedadesRoute = AuthenticatedNovedadesRouteImport.update({
   id: '/novedades',
   path: '/novedades',
-  getParentRoute: () => rootRouteImport,
+  getParentRoute: () => AuthenticatedRouteRoute,
 } as any)
-const ReportesRoute = ReportesRouteImport.update({
+const AuthenticatedReportesRoute = AuthenticatedReportesRouteImport.update({
   id: '/reportes',
   path: '/reportes',
-  getParentRoute: () => rootRouteImport,
+  getParentRoute: () => AuthenticatedRouteRoute,
 } as any)
-const TrazabilidadRoute = TrazabilidadRouteImport.update({
-  id: '/trazabilidad',
-  path: '/trazabilidad',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const VacacionesRoute = VacacionesRouteImport.update({
+const AuthenticatedTrazabilidadRoute =
+  AuthenticatedTrazabilidadRouteImport.update({
+    id: '/trazabilidad',
+    path: '/trazabilidad',
+    getParentRoute: () => AuthenticatedRouteRoute,
+  } as any)
+const AuthenticatedVacacionesRoute = AuthenticatedVacacionesRouteImport.update({
   id: '/vacaciones',
   path: '/vacaciones',
-  getParentRoute: () => rootRouteImport,
+  getParentRoute: () => AuthenticatedRouteRoute,
 } as any)
-const EmpleadosIdRoute = EmpleadosIdRouteImport.update({
-  id: '/empleados_/$id',
-  path: '/empleados/$id',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const PlataformaAuditoriaRoute = PlataformaAuditoriaRouteImport.update({
-  id: '/plataforma/auditoria',
-  path: '/plataforma/auditoria',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const PlataformaCatalogosRoute = PlataformaCatalogosRouteImport.update({
-  id: '/plataforma/catalogos',
-  path: '/plataforma/catalogos',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const PlataformaConfiguracionRoute = PlataformaConfiguracionRouteImport.update({
-  id: '/plataforma/configuracion',
-  path: '/plataforma/configuracion',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const PlataformaPermisosRoute = PlataformaPermisosRouteImport.update({
-  id: '/plataforma/permisos',
-  path: '/plataforma/permisos',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const PlataformaUsuariosRoute = PlataformaUsuariosRouteImport.update({
-  id: '/plataforma/usuarios',
-  path: '/plataforma/usuarios',
-  getParentRoute: () => rootRouteImport,
-} as any)
+const AuthenticatedEmpleadosIdRoute =
+  AuthenticatedEmpleadosIdRouteImport.update({
+    id: '/empleados_/$id',
+    path: '/empleados/$id',
+    getParentRoute: () => AuthenticatedRouteRoute,
+  } as any)
+const AuthenticatedPlataformaAuditoriaRoute =
+  AuthenticatedPlataformaAuditoriaRouteImport.update({
+    id: '/plataforma/auditoria',
+    path: '/plataforma/auditoria',
+    getParentRoute: () => AuthenticatedRouteRoute,
+  } as any)
+const AuthenticatedPlataformaCatalogosRoute =
+  AuthenticatedPlataformaCatalogosRouteImport.update({
+    id: '/plataforma/catalogos',
+    path: '/plataforma/catalogos',
+    getParentRoute: () => AuthenticatedRouteRoute,
+  } as any)
+const AuthenticatedPlataformaConfiguracionRoute =
+  AuthenticatedPlataformaConfiguracionRouteImport.update({
+    id: '/plataforma/configuracion',
+    path: '/plataforma/configuracion',
+    getParentRoute: () => AuthenticatedRouteRoute,
+  } as any)
+const AuthenticatedPlataformaPermisosRoute =
+  AuthenticatedPlataformaPermisosRouteImport.update({
+    id: '/plataforma/permisos',
+    path: '/plataforma/permisos',
+    getParentRoute: () => AuthenticatedRouteRoute,
+  } as any)
+const AuthenticatedPlataformaUsuariosRoute =
+  AuthenticatedPlataformaUsuariosRouteImport.update({
+    id: '/plataforma/usuarios',
+    path: '/plataforma/usuarios',
+    getParentRoute: () => AuthenticatedRouteRoute,
+  } as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
-  '/decisiones': typeof DecisionesRoute
-  '/desempeno': typeof DesempenoRoute
-  '/documentos': typeof DocumentosRoute
-  '/empleados': typeof EmpleadosRoute
-  '/novedades': typeof NovedadesRoute
-  '/reportes': typeof ReportesRoute
-  '/trazabilidad': typeof TrazabilidadRoute
-  '/vacaciones': typeof VacacionesRoute
-  '/empleados/$id': typeof EmpleadosIdRoute
-  '/plataforma/auditoria': typeof PlataformaAuditoriaRoute
-  '/plataforma/catalogos': typeof PlataformaCatalogosRoute
-  '/plataforma/configuracion': typeof PlataformaConfiguracionRoute
-  '/plataforma/permisos': typeof PlataformaPermisosRoute
-  '/plataforma/usuarios': typeof PlataformaUsuariosRoute
+  '/auth': typeof AuthRoute
+  '/dashboard': typeof AuthenticatedDashboardRoute
+  '/decisiones': typeof AuthenticatedDecisionesRoute
+  '/desempeno': typeof AuthenticatedDesempenoRoute
+  '/documentos': typeof AuthenticatedDocumentosRoute
+  '/empleados': typeof AuthenticatedEmpleadosRoute
+  '/novedades': typeof AuthenticatedNovedadesRoute
+  '/reportes': typeof AuthenticatedReportesRoute
+  '/trazabilidad': typeof AuthenticatedTrazabilidadRoute
+  '/vacaciones': typeof AuthenticatedVacacionesRoute
+  '/empleados/$id': typeof AuthenticatedEmpleadosIdRoute
+  '/plataforma/auditoria': typeof AuthenticatedPlataformaAuditoriaRoute
+  '/plataforma/catalogos': typeof AuthenticatedPlataformaCatalogosRoute
+  '/plataforma/configuracion': typeof AuthenticatedPlataformaConfiguracionRoute
+  '/plataforma/permisos': typeof AuthenticatedPlataformaPermisosRoute
+  '/plataforma/usuarios': typeof AuthenticatedPlataformaUsuariosRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
-  '/decisiones': typeof DecisionesRoute
-  '/desempeno': typeof DesempenoRoute
-  '/documentos': typeof DocumentosRoute
-  '/empleados': typeof EmpleadosRoute
-  '/novedades': typeof NovedadesRoute
-  '/reportes': typeof ReportesRoute
-  '/trazabilidad': typeof TrazabilidadRoute
-  '/vacaciones': typeof VacacionesRoute
-  '/empleados/$id': typeof EmpleadosIdRoute
-  '/plataforma/auditoria': typeof PlataformaAuditoriaRoute
-  '/plataforma/catalogos': typeof PlataformaCatalogosRoute
-  '/plataforma/configuracion': typeof PlataformaConfiguracionRoute
-  '/plataforma/permisos': typeof PlataformaPermisosRoute
-  '/plataforma/usuarios': typeof PlataformaUsuariosRoute
+  '/auth': typeof AuthRoute
+  '/dashboard': typeof AuthenticatedDashboardRoute
+  '/decisiones': typeof AuthenticatedDecisionesRoute
+  '/desempeno': typeof AuthenticatedDesempenoRoute
+  '/documentos': typeof AuthenticatedDocumentosRoute
+  '/empleados': typeof AuthenticatedEmpleadosRoute
+  '/novedades': typeof AuthenticatedNovedadesRoute
+  '/reportes': typeof AuthenticatedReportesRoute
+  '/trazabilidad': typeof AuthenticatedTrazabilidadRoute
+  '/vacaciones': typeof AuthenticatedVacacionesRoute
+  '/empleados/$id': typeof AuthenticatedEmpleadosIdRoute
+  '/plataforma/auditoria': typeof AuthenticatedPlataformaAuditoriaRoute
+  '/plataforma/catalogos': typeof AuthenticatedPlataformaCatalogosRoute
+  '/plataforma/configuracion': typeof AuthenticatedPlataformaConfiguracionRoute
+  '/plataforma/permisos': typeof AuthenticatedPlataformaPermisosRoute
+  '/plataforma/usuarios': typeof AuthenticatedPlataformaUsuariosRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
-  '/decisiones': typeof DecisionesRoute
-  '/desempeno': typeof DesempenoRoute
-  '/documentos': typeof DocumentosRoute
-  '/empleados': typeof EmpleadosRoute
-  '/novedades': typeof NovedadesRoute
-  '/reportes': typeof ReportesRoute
-  '/trazabilidad': typeof TrazabilidadRoute
-  '/vacaciones': typeof VacacionesRoute
-  '/empleados_/$id': typeof EmpleadosIdRoute
-  '/plataforma/auditoria': typeof PlataformaAuditoriaRoute
-  '/plataforma/catalogos': typeof PlataformaCatalogosRoute
-  '/plataforma/configuracion': typeof PlataformaConfiguracionRoute
-  '/plataforma/permisos': typeof PlataformaPermisosRoute
-  '/plataforma/usuarios': typeof PlataformaUsuariosRoute
+  '/_authenticated': typeof AuthenticatedRouteRouteWithChildren
+  '/auth': typeof AuthRoute
+  '/_authenticated/dashboard': typeof AuthenticatedDashboardRoute
+  '/_authenticated/decisiones': typeof AuthenticatedDecisionesRoute
+  '/_authenticated/desempeno': typeof AuthenticatedDesempenoRoute
+  '/_authenticated/documentos': typeof AuthenticatedDocumentosRoute
+  '/_authenticated/empleados': typeof AuthenticatedEmpleadosRoute
+  '/_authenticated/novedades': typeof AuthenticatedNovedadesRoute
+  '/_authenticated/reportes': typeof AuthenticatedReportesRoute
+  '/_authenticated/trazabilidad': typeof AuthenticatedTrazabilidadRoute
+  '/_authenticated/vacaciones': typeof AuthenticatedVacacionesRoute
+  '/_authenticated/empleados_/$id': typeof AuthenticatedEmpleadosIdRoute
+  '/_authenticated/plataforma/auditoria': typeof AuthenticatedPlataformaAuditoriaRoute
+  '/_authenticated/plataforma/catalogos': typeof AuthenticatedPlataformaCatalogosRoute
+  '/_authenticated/plataforma/configuracion': typeof AuthenticatedPlataformaConfiguracionRoute
+  '/_authenticated/plataforma/permisos': typeof AuthenticatedPlataformaPermisosRoute
+  '/_authenticated/plataforma/usuarios': typeof AuthenticatedPlataformaUsuariosRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
   fullPaths:
     | '/'
+    | '/auth'
+    | '/dashboard'
     | '/decisiones'
     | '/desempeno'
     | '/documentos'
@@ -174,6 +207,8 @@ export interface FileRouteTypes {
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
+    | '/auth'
+    | '/dashboard'
     | '/decisiones'
     | '/desempeno'
     | '/documentos'
@@ -191,38 +226,29 @@ export interface FileRouteTypes {
   id:
     | '__root__'
     | '/'
-    | '/decisiones'
-    | '/desempeno'
-    | '/documentos'
-    | '/empleados'
-    | '/novedades'
-    | '/reportes'
-    | '/trazabilidad'
-    | '/vacaciones'
-    | '/empleados_/$id'
-    | '/plataforma/auditoria'
-    | '/plataforma/catalogos'
-    | '/plataforma/configuracion'
-    | '/plataforma/permisos'
-    | '/plataforma/usuarios'
+    | '/_authenticated'
+    | '/auth'
+    | '/_authenticated/dashboard'
+    | '/_authenticated/decisiones'
+    | '/_authenticated/desempeno'
+    | '/_authenticated/documentos'
+    | '/_authenticated/empleados'
+    | '/_authenticated/novedades'
+    | '/_authenticated/reportes'
+    | '/_authenticated/trazabilidad'
+    | '/_authenticated/vacaciones'
+    | '/_authenticated/empleados_/$id'
+    | '/_authenticated/plataforma/auditoria'
+    | '/_authenticated/plataforma/catalogos'
+    | '/_authenticated/plataforma/configuracion'
+    | '/_authenticated/plataforma/permisos'
+    | '/_authenticated/plataforma/usuarios'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
-  DecisionesRoute: typeof DecisionesRoute
-  DesempenoRoute: typeof DesempenoRoute
-  DocumentosRoute: typeof DocumentosRoute
-  EmpleadosRoute: typeof EmpleadosRoute
-  NovedadesRoute: typeof NovedadesRoute
-  ReportesRoute: typeof ReportesRoute
-  TrazabilidadRoute: typeof TrazabilidadRoute
-  VacacionesRoute: typeof VacacionesRoute
-  EmpleadosIdRoute: typeof EmpleadosIdRoute
-  PlataformaAuditoriaRoute: typeof PlataformaAuditoriaRoute
-  PlataformaCatalogosRoute: typeof PlataformaCatalogosRoute
-  PlataformaConfiguracionRoute: typeof PlataformaConfiguracionRoute
-  PlataformaPermisosRoute: typeof PlataformaPermisosRoute
-  PlataformaUsuariosRoute: typeof PlataformaUsuariosRoute
+  AuthenticatedRouteRoute: typeof AuthenticatedRouteRouteWithChildren
+  AuthRoute: typeof AuthRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -234,123 +260,172 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof IndexRouteImport
       parentRoute: typeof rootRouteImport
     }
-    '/decisiones': {
-      id: '/decisiones'
+    '/_authenticated': {
+      id: '/_authenticated'
+      path: ''
+      fullPath: '/'
+      preLoaderRoute: typeof AuthenticatedRouteRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/auth': {
+      id: '/auth'
+      path: '/auth'
+      fullPath: '/auth'
+      preLoaderRoute: typeof AuthRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/_authenticated/dashboard': {
+      id: '/_authenticated/dashboard'
+      path: '/dashboard'
+      fullPath: '/dashboard'
+      preLoaderRoute: typeof AuthenticatedDashboardRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
+    '/_authenticated/decisiones': {
+      id: '/_authenticated/decisiones'
       path: '/decisiones'
       fullPath: '/decisiones'
-      preLoaderRoute: typeof DecisionesRouteImport
-      parentRoute: typeof rootRouteImport
+      preLoaderRoute: typeof AuthenticatedDecisionesRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
     }
-    '/desempeno': {
-      id: '/desempeno'
+    '/_authenticated/desempeno': {
+      id: '/_authenticated/desempeno'
       path: '/desempeno'
       fullPath: '/desempeno'
-      preLoaderRoute: typeof DesempenoRouteImport
-      parentRoute: typeof rootRouteImport
+      preLoaderRoute: typeof AuthenticatedDesempenoRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
     }
-    '/documentos': {
-      id: '/documentos'
+    '/_authenticated/documentos': {
+      id: '/_authenticated/documentos'
       path: '/documentos'
       fullPath: '/documentos'
-      preLoaderRoute: typeof DocumentosRouteImport
-      parentRoute: typeof rootRouteImport
+      preLoaderRoute: typeof AuthenticatedDocumentosRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
     }
-    '/empleados': {
-      id: '/empleados'
+    '/_authenticated/empleados': {
+      id: '/_authenticated/empleados'
       path: '/empleados'
       fullPath: '/empleados'
-      preLoaderRoute: typeof EmpleadosRouteImport
-      parentRoute: typeof rootRouteImport
+      preLoaderRoute: typeof AuthenticatedEmpleadosRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
     }
-    '/novedades': {
-      id: '/novedades'
+    '/_authenticated/novedades': {
+      id: '/_authenticated/novedades'
       path: '/novedades'
       fullPath: '/novedades'
-      preLoaderRoute: typeof NovedadesRouteImport
-      parentRoute: typeof rootRouteImport
+      preLoaderRoute: typeof AuthenticatedNovedadesRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
     }
-    '/reportes': {
-      id: '/reportes'
+    '/_authenticated/reportes': {
+      id: '/_authenticated/reportes'
       path: '/reportes'
       fullPath: '/reportes'
-      preLoaderRoute: typeof ReportesRouteImport
-      parentRoute: typeof rootRouteImport
+      preLoaderRoute: typeof AuthenticatedReportesRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
     }
-    '/trazabilidad': {
-      id: '/trazabilidad'
+    '/_authenticated/trazabilidad': {
+      id: '/_authenticated/trazabilidad'
       path: '/trazabilidad'
       fullPath: '/trazabilidad'
-      preLoaderRoute: typeof TrazabilidadRouteImport
-      parentRoute: typeof rootRouteImport
+      preLoaderRoute: typeof AuthenticatedTrazabilidadRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
     }
-    '/vacaciones': {
-      id: '/vacaciones'
+    '/_authenticated/vacaciones': {
+      id: '/_authenticated/vacaciones'
       path: '/vacaciones'
       fullPath: '/vacaciones'
-      preLoaderRoute: typeof VacacionesRouteImport
-      parentRoute: typeof rootRouteImport
+      preLoaderRoute: typeof AuthenticatedVacacionesRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
     }
-    '/empleados_/$id': {
-      id: '/empleados_/$id'
+    '/_authenticated/empleados_/$id': {
+      id: '/_authenticated/empleados_/$id'
       path: '/empleados/$id'
       fullPath: '/empleados/$id'
-      preLoaderRoute: typeof EmpleadosIdRouteImport
-      parentRoute: typeof rootRouteImport
+      preLoaderRoute: typeof AuthenticatedEmpleadosIdRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
     }
-    '/plataforma/auditoria': {
-      id: '/plataforma/auditoria'
+    '/_authenticated/plataforma/auditoria': {
+      id: '/_authenticated/plataforma/auditoria'
       path: '/plataforma/auditoria'
       fullPath: '/plataforma/auditoria'
-      preLoaderRoute: typeof PlataformaAuditoriaRouteImport
-      parentRoute: typeof rootRouteImport
+      preLoaderRoute: typeof AuthenticatedPlataformaAuditoriaRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
     }
-    '/plataforma/catalogos': {
-      id: '/plataforma/catalogos'
+    '/_authenticated/plataforma/catalogos': {
+      id: '/_authenticated/plataforma/catalogos'
       path: '/plataforma/catalogos'
       fullPath: '/plataforma/catalogos'
-      preLoaderRoute: typeof PlataformaCatalogosRouteImport
-      parentRoute: typeof rootRouteImport
+      preLoaderRoute: typeof AuthenticatedPlataformaCatalogosRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
     }
-    '/plataforma/configuracion': {
-      id: '/plataforma/configuracion'
+    '/_authenticated/plataforma/configuracion': {
+      id: '/_authenticated/plataforma/configuracion'
       path: '/plataforma/configuracion'
       fullPath: '/plataforma/configuracion'
-      preLoaderRoute: typeof PlataformaConfiguracionRouteImport
-      parentRoute: typeof rootRouteImport
+      preLoaderRoute: typeof AuthenticatedPlataformaConfiguracionRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
     }
-    '/plataforma/permisos': {
-      id: '/plataforma/permisos'
+    '/_authenticated/plataforma/permisos': {
+      id: '/_authenticated/plataforma/permisos'
       path: '/plataforma/permisos'
       fullPath: '/plataforma/permisos'
-      preLoaderRoute: typeof PlataformaPermisosRouteImport
-      parentRoute: typeof rootRouteImport
+      preLoaderRoute: typeof AuthenticatedPlataformaPermisosRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
     }
-    '/plataforma/usuarios': {
-      id: '/plataforma/usuarios'
+    '/_authenticated/plataforma/usuarios': {
+      id: '/_authenticated/plataforma/usuarios'
       path: '/plataforma/usuarios'
       fullPath: '/plataforma/usuarios'
-      preLoaderRoute: typeof PlataformaUsuariosRouteImport
-      parentRoute: typeof rootRouteImport
+      preLoaderRoute: typeof AuthenticatedPlataformaUsuariosRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
     }
   }
 }
 
+interface AuthenticatedRouteRouteChildren {
+  AuthenticatedDashboardRoute: typeof AuthenticatedDashboardRoute
+  AuthenticatedDecisionesRoute: typeof AuthenticatedDecisionesRoute
+  AuthenticatedDesempenoRoute: typeof AuthenticatedDesempenoRoute
+  AuthenticatedDocumentosRoute: typeof AuthenticatedDocumentosRoute
+  AuthenticatedEmpleadosRoute: typeof AuthenticatedEmpleadosRoute
+  AuthenticatedNovedadesRoute: typeof AuthenticatedNovedadesRoute
+  AuthenticatedReportesRoute: typeof AuthenticatedReportesRoute
+  AuthenticatedTrazabilidadRoute: typeof AuthenticatedTrazabilidadRoute
+  AuthenticatedVacacionesRoute: typeof AuthenticatedVacacionesRoute
+  AuthenticatedEmpleadosIdRoute: typeof AuthenticatedEmpleadosIdRoute
+  AuthenticatedPlataformaAuditoriaRoute: typeof AuthenticatedPlataformaAuditoriaRoute
+  AuthenticatedPlataformaCatalogosRoute: typeof AuthenticatedPlataformaCatalogosRoute
+  AuthenticatedPlataformaConfiguracionRoute: typeof AuthenticatedPlataformaConfiguracionRoute
+  AuthenticatedPlataformaPermisosRoute: typeof AuthenticatedPlataformaPermisosRoute
+  AuthenticatedPlataformaUsuariosRoute: typeof AuthenticatedPlataformaUsuariosRoute
+}
+
+const AuthenticatedRouteRouteChildren: AuthenticatedRouteRouteChildren = {
+  AuthenticatedDashboardRoute: AuthenticatedDashboardRoute,
+  AuthenticatedDecisionesRoute: AuthenticatedDecisionesRoute,
+  AuthenticatedDesempenoRoute: AuthenticatedDesempenoRoute,
+  AuthenticatedDocumentosRoute: AuthenticatedDocumentosRoute,
+  AuthenticatedEmpleadosRoute: AuthenticatedEmpleadosRoute,
+  AuthenticatedNovedadesRoute: AuthenticatedNovedadesRoute,
+  AuthenticatedReportesRoute: AuthenticatedReportesRoute,
+  AuthenticatedTrazabilidadRoute: AuthenticatedTrazabilidadRoute,
+  AuthenticatedVacacionesRoute: AuthenticatedVacacionesRoute,
+  AuthenticatedEmpleadosIdRoute: AuthenticatedEmpleadosIdRoute,
+  AuthenticatedPlataformaAuditoriaRoute: AuthenticatedPlataformaAuditoriaRoute,
+  AuthenticatedPlataformaCatalogosRoute: AuthenticatedPlataformaCatalogosRoute,
+  AuthenticatedPlataformaConfiguracionRoute:
+    AuthenticatedPlataformaConfiguracionRoute,
+  AuthenticatedPlataformaPermisosRoute: AuthenticatedPlataformaPermisosRoute,
+  AuthenticatedPlataformaUsuariosRoute: AuthenticatedPlataformaUsuariosRoute,
+}
+
+const AuthenticatedRouteRouteWithChildren =
+  AuthenticatedRouteRoute._addFileChildren(AuthenticatedRouteRouteChildren)
+
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
-  DecisionesRoute: DecisionesRoute,
-  DesempenoRoute: DesempenoRoute,
-  DocumentosRoute: DocumentosRoute,
-  EmpleadosRoute: EmpleadosRoute,
-  NovedadesRoute: NovedadesRoute,
-  ReportesRoute: ReportesRoute,
-  TrazabilidadRoute: TrazabilidadRoute,
-  VacacionesRoute: VacacionesRoute,
-  EmpleadosIdRoute: EmpleadosIdRoute,
-  PlataformaAuditoriaRoute: PlataformaAuditoriaRoute,
-  PlataformaCatalogosRoute: PlataformaCatalogosRoute,
-  PlataformaConfiguracionRoute: PlataformaConfiguracionRoute,
-  PlataformaPermisosRoute: PlataformaPermisosRoute,
-  PlataformaUsuariosRoute: PlataformaUsuariosRoute,
+  AuthenticatedRouteRoute: AuthenticatedRouteRouteWithChildren,
+  AuthRoute: AuthRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)

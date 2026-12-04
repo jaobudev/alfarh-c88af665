@@ -1,29 +1,12 @@
-# Welcome to your Lovable project
+# AlfaRH
+Versión real de gestión de RRHH de Alfa S.A.S., en construcción por etapas. Esta copia no está publicada.
 
-This project was built with [Lovable](https://lovable.dev).
+- TanStack Start / React / TypeScript, Lovable Cloud PostgreSQL y Auth.
+- Acceso individual y rutas protegidas; no fallback demo.
+- Arquitectura y entrega: [docs/FASE-1.md](docs/FASE-1.md).
+- Trazabilidad exacta: `src/domain/traceability.ts`.
+- Migraciones aplicadas: `drizzle/migrations/`.
+- Tests: `bunx vitest run --maxWorkers=2`.
+- Frontend/store histórico: referencia de regresión, no producción.
 
-## Build with Lovable
-
-Open your project in the [Lovable editor](https://lovable.dev) and keep building.
-
-- **Ship faster**: describe what you want to build and Lovable handles the code.
-- **Stay in sync**: connect the project to GitHub and every change made in Lovable is committed straight to your repository.
-- **Full ownership**: this code is yours. Push to your repository and your changes sync back into Lovable, ready for your next prompt.
-
-## Development
-
-Prefer working locally? You need Node.js and npm — [install with nvm](https://github.com/nvm-sh/nvm#installing-and-updating).
-
-```sh
-git clone <this-repository-url>
-cd <repository-name>
-npm i
-npm run dev
-```
-
-## Built with
-
-- TanStack Start
-- TypeScript
-- React
-- Tailwind CSS
+Las cuentas definitivas y el acceso laboral esperan decisiones individuales y validación de seguridad. No publicar ni cambiar el proyecto original sin aprobación.

@@ -1,0 +1,1 @@
+export const routeHead=(title:string,description:string)=>({meta:[{title:`${title} · AlfaRH`},{name:'description',content:description},{property:'og:title',content:`${title} · AlfaRH`},{property:'og:description',content:description},{property:'og:type',content:'website'},{name:'twitter:card',content:'summary_large_image'}]});

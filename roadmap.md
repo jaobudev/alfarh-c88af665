@@ -1,3 +1,15 @@
+# AlfaRH · Construcción real fase 1
+- [x] Normalizar PostgreSQL, datos sintéticos y decisiones nulas; aplicar migraciones.
+- [x] Roles administrados, acceso por registro, campos separados y storage privado cerrado.
+- [x] Login/sesión/logout reales y sustituir superficies demo por rutas protegidas.
+- [x] Clases, repositorios y consultas M1 auditadas con paginación e historial.
+- [x] Pruebas: 89 tests (79 históricos +10 nuevos), negativos API con cinco roles, navegador login real/notificación/denegación/logout y recuentos; positivos laborales pendientes de activación.
+- [x] Documentar arquitectura, trazabilidad HU/AC/AT/H y evidencia de fase 1.
+- [ ] Aprovisionar cuentas definitivas: bloqueado por política de contraseñas y entrega segura aprobadas.
+- [ ] Activar acceso laboral: bloqueado por duración de bloqueo, expiración, perfiles MFA y validación real AT-01.
+- [ ] M1 escritura/importación real y M2–M6: siguientes fases; requieren parámetros particulares aprobados.
+
+## Referencia histórica del prototipo (no cumplimiento de la versión real)
 # M1–M4 · Criterios recibidos
 - [x] M1: ficha, validación configurable, historial e importación local de 100 filas.
 - [x] M2: expedientes, versiones, alertas 30/15/7 y 12 escenarios negativos.
