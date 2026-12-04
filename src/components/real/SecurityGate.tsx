@@ -57,7 +57,7 @@ function PasswordStep(){
   const client=useQueryClient();const change=useServerFn(changeInitialPassword);
   const [password,setPassword]=useState('');const [confirm,setConfirm]=useState('');const [error,setError]=useState('');const [busy,setBusy]=useState(false);
   async function submit(e:FormEvent){e.preventDefault();setError('');if(password!==confirm){setError('Las contraseñas no coinciden.');return;}
-    setBusy(true);try{const r=await change({data:{password}});if(!r.ok){setError(r.error);return;}setPassword('');setConfirm('');await client.invalidateQueries();}catch{setError('No se pudo cambiar la contraseña.');}finally{setBusy(false);}}
+    setBusy(true);try{const r=await change({data:{password}});if(!r.ok){setError(r.error);if(r.stage==='finalize'||r.stage==='session'){await supabase.auth.signOut();client.clear();}return;}setPassword('');setConfirm('');await supabase.auth.signOut();client.clear();window.location.assign('/auth');}catch{setError('No se pudo contactar al servidor. Tu contraseña podría no haber cambiado: inicia sesión con la actual y, si falla, con la nueva.');}finally{setBusy(false);}}
   return <section className="max-w-xl"><KeyRound className="mb-3 text-primary" aria-hidden="true"/><h1 className="font-display text-2xl font-semibold">Cambia tu contraseña inicial</h1>
     <p className="mt-2 text-sm text-muted-foreground">Mínimo 12 caracteres. Es obligatorio antes de acceder a información laboral.</p>
     <form onSubmit={submit} className="mt-6 space-y-4"><div><label htmlFor="new-password" className="mb-2 block text-sm font-medium">Nueva contraseña</label><Input id="new-password" type="password" autoComplete="new-password" value={password} onChange={e=>setPassword(e.target.value)} required/></div>

@@ -2252,6 +2252,10 @@ export type Database = {
         Returns: undefined
       }
       employee_card: { Args: { _id: string }; Returns: Json }
+      finalize_initial_password_change: {
+        Args: { _session_id: string; _user_id: string }
+        Returns: string
+      }
       has_role: {
         Args: {
           _role: Database["public"]["Enums"]["alfarh_role"]

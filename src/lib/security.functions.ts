@@ -42,16 +42,27 @@ export const changeInitialPassword=createServerFn({method:'POST'}).middleware([r
   const {approvedPasswordPolicy,admin}=await import('./security.server');
   const {checkPassword}=await import('@/domain/security');
   const status=securityStatusSchema.parse((await context.supabase.rpc('security_status')).data);
-  if(status.session!=='valid')return {ok:false as const,error:'Tu sesión expiró. Inicia sesión de nuevo.'};
-  if(status.mfaRequired&&status.aal!=='aal2')return {ok:false as const,error:'Primero confirma tu verificación en dos pasos.'};
-  if(!status.mustChangePassword)return {ok:false as const,error:'No hay un cambio inicial pendiente.'};
+  if(status.session!=='valid')return {ok:false as const,stage:'precheck',error:'Tu sesión expiró. Inicia sesión de nuevo.'};
+  if(status.mfaRequired&&status.aal!=='aal2')return {ok:false as const,stage:'precheck',error:'Primero confirma tu verificación en dos pasos.'};
+  if(!status.mustChangePassword)return {ok:false as const,stage:'precheck',error:'No hay un cambio inicial pendiente.'};
   const policy=await approvedPasswordPolicy();const check=checkPassword(data.password,policy);
-  if(check!=='ok')return {ok:false as const,error:`La contraseña debe tener al menos ${policy.minimumLength} caracteres.`};
+  if(check!=='ok')return {ok:false as const,stage:'precheck',error:`La contraseña debe tener al menos ${policy.minimumLength} caracteres.`};
+  const sid=typeof context.claims.session_id==='string'?context.claims.session_id:null;
+  if(!sid)return {ok:false as const,stage:'session',error:'Tu sesión no es válida. Inicia sesión de nuevo.'};
   const db=await admin();
   const updated=await db.auth.admin.updateUserById(context.userId,{password:data.password});
-  if(updated.error)return {ok:false as const,error:'No se pudo cambiar la contraseña. Usa una contraseña distinta.'};
-  const done=await db.rpc('complete_initial_password_change',{_user_id:context.userId});
-  if(done.error)throw new Error('No se pudo registrar el cambio.');
+  if(updated.error){
+    const code=(updated.error as {code?:string}).code??'unknown';
+    console.warn('[password-change] stage=auth_update outcome=error code=%s status=%s',code,updated.error.status??'');
+    const weak=code==='weak_password';const same=code==='same_password';
+    return {ok:false as const,stage:'auth',error:weak?'Esa contraseña aparece en filtraciones conocidas o es débil. Elige otra distinta (mínimo 12 caracteres).':same?'La nueva contraseña debe ser distinta de la actual.':'No se pudo cambiar la contraseña. Tu contraseña actual no cambió; inténtalo de nuevo.'};
+  }
+  const done=await db.rpc('finalize_initial_password_change',{_user_id:context.userId,_session_id:sid});
+  if(done.error){
+    console.error('[password-change] stage=finalize outcome=error code=%s',done.error.code??'unknown');
+    return {ok:false as const,stage:'finalize',error:'Tu contraseña SÍ se cambió, pero no se pudo registrar el paso. Inicia sesión con la NUEVA contraseña y repite este paso.'};
+  }
+  console.info('[password-change] stage=finalize outcome=%s',done.data);
   return {ok:true as const};
 });
 
