@@ -424,7 +424,9 @@ export type Database = {
           given_names: string
           hire_date: string
           id: string
+          manager_employee_id: string | null
           position_id: string
+          qa_hierarchy_root: boolean
           site_id: string
           status: string
           synthetic: boolean
@@ -444,7 +446,9 @@ export type Database = {
           given_names: string
           hire_date: string
           id?: string
+          manager_employee_id?: string | null
           position_id: string
+          qa_hierarchy_root?: boolean
           site_id: string
           status: string
           synthetic?: boolean
@@ -463,7 +467,9 @@ export type Database = {
           given_names?: string
           hire_date?: string
           id?: string
+          manager_employee_id?: string | null
           position_id?: string
+          qa_hierarchy_root?: boolean
           site_id?: string
           status?: string
           synthetic?: boolean
@@ -483,6 +489,13 @@ export type Database = {
             columns: ["contract_type_id"]
             isOneToOne: false
             referencedRelation: "catalogs"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "employees_manager_employee_id_fkey"
+            columns: ["manager_employee_id"]
+            isOneToOne: false
+            referencedRelation: "employees"
             referencedColumns: ["id"]
           },
           {
@@ -718,6 +731,7 @@ export type Database = {
           id: string
           name: string
           synthetic: boolean
+          top_hierarchy: boolean
         }
         ComputedFields: never
         Insert: {
@@ -726,6 +740,7 @@ export type Database = {
           id?: string
           name: string
           synthetic?: boolean
+          top_hierarchy?: boolean
         }
         Update: {
           area_id?: string
@@ -733,6 +748,7 @@ export type Database = {
           id?: string
           name?: string
           synthetic?: boolean
+          top_hierarchy?: boolean
         }
         Relationships: [
           {

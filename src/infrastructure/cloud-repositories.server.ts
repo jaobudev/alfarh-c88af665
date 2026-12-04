@@ -31,8 +31,8 @@ export class CloudEmployeeRepository implements EmployeeRepository {
     const {data,error}=await this.client.rpc('m1_upsert_employee',{_id:id as string,_d:input});
     if(error) this.fail('guardar la ficha'); return writeResultSchema.parse(data);
   }
-  async retire(id:string,terminationDate:string|null){
-    const {data,error}=await this.client.rpc('m1_retire_employee',{_id:id,_termination:terminationDate as string});
+  async retire(id:string,terminationDate:string){
+    const {data,error}=await this.client.rpc('m1_retire_employee',{_id:id,_termination:terminationDate});
     if(error) this.fail('dar de baja la ficha'); return writeResultSchema.parse(data);
   }
   async importBatch(key:string,rows:ImportRow[],commit:boolean){

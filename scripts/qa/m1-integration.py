@@ -22,7 +22,8 @@ def check(name, cond, detail=''):
 pos=sql("select p.code, a.code area from positions p join areas a on a.id=p.area_id order by p.code limit 1")[0]
 site=sql('select code from sites order by code limit 1')[0]['code']
 base=dict(documentType='CC',givenNames='Ana',familyNames='Prueba QA',siteCode=site,areaCode=pos['area'],positionCode=pos['code'],
-          contractType='INDEFINIDO',hireDate='2024-01-15',status='activo',terminationDate=None)
+          contractType='INDEFINIDO',hireDate='2024-01-15',status='activo',terminationDate=None,
+          managerCode=sql("select code from employees where qa_hierarchy_root order by code limit 1")[0]['code'])
 def emp(code,doc,**kw): return {**base,'code':code,'documentNumber':doc,**kw}
 def apply(d,id=None): return rpc('m1_apply_employee',{'_actor':QA_ACTOR,'_id':id,'_d':d,'_synthetic':True})
 try:
@@ -40,8 +41,19 @@ try:
     hist=sql(f"select field,previous_value,next_value from employee_movements where employee_id='{id1}'")
     check('AC-01 historial con antes/después',{h['field'] for h in hist}=={'contract_type_id','document_number'},hist)
     check('Historial no expone número de documento',all('8000' not in (h['previous_value'] or '')+(h['next_value'] or '') for h in hist))
-    check('Baja lógica sin fecha (decisión pendiente)',rpc('m1_retire_core',{'_actor':QA_ACTOR,'_id':id1,'_termination':None})['ok'])
-    check('Baja repetida rechazada',rpc('m1_retire_core',{'_actor':QA_ACTOR,'_id':id1,'_termination':None})['error']=='already_retired')
+    # DEC-01.04 manager
+    check('DEC-01.04 jefe obligatorio (ningún cargo máximo aprobado)',apply(emp(f'{P}-3','80000003',managerCode=''))['error']=='managerRequired')
+    check('DEC-01.04 rechaza autojefatura',apply(emp(f'{P}-3','80000003',managerCode=f'{P}-3'))['error']=='managerSelf')
+    check('DEC-01.04 rechaza jefe inexistente',apply(emp(f'{P}-3','80000003',managerCode='NOEXISTE'))['error']=='managerCode')
+    r=apply(emp(f'{P}-4','80000004',managerCode=f'{P}-1')); id4=r.get('id'); check('Subordinado de ficha QA creado',r['ok'],r)
+    r=apply(emp(f'{P}-1','80000099',contractType='FIJO',managerCode=f'{P}-4'),id1); check('DEC-01.04 impide ciclo de jefatura',r.get('error')=='manager_cycle',r)
+    hist=sql(f"select field from employee_movements where employee_id='{id4}'"); check('Ciclo rechazado no deja historial',hist==[],hist)
+    # DEC-01.05 termination
+    check('DEC-01.05 retirado exige fecha',apply(emp(f'{P}-5','80000005',status='retirado'))['error']=='terminationRequired')
+    check('DEC-01.05 baja sin fecha rechazada',rpc('m1_retire_core',{'_actor':QA_ACTOR,'_id':id4,'_termination':None})['error']=='terminationRequired')
+    check('DEC-01.05 baja con fecha',rpc('m1_retire_core',{'_actor':QA_ACTOR,'_id':id4,'_termination':'2025-06-30'})['ok'])
+    check('Baja repetida rechazada',rpc('m1_retire_core',{'_actor':QA_ACTOR,'_id':id4,'_termination':'2025-06-30'})['error']=='already_retired')
+    st=sql(f"select status,termination_date::text td from employees where id='{id4}'")[0]; check('Baja conserva ficha con fecha',st=={'status':'retirado','td':'2025-06-30'},st)
     # AC-02: 10 mixed rows
     rows=[emp(f'{P}-A{i}',str(81000000+i)) for i in range(1,11)]
     rows[2]['documentType']='XX'; rows[5]['code']=f'{P}-A1'; rows[7]['code']=f'{P}-1'
@@ -63,6 +75,18 @@ try:
     check('AC-02 lote 100 filas mixtas: 80 aceptadas/20 rechazadas',(r['accepted'],r['rejected'])==(80,20),(r['accepted'],r['rejected']))
     kinds=[x['error'] for x in r['rows'] if not x['ok']]
     check('100 filas: 10 catálogo, 5 duplicado en lote, 5 existentes',(kinds.count('contractType'),kinds.count('batch_duplicate_document'),kinds.count('duplicate_code'))==(10,5,5),kinds)
+    # manager referencing an earlier row of the same batch
+    rows=[emp(f'{P}-C1',str(83000001)),emp(f'{P}-C2',str(83000002),managerCode=f'{P}-C1'),emp(f'{P}-C3',str(83000003),managerCode=f'{P}-C9')]
+    r=rpc('m1_import_core',{'_actor':QA_ACTOR,'_key':f'{K}_mgr','_rows':rows,'_commit':True,'_synthetic':True})
+    check('Importación: jefe en fila previa del lote aceptado; jefe inexistente rechazado',[x['error'] for x in r['rows']]==[None,None,'managerCode'],r['rows'])
+    # real concurrency: simultaneous writers
+    from concurrent.futures import ThreadPoolExecutor
+    rows=[emp(f'{P}-D{i}',str(84000000+i)) for i in range(1,41)]
+    with ThreadPoolExecutor(6) as ex: rs=list(ex.map(lambda k:rpc('m1_import_core',{'_actor':QA_ACTOR,'_key':k,'_rows':rows,'_commit':True,'_synthetic':True}),[f'{K}_cc1',f'{K}_cc2',f'{K}_cc3',f'{K}_cc1',f'{K}_cc2',f'{K}_cc3']))
+    created=sum(x['accepted'] for x in rs if not x.get('replayed')); n=len(sql(f"select id from employees where code like '{P}-D%'"))
+    check(f'Concurrencia: 6 lotes simultáneos (3 claves) crean 40 sin duplicar',n==40 and created==40 and sum(1 for x in rs if x.get('replayed'))==3,(n,created,[x.get('replayed') for x in rs]))
+    with ThreadPoolExecutor(8) as ex: rs=list(ex.map(lambda i:apply(emp(f'{P}-E1',str(85000000+i))),range(8)))
+    check('Concurrencia: 8 altas simultáneas con mismo código → 1 creada',sum(1 for x in rs if x['ok'])==1 and all(x.get('error')=='duplicate_code' for x in rs if not x['ok']),rs)
     check('Seed de 200 sintéticos intacto',len(sql("select id from employees where synthetic and code not like 'QA-%'"))==seed_before==200)
 finally:
     c=rpc('m1_qa_cleanup',{'_prefix':P}); left=len(sql(f"select id from employees where code like '{P}%'"))

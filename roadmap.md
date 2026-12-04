@@ -11,7 +11,9 @@
 - [ ] Activar acceso laboral: espera security.activation_evidence; ajuste de longitud mínima en Auth administrado no disponible por herramienta.
 - [x] DEC-01 registrada; M1 completo AC-01/02 (servidor, UI, integración DB 23/23, negativos 86/86).
 - [ ] M1 positivos con cuentas reales y navegador: esperan security.activation_evidence.
-- [ ] Pendientes sin valor: m1.termination_date_required, m1.manager_required.
+- [x] DEC-01.04/.05: jefe obligatorio sin ciclos y fecha de retiro (35/35 DB, concurrencia real).
+- [ ] Pendiente sin valor: m1.top_hierarchy_positions (cargos de máxima jerarquía).
+- [ ] SEG-02: bloqueo a nivel Auth directo no disponible en la plataforma (mitigado, no cumplido).
 - [ ] M2–M6: requieren parámetros aprobados.
 
 ## Referencia histórica del prototipo (no cumplimiento de la versión real)

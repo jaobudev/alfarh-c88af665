@@ -25,6 +25,6 @@ export class EmployeeWriteService {
     const draft=new EmployeeDraft(data); if(!draft.isValid()) return {ok:false,error:draft.errors()[0]};
     return this.employees.save(id,data);
   }
-  async retire(id:string,terminationDate:string|null) { await this.identities.current(); return this.employees.retire(id,terminationDate); }
+  async retire(id:string,terminationDate:string) { await this.identities.current(); return this.employees.retire(id,terminationDate); }
   async importBatch(key:string,rows:ImportRow[],commit:boolean) { await this.identities.current(); return this.employees.importBatch(key,rows,commit); }
 }

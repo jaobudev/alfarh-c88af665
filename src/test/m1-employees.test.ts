@@ -15,7 +15,9 @@ describe('DEC-01 approved values',()=>{
     it(`DEC-01.01 requires ${f}`,()=>expect(employeeInputSchema.safeParse({...VALID,[f]:''}).success).toBe(false));
   it('rejects a non-approved identification type',()=>expect(employeeInputSchema.safeParse({...VALID,documentType:'TI'}).success).toBe(false));
   it('rejects the synthetic contract for real records',()=>expect(employeeInputSchema.safeParse({...VALID,contractType:'TEST'}).success).toBe(false));
-  it('termination date stays optional (decision pending)',()=>expect(employeeInputSchema.safeParse({...VALID,status:'retirado',terminationDate:null}).success).toBe(true));
+  it('DEC-01.05 retired requires termination date',()=>expect(new EmployeeDraft({...VALID,status:'retirado',terminationDate:null},'2026-12-04').errors()).toContain('terminationRequired'));
+  it('DEC-01.04 rejects self manager',()=>expect(new EmployeeDraft({...VALID,managerCode:VALID.code},'2026-12-04').errors()).toContain('managerSelf'));
+  it('DEC-01.04 manager code is part of the record',()=>expect(employeeInputSchema.safeParse({...VALID,managerCode:'J-1'}).success).toBe(true));
 });
 describe('date consistency',()=>{
   const today='2026-12-04';
@@ -40,7 +42,8 @@ describe('write service',()=>{
 });
 describe('flexible CSV import',()=>{
   it('accepts Spanish headers in any order with semicolons',()=>{const r=parseEmployeeCsv('Apellidos;Nombres;Código;Tipo documento;Documento;Sede;Área;Cargo;Contrato;Fecha ingreso;Estado\nRuiz;Ana;E-1;cc;123456;BOG;ADM;ADM-1;indefinido;2024-01-01;Activo');
-    expect(r.ok&&r.rows[0]).toMatchObject({code:'E-1',givenNames:'Ana',familyNames:'Ruiz',documentType:'CC',contractType:'INDEFINIDO',status:'activo',terminationDate:null});});
+    expect(r.ok&&r.rows[0]).toMatchObject({managerCode:'',code:'E-1',givenNames:'Ana',familyNames:'Ruiz',documentType:'CC',contractType:'INDEFINIDO',status:'activo',terminationDate:null});});
+  it('reads the manager column alias',()=>{const r=parseEmployeeCsv('code,documentType,documentNumber,givenNames,familyNames,siteCode,areaCode,positionCode,contractType,hireDate,status,Jefe inmediato\nE,CC,123456,A,B,BOG,ADM,ADM-1,FIJO,2024-01-01,activo,J-9');expect(r.ok&&r.rows[0]?.['managerCode']).toBe('J-9');});
   it('reports missing columns',()=>{const r=parseEmployeeCsv('code,givenNames\nE,A');expect(!r.ok&&r.error).toContain('documentType');});
   it('accepts 10 rows',()=>{const h='code,documentType,documentNumber,givenNames,familyNames,siteCode,areaCode,positionCode,contractType,hireDate,status';const r=parseEmployeeCsv([h,...Array.from({length:10},(_,i)=>`E${i},CC,9${i}000,A,B,BOG,ADM,ADM-1,FIJO,2024-01-01,activo`)].join('\n'));expect(r.ok&&r.rows.length).toBe(10);});
 });

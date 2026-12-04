@@ -80,7 +80,7 @@ export function RealEmployeeDetail({id}:{id:string}){
   if(isError)return <div role="alert">No se pudo consultar la ficha. <Button variant="outline" onClick={()=>refetch()}>Reintentar</Button></div>;
   if(data.denied||!data.employee)return <AccessDenied/>;
   const e=data.employee;
-  const facts:[string,string][]=[['Identificación',`${e.document_type} ${e.document_number}`],['Sede',e.site],['Área',e.area],['Cargo',e.position],['Tipo de contrato',e.contract],['Fecha de ingreso',e.hire_date],['Fecha de retiro',e.termination_date??'—']];
+  const facts:[string,string][]=[['Identificación',`${e.document_type} ${e.document_number}`],['Sede',e.site],['Área',e.area],['Cargo',e.position],['Tipo de contrato',e.contract],['Fecha de ingreso',e.hire_date],['Fecha de retiro',e.termination_date??'—'],['Jefe inmediato',e.manager?`${e.manager_code} · ${e.manager}`:e.qa_hierarchy_root?'Raíz de jerarquía de prueba (QA)':e.top_hierarchy?'Cargo de máxima jerarquía':'—']];
   return <>
     <Link to="/empleados" className="text-sm text-primary"><ChevronLeft className="inline size-4"/>Volver a empleados</Link>
     <div className="mt-3 grid grid-cols-[minmax(0,1fr)_auto] items-start gap-3">

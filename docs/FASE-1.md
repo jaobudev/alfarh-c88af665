@@ -122,3 +122,13 @@ Migraciones: `0005_m1_dec01_complete.sql`, `0006_m1_history_fields.sql`.
 ### Limitaciones
 - Las pruebas positivas por rol (RRHH crea vía app, jefatura solo asignados, empleado propio, Dirección agregados) y el flujo en navegador con cuenta real no se ejecutaron: `security.activation_evidence` sigue pendiente y bloquea el acceso laboral. El núcleo se verificó con identidad QA de servicio.
 - No se ejecutó prueba de concurrencia simultánea real; la serialización se implementa con bloqueos consultivos y restricciones únicas.
+
+
+## Cierre M1: DEC-01.04 y DEC-01.05 (2026-12-04)
+Migraciones `0007_m1_manager_termination.sql`, `0008_m1_import_manager_in_batch.sql`.
+- DEC-01.04/.05 aprobadas con historial. `m1.top_hierarchy_positions` queda pendiente sin valor; `positions.top_hierarchy` existe y ningún cargo está marcado, por lo que hoy toda ficha real exige jefe.
+- `employees.manager_employee_id` (FK a employees), sin autojefatura (CHECK) ni ciclos (trigger), serializado con bloqueo consultivo; la jefatura lee subordinados directos además de asignaciones. Historial registra cambios de jefe.
+- Seed: estructura QA `qa_hierarchy_root` (solo sintéticos): la ficha activa de menor código por sede es raíz y las demás de esa sede le reportan. Estado, sedes y cantidades sin cambios.
+- Fecha de retiro: CHECK `(activo y nula) o (retirado y no nula)`; validación en upsert, baja e importación.
+- Corrección del informe anterior: TI no ve ningún dato laboral (ni enmascarado); el titular ve su propio documento completo; jefatura ve documentos enmascarados de sus subordinados; RRHH completo; Dirección solo totales.
+- Resultados y bloqueos: `docs/TEST-REPORT-M1.md`.

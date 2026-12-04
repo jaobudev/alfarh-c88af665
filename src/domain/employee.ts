@@ -8,7 +8,8 @@ export const CONTRACT_TYPES=['INDEFINIDO','FIJO','OBRA_LABOR','APRENDIZAJE','PRE
 export const EMPLOYMENT_STATUS=['activo','retirado'] as const;
 
 const date=z.string().regex(/^\d{4}-\d{2}-\d{2}$/,'Fecha AAAA-MM-DD');
-/** DEC-01.01 mandatory fields. Termination date stays optional: m1.termination_date_required is pending. */
+/** DEC-01.01 mandatory fields; DEC-01.05 termination date required for retirado and empty for activo;
+ * DEC-01.04 manager required unless the position is explicitly configured as top hierarchy (checked server-side). */
 export const employeeInputSchema=z.object({
   code:z.string().trim().regex(/^[A-Za-z0-9-]{1,20}$/,'code'),
   documentType:z.enum(IDENTIFICATION_TYPES),
@@ -22,6 +23,7 @@ export const employeeInputSchema=z.object({
   hireDate:date,
   status:z.enum(EMPLOYMENT_STATUS),
   terminationDate:date.nullable(),
+  managerCode:z.string().trim().max(20),
 });
 export type EmployeeInput=z.infer<typeof employeeInputSchema>;
 
@@ -34,6 +36,8 @@ export class EmployeeDraft {
     if(hireDate>this.today) e.push('dates');
     if(terminationDate && terminationDate<hireDate) e.push('dates');
     if(status==='activo' && terminationDate) e.push('dates');
+    if(status==='retirado' && !terminationDate) e.push('terminationRequired');
+    if(this.input.managerCode && this.input.managerCode===this.input.code) e.push('managerSelf');
     return [...new Set(e)];
   }
   isValid(){ return this.errors().length===0; }
@@ -52,7 +56,8 @@ export type EmployeeSearch=z.infer<typeof employeeSearchSchema>;
 export const employeeCardSchema=z.object({denied:z.boolean(),canWrite:z.boolean().optional(),
   employee:z.object({id:z.string(),code:z.string(),display_name:z.string(),given_names:z.string(),family_names:z.string(),document_type:z.string(),document_number:z.string(),
     status:z.enum(EMPLOYMENT_STATUS),hire_date:z.string(),termination_date:z.string().nullable(),site_code:z.string(),site:z.string(),area_code:z.string(),area:z.string(),
-    position_code:z.string(),position:z.string(),contract_code:z.string(),contract:z.string(),synthetic:z.boolean()}).optional(),
+    position_code:z.string(),position:z.string(),contract_code:z.string(),contract:z.string(),synthetic:z.boolean(),
+    manager_code:z.string().nullable(),manager:z.string().nullable(),qa_hierarchy_root:z.boolean(),top_hierarchy:z.boolean()}).optional(),
   history:z.array(z.object({id:z.string(),field:z.string(),previous_value:z.string().nullable(),next_value:z.string().nullable(),actor:z.string(),recorded_at:z.string()})).optional()});
 export type EmployeeCard=z.infer<typeof employeeCardSchema>;
 const option=z.object({code:z.string(),label:z.string()});
@@ -82,7 +87,8 @@ export const ERROR_MESSAGES:Record<string,string>={
   dates:'Las fechas no son coherentes (ingreso futuro, retiro anterior al ingreso o activo con fecha de retiro).',siteCode:'Sede inexistente.',areaCode:'Área inexistente.',
   positionCode:'El cargo no pertenece al área indicada.',contractType:'Tipo de contrato no aprobado.',documentType:'Tipo de identificación no aprobado (CC, CE o PA).',
   documentNumber:'Número de identificación no válido (4 a 20 letras o dígitos).',code:'Código interno no válido.',givenNames:'Nombres obligatorios.',familyNames:'Apellidos obligatorios.',
-  status:'Estado laboral no válido.',not_found:'La ficha no existe.',already_retired:'La ficha ya está dada de baja.',invalid:'Fila con formato inválido.',invalid_batch:'Lote no válido (1 a 100 filas).',
+  status:'Estado laboral no válido.',terminationRequired:'La fecha de retiro es obligatoria para fichas retiradas.',managerRequired:'El jefe inmediato es obligatorio (no hay cargos de máxima jerarquía aprobados).',
+  managerSelf:'Una persona no puede ser su propio jefe.',managerCode:'El jefe inmediato indicado no existe.',manager_cycle:'La jefatura indicada crearía un ciclo.',manager_self:'Una persona no puede ser su propio jefe.',manager_required:'El jefe inmediato es obligatorio.',not_found:'La ficha no existe.',already_retired:'La ficha ya está dada de baja.',invalid:'Fila con formato inválido.',invalid_batch:'Lote no válido (1 a 100 filas).',
 };
 export const FIELD_LABELS:Record<string,string>={given_names:'Nombres',family_names:'Apellidos',site_id:'Sede',area_id:'Área',position_id:'Cargo',contract_type_id:'Tipo de contrato',
-  status:'Estado laboral',hire_date:'Fecha de ingreso',termination_date:'Fecha de retiro',document_type:'Tipo de identificación',document_number:'Número de identificación'};
+  status:'Estado laboral',hire_date:'Fecha de ingreso',termination_date:'Fecha de retiro',document_type:'Tipo de identificación',document_number:'Número de identificación',manager_employee_id:'Jefe inmediato'};
