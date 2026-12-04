@@ -26,3 +26,6 @@
 - Session validity is decided by app_sessions bound to the JWT session_id (inactivity and absolute lifetime from approved decisions); never by client timers or JWT iat.
 - Security step order is MFA (AAL2) before initial password change before workspace; password policy is read from business_decisions, never hardcoded.
 - Account creation runs only via TI-authorized server function and stays blocked until security.activation_evidence is approved.
+- M1 writes go through service-only core functions (m1_apply_employee, m1_import_core, m1_retire_core) wrapped by RRHH-checked RPCs; employees are never hard-deleted and employee_movements is append-only (only m1_qa_cleanup may remove QA- synthetic rows).
+- Real employee records use only non-synthetic approved catalogs; PRUEBA/TEST catalog rows exist solely for the synthetic seed.
+- M1 QA evidence runs via scripts/qa (QA- prefixed synthetic rows and temporary accounts, always cleaned up), never by approving activation evidence.

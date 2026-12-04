@@ -16,7 +16,7 @@ describe('security gate order',()=>{
 });
 describe('M1 CSV import parsing',()=>{
   const header=IMPORT_COLUMNS.join(',');
-  it('accepts 100 rows',()=>{const r=parseEmployeeCsv([header,...Array.from({length:100},(_,i)=>`E${i},CC,100${i},N ${i},BOG,ADM,ADM-1,2024-01-01,`)].join('\n'));expect(r.ok&&r.rows.length).toBe(100);});
-  it('rejects 101 rows',()=>{const r=parseEmployeeCsv([header,...Array.from({length:101},()=>'a,b,c,d,e,f,g,h,')].join('\n'));expect(r.ok).toBe(false);});
+  it('accepts 100 rows',()=>{const r=parseEmployeeCsv([header,...Array.from({length:100},(_,i)=>`E${i},CC,100${i},N,A ${i},BOG,ADM,ADM-1,INDEFINIDO,2024-01-01,activo,`)].join('\n'));expect(r.ok&&r.rows.length).toBe(100);});
+  it('rejects 101 rows',()=>{const r=parseEmployeeCsv([header,...Array.from({length:101},()=>'a,b,c,d,e,f,g,h,i,j,k,')].join('\n'));expect(r.ok).toBe(false);});
   it('rejects wrong header',()=>expect(parseEmployeeCsv('x,y\n1,2').ok).toBe(false));
 });

@@ -9,7 +9,10 @@
 - [x] M1 escritura: crear/editar/importar RPC RRHH con validación e historial (positivo real espera activación).
 - [ ] Aprovisionar cuentas definitivas: espera security.activation_evidence aprobada.
 - [ ] Activar acceso laboral: espera security.activation_evidence; ajuste de longitud mínima en Auth administrado no disponible por herramienta.
-- [ ] M1 campos/contratos (m1.required_fields, m1.contract_types) y M2–M6: requieren parámetros aprobados.
+- [x] DEC-01 registrada; M1 completo AC-01/02 (servidor, UI, integración DB 23/23, negativos 86/86).
+- [ ] M1 positivos con cuentas reales y navegador: esperan security.activation_evidence.
+- [ ] Pendientes sin valor: m1.termination_date_required, m1.manager_required.
+- [ ] M2–M6: requieren parámetros aprobados.
 
 ## Referencia histórica del prototipo (no cumplimiento de la versión real)
 # M1–M4 · Criterios recibidos

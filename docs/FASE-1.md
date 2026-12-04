@@ -105,3 +105,20 @@ Migración `drizzle/migrations/0004_alfarh_phase1b_security_m1.sql`.
 - Recuperación de contraseña no habilitada (correos sintéticos no entregables); una sesión de recuperación no tiene sesión registrada y no accede.
 - Positivos M1 reales (crear/editar/importar 100 mixtas, historial en UI) no ejecutados: exigen `security.activation_evidence` aprobada; no se aprobó temporalmente para no fabricar evidencia.
 - Cuentas definitivas (4 iniciales + empleados activos) NO creadas por la misma razón. Procedimiento: aprobar la evidencia de activación → bootstrap de la cuenta TI con `scripts/provision-accounts.ts` (operador, archivo privado 0600) → TI completa MFA y cambio inicial → TI crea las demás desde la función autorizada; cada contraseña temporal se muestra una sola vez.
+
+
+## M1 completo tras DEC-01 (2026-12-04)
+Migraciones: `0005_m1_dec01_complete.sql`, `0006_m1_history_fields.sql`.
+- DEC-01.01/.02/.03 aprobadas por Jair Otero registradas en `business_decisions` y `decision_history`. Nuevas decisiones pendientes sin valor: `m1.termination_date_required`, `m1.manager_required` (la fecha de retiro ya no es obligatoria estructuralmente).
+- Catálogos normalizados: 5 contratos aprobados y CC/CE/PA (no sintéticos). `employees.contract_type_id` obligatorio con FK; nombres y apellidos separados. Los 200 sintéticos conservan identidad `PRUEBA` y contrato `TEST`, permitidos solo con `synthetic=true`.
+- Casos de uso DB: `m1_upsert_employee`, `m1_retire_employee` (baja lógica), `m1_import_batch` (vista previa/confirmación, idempotente con bloqueo consultivo), `m1_search_employees` (filtros sede/área/estado/contrato, máscara de documento salvo RRHH/titular), `employee_card`, `m1_aggregates` (Dirección/RRHH, solo totales), `m1_catalogs`. Borrado físico y edición del historial bloqueados por trigger.
+- Código: `src/domain/employee.ts`, `src/domain/employee-import.ts`, `src/application/*`, `src/infrastructure/cloud-repositories.server.ts`, `src/lib/employees.functions.ts`, `src/components/real/Employees.tsx`, `EmployeeWrite.tsx`.
+
+### Evidencia ejecutada
+- `scripts/qa/m1-integration.py`: 23/23 (creación, unicidad código y tipo+número, validación de catálogos y fechas, historial sin número de documento, baja lógica, lote 10 = 7/3, lote 100 = 80/20 con 10 catálogo, 5 duplicados en lote, 5 existentes, reproceso idempotente, seed intacto, limpieza sin residuos).
+- `scripts/qa/check-m1-authz.py`: 86/86 negativos (anónimo y cinco roles con acceso no habilitado; núcleos service-only inaccesibles; escritura y borrado directos denegados). Cuentas QA eliminadas.
+- Vitest: 129 pruebas (30 nuevas M1).
+
+### Limitaciones
+- Las pruebas positivas por rol (RRHH crea vía app, jefatura solo asignados, empleado propio, Dirección agregados) y el flujo en navegador con cuenta real no se ejecutaron: `security.activation_evidence` sigue pendiente y bloquea el acceso laboral. El núcleo se verificó con identidad QA de servicio.
+- No se ejecutó prueba de concurrencia simultánea real; la serialización se implementa con bloqueos consultivos y restricciones únicas.
