@@ -33,3 +33,8 @@
 - M2–M6 use cases run through the whitelisted runModule operation map (src/lib/modules.functions.ts) calling SECURITY DEFINER RPCs; the browser never names a database function.
 - Private files are read/written by server code with the admin storage client only after an authorizing RPC (m2_prepare_version / m2_authorize_download) succeeds; the bucket stays closed to direct access.
 - Operations depending on an unapproved business decision return public.blocked(key); business decisions are recorded only via tr_record_decision with evidence, never security.*.
+
+- Scheduled work lives in scheduled_jobs/job_runs (idempotent per day, disabled until its decisions are approved); never install a cron schedule with an unapproved calendar.
+- E-mail goes only through email_outbox (deduped per notification, held until email.sender and channel approved); the dispatcher skips synthetic/reserved addresses and the provider adapter stays null until a verified domain exists.
+- Confirmations and prompts use components/modules/dialogs (ask/confirmAsk), never window.confirm/prompt; decisions are entered through typed decisionFields forms, never raw JSON.
+- Seed scripts abort while security.activation_evidence is pending and skip any section whose decisions are pending.

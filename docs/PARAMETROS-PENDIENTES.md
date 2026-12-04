@@ -30,3 +30,18 @@ Ninguno tiene valor. Las recomendaciones son solo orientativas, **no vigentes**,
 | security.activation_evidence | Todo acceso laboral | Evidencias reales | — (no se registra desde la app) |
 
 Valores vigentes aprobados (no requieren nueva aprobación): DEC-09.01–07 (seguridad) y DEC-01.01–.05 (M1).
+
+## Cómo se registran (actualización fase de completitud)
+Cada decisión tiene un formulario tipado en **Decisiones** (listas, selección múltiple, números, sí/no, plantillas), sin valores precargados. RRHH registra las funcionales y TI las transversales; se exige referencia de evidencia y confirmación explícita, y queda historial. Las decisiones `security.*` (incluida la evidencia de activación) no se registran desde la aplicación.
+
+## Dependencias de las piezas construidas en esta fase
+| Pieza | Decisiones que la desbloquean |
+|---|---|
+| Habilitar tarea de vencimientos | m2.alert_calendar, m2.alert_timezone, m2.alert_recipients |
+| Liberar y enviar correo | email.sender, m2.alert_channels (con "correo") + dominio propio verificado |
+| Seed M2 | m2.allowed_formats, m2.max_file_size, m2.retention, m2.required_documents |
+| Seed M3 | m3.calendar, m3.holidays, m3.accrual, m3.cancellation, m3.letter_template |
+| Seed M4 | m4.catalog_rules, m4.overlap_rules |
+| Seed M5 | m5.scale, m5.weights |
+| Seed M6 (horas) | m6.scheduled_hours, m6.absence_eligibility |
+Ningún registro M2–M6 puede poblarse hoy sin depender de una decisión pendiente; además todo el seed espera `security.activation_evidence`.

@@ -534,6 +534,57 @@ export type Database = {
           },
         ]
       }
+      email_outbox: {
+        Row: {
+          attempts: number
+          created_at: string
+          dedupe_key: string
+          event_code: string
+          id: string
+          last_error: string | null
+          next_attempt_at: string
+          recipient_id: string
+          resource_id: string | null
+          sent_at: string | null
+          status: string
+        }
+        ComputedFields: never
+        Insert: {
+          attempts?: number
+          created_at?: string
+          dedupe_key: string
+          event_code: string
+          id?: string
+          last_error?: string | null
+          next_attempt_at?: string
+          recipient_id: string
+          resource_id?: string | null
+          sent_at?: string | null
+          status?: string
+        }
+        Update: {
+          attempts?: number
+          created_at?: string
+          dedupe_key?: string
+          event_code?: string
+          id?: string
+          last_error?: string | null
+          next_attempt_at?: string
+          recipient_id?: string
+          resource_id?: string | null
+          sent_at?: string | null
+          status?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "email_outbox_recipient_id_fkey"
+            columns: ["recipient_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       employee_movements: {
         Row: {
           actor_id: string | null
@@ -885,6 +936,57 @@ export type Database = {
           rejected?: number
         }
         Relationships: []
+      }
+      job_runs: {
+        Row: {
+          actor_id: string | null
+          attempts: number
+          error_code: string | null
+          finished_at: string | null
+          id: string
+          job_code: string
+          result: Json | null
+          run_key: string
+          started_at: string
+          status: string
+          trigger: string
+        }
+        ComputedFields: never
+        Insert: {
+          actor_id?: string | null
+          attempts?: number
+          error_code?: string | null
+          finished_at?: string | null
+          id?: string
+          job_code: string
+          result?: Json | null
+          run_key: string
+          started_at?: string
+          status: string
+          trigger: string
+        }
+        Update: {
+          actor_id?: string | null
+          attempts?: number
+          error_code?: string | null
+          finished_at?: string | null
+          id?: string
+          job_code?: string
+          result?: Json | null
+          run_key?: string
+          started_at?: string
+          status?: string
+          trigger?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "job_runs_job_code_fkey"
+            columns: ["job_code"]
+            isOneToOne: false
+            referencedRelation: "scheduled_jobs"
+            referencedColumns: ["code"]
+          },
+        ]
       }
       justified_exceptions: {
         Row: {
@@ -1348,6 +1450,37 @@ export type Database = {
           },
         ]
       }
+      scheduled_jobs: {
+        Row: {
+          code: string
+          enabled: boolean
+          label: string
+          max_attempts: number
+          required_decisions: string[]
+          updated_at: string
+          updated_by: string | null
+        }
+        ComputedFields: never
+        Insert: {
+          code: string
+          enabled?: boolean
+          label: string
+          max_attempts?: number
+          required_decisions: string[]
+          updated_at?: string
+          updated_by?: string | null
+        }
+        Update: {
+          code?: string
+          enabled?: boolean
+          label?: string
+          max_attempts?: number
+          required_decisions?: string[]
+          updated_at?: string
+          updated_by?: string | null
+        }
+        Relationships: []
+      }
       sites: {
         Row: {
           code: string
@@ -1605,6 +1738,20 @@ export type Database = {
         }
         Returns: Json
       }
+      email_claim_batch: {
+        Args: { _limit: number }
+        Returns: {
+          attempts: number
+          event_code: string
+          id: string
+          recipient_id: string
+          resource_id: string
+        }[]
+      }
+      email_mark: {
+        Args: { _error: string; _id: string; _status: string }
+        Returns: undefined
+      }
       employee_card: { Args: { _id: string }; Returns: Json }
       has_role: {
         Args: {
@@ -1612,6 +1759,10 @@ export type Database = {
           _user_id: string
         }
         Returns: boolean
+      }
+      job_run_expiry_core: {
+        Args: { _actor: string; _trigger: string }
+        Returns: Json
       }
       list_employee_cards: {
         Args: { _page?: number; _page_size?: number; _search?: string }
@@ -1857,6 +2008,7 @@ export type Database = {
       security_status: { Args: Record<PropertyKey, never>; Returns: Json }
       tr_admin: { Args: { _action: string; _d: Json }; Returns: Json }
       tr_exceptions: { Args: { _action: string; _d: Json }; Returns: Json }
+      tr_jobs: { Args: { _action: string; _d: Json }; Returns: Json }
       tr_record_decision: {
         Args: { _evidence: string; _key: string; _value: Json }
         Returns: Json

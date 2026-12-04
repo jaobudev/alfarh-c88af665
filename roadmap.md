@@ -17,8 +17,13 @@
 - [x] M2–M6 y transversal construidos (migraciones 0010–0012, servidor, pantallas, docs/FASE-2-M2-M6.md); acciones dependientes bloqueadas por decisiones pendientes.
 - [ ] Pruebas integrales finales (unitarias, API/RLS negativas y positivas, navegador, carga 50 concurrentes): por instrucción del usuario, tras construir todo.
 - [ ] Aprobación individual de parámetros: ver docs/PARAMETROS-PENDIENTES.md.
-- [ ] Job programado de alertas M2 y correo: esperan m2.alert_calendar/zona/destinatarios y dominio + email.sender.
-- [ ] Reemplazar confirm/prompt del navegador por diálogos accesibles (H-13).
+- [x] Tarea de vencimientos M2 (idempotente, reintentos, pantalla TI) y bandeja de correo retenida (0013).
+- [ ] Activar tarea programada: espera m2.alert_calendar/zona/destinatarios aprobados.
+- [ ] Activar envío de correo: espera email.sender, canal correo y dominio propio verificado.
+- [x] Diálogos accesibles, inicio por rol, formularios tipados de decisiones.
+- [x] Manual técnico, manual de usuario por rol y plan UAT (sin resultados).
+- [x] Seed M2–M6 preparado (sección M2); no ejecutable hasta activación y decisiones.
+- [ ] Seed M3–M6: implementar contra valores aprobados.
 
 ## Referencia histórica del prototipo (no cumplimiento de la versión real)
 # M1–M4 · Criterios recibidos

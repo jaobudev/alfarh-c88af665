@@ -81,3 +81,45 @@ export const decisionValueSchemas:Record<string,z.ZodTypeAny>={
   'email.sender':z.object({from_name:z.string().min(2),domain:z.string().min(3)}),
 };
 export function fillTemplate(body:string, data:Record<string,unknown>){ return body.replace(/\{(\w+)\}/g,(_,k:string)=>data[k]===null||data[k]===undefined?'':String(data[k])); }
+
+/** Typed form descriptors for each configurable decision (no free-form JSON). Values start empty; nothing is pre-filled. */
+export type DecisionField={name:string;label:string;kind:'text'|'textarea'|'number'|'int'|'bool'|'list'|'multi'|'enum';options?:Array<[string,string]>;hint?:string};
+const ROLE_OPTS:Array<[string,string]>=[['rrhh','RRHH'],['jefe','Jefatura'],['titular','Titular del documento'],['ti','TI'],['direccion','Dirección']];
+const TPL:DecisionField[]=[{name:'title',label:'Título',kind:'text'},{name:'body',label:'Cuerpo (variables entre llaves, p. ej. {nombre})',kind:'textarea'},{name:'signatory',label:'Firmante (cargo)',kind:'text'}];
+export const decisionFields:Record<string,DecisionField[]>={
+  'm1.top_hierarchy_positions':[{name:'position_codes',label:'Códigos de cargo de máxima jerarquía',kind:'list',hint:'Uno por línea; deben existir en el catálogo de cargos.'}],
+  'm2.allowed_formats':[{name:'extensions',label:'Extensiones permitidas',kind:'list',hint:'Sin punto, una por línea (ej. pdf).'},{name:'mime_types',label:'Tipos MIME permitidos',kind:'list'}],
+  'm2.max_file_size':[{name:'bytes',label:'Tamaño máximo por archivo (bytes)',kind:'int'}],
+  'm2.retention':[{name:'years',label:'Años de conservación',kind:'number'},{name:'scope',label:'Alcance / fundamento',kind:'textarea'}],
+  'm2.alert_recipients':[{name:'roles',label:'Destinatarios de alertas',kind:'multi',options:ROLE_OPTS}],
+  'm2.alert_timezone':[{name:'zone',label:'Zona horaria IANA',kind:'text',hint:'Ej. formato Region/Ciudad.'}],
+  'm2.alert_calendar':[{name:'cron',label:'Expresión de calendario (cron, 5 campos)',kind:'text'},{name:'description',label:'Descripción legible del calendario',kind:'text'}],
+  'm2.alert_channels':[{name:'channels',label:'Canales',kind:'multi',options:[['interno','Notificación interna'],['correo','Correo electrónico']]}],
+  'm2.certificate_template':TPL,
+  'm2.required_documents':[{name:'catalog_codes',label:'Códigos de tipos documentales obligatorios',kind:'list'}],
+  'm3.calendar':[{name:'workdays',label:'Días hábiles',kind:'multi',options:[['1','Lunes'],['2','Martes'],['3','Miércoles'],['4','Jueves'],['5','Viernes'],['6','Sábado'],['7','Domingo']]}],
+  'm3.holidays':[{name:'source',label:'Fuente oficial de festivos',kind:'text'},{name:'year',label:'Año',kind:'int'}],
+  'm3.accrual':[{name:'days_per_year',label:'Días hábiles reconocidos por año',kind:'number'},{name:'proportional',label:'Reconocimiento proporcional',kind:'bool'},{name:'notes',label:'Excepciones y notas',kind:'textarea'}],
+  'm3.advances':[{name:'allowed',label:'Se permiten anticipos',kind:'bool'},{name:'max_days',label:'Máximo de días anticipados',kind:'number'}],
+  'm3.cancellation':[{name:'release',label:'Liberación al cancelar',kind:'enum',options:[['total','Total'],['dias_no_disfrutados','Solo días no disfrutados']]},{name:'notice_days',label:'Días de antelación',kind:'int'}],
+  'm3.letter_template':TPL,
+  'm3.permissions_discount':[{name:'discount',label:'Los permisos descuentan vacaciones',kind:'bool'},{name:'rule',label:'Regla aplicable',kind:'textarea'}],
+  'm4.catalog_rules':[{name:'summary',label:'Reglas del catálogo de novedades',kind:'textarea'}],
+  'm4.overlap_rules':[{name:'allow_overlap',label:'Se permite solapamiento',kind:'bool'},{name:'summary',label:'Regla detallada',kind:'textarea'}],
+  'm5.scale':[{name:'min',label:'Valor mínimo',kind:'number'},{name:'max',label:'Valor máximo',kind:'number'},{name:'descriptors',label:'Descriptores (de menor a mayor)',kind:'list'}],
+  'm5.weights':[{name:'policy',label:'Política de ponderación',kind:'textarea'}],
+  'm6.scheduled_hours':[{name:'hours_per_employee_period',label:'Horas programadas por empleado y periodo',kind:'number'},{name:'basis',label:'Base del cálculo',kind:'text'}],
+  'm6.absence_eligibility':[{name:'summary',label:'Qué cuenta como ausentismo',kind:'textarea'}],
+  'email.sender':[{name:'from_name',label:'Nombre visible del remitente',kind:'text'},{name:'domain',label:'Dominio verificado del remitente',kind:'text'}],
+};
+/** Converts raw form strings to the typed value; the zod schema stays the single source of validation. */
+export function buildDecisionValue(key:string, raw:Record<string,string|string[]|boolean>){
+  const out:Record<string,unknown>={};
+  for(const f of decisionFields[key]??[]){ const v=raw[f.name];
+    if(f.kind==='bool') out[f.name]=v===true;
+    else if(f.kind==='multi') out[f.name]=Array.isArray(v)?v:[];
+    else if(f.kind==='list') out[f.name]=String(v??'').split('\n').map(x=>x.trim()).filter(Boolean);
+    else if(f.kind==='number'||f.kind==='int') out[f.name]=v===''||v===undefined?NaN:Number(v);
+    else out[f.name]=String(v??'').trim(); }
+  return decisionValueSchemas[key]?.safeParse(out);
+}

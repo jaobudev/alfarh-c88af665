@@ -16,6 +16,7 @@ Estado: **construido, sin pruebas formales**. Por instrucción del usuario (04/1
 | 0010_m2_m6_transversal_schema.sql | Esquema y RPC M2–M6, excepciones, defectos, administración TI, registro de decisiones, 6 decisiones nuevas pendientes |
 | 0011_m2_expediente_types.sql | Tipos documentales del expediente separados de tipos de identificación |
 | 0012_m3_signed_latest_letter.sql | Vinculación de carta firmada cargada posterior a la generación |
+| 0013_jobs_email_outbox.sql | Tarea de vencimientos (deshabilitada), ejecuciones idempotentes con reintentos, bandeja de correo deduplicada y retenida, pantalla TI |
 
 Todas las tablas nuevas: RLS activo sin políticas (denegación por defecto), acceso solo vía funciones `SECURITY DEFINER` con `search_path` fijo, `EXECUTE` revocado a PUBLIC/anon; helpers internos solo `service_role`. Historiales de solo anexión por trigger.
 
@@ -38,6 +39,7 @@ Lovable Cloud gestiona la base de datos; esta fase no midió RPO/RTO. Procedimie
 ## Limitaciones conocidas
 - Acceso laboral bloqueado por `security.activation_evidence` pendiente: ningún usuario puede ejecutar aún los casos de uso (comportamiento esperado).
 - SEG-02 (bloqueo en endpoint directo de Auth) sigue sin cumplirse.
-- Envío de correo no configurado (sin dominio ni `email.sender`); solo notificaciones internas.
-- Job programado de alertas no creado: depende de `m2.alert_calendar`, zona y destinatarios.
-- Se usan `confirm/prompt` del navegador en algunas acciones; pendiente reemplazar por diálogos accesibles.
+- Correo: bandeja construida y retenida; sin proveedor ni dominio activos (`email.sender` pendiente).
+- Tarea de vencimientos construida y deshabilitada; programación automática no instalada hasta aprobar calendario/zona/destinatarios.
+- Confirmaciones del navegador reemplazadas por diálogos accesibles; inicio adaptado por rol; decisiones con formularios tipados.
+- Ver `docs/MANUAL-TECNICO.md`, `docs/MANUAL-USUARIO.md` y `docs/UAT-PLANTILLA.md`.

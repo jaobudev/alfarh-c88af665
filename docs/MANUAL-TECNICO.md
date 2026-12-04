@@ -1,0 +1,72 @@
+# AlfaRH · Manual técnico
+
+Estado: **construido, sin pruebas formales**. Ningún apartado acredita aceptación, mediciones ni activación.
+
+## 1. Arquitectura
+Monolito modular cliente-servidor (TanStack Start + Lovable Cloud PostgreSQL/Auth/Storage privado).
+```text
+Navegador (React) ──► Server functions (Zod, sesión de aplicación) ──► RPC SECURITY DEFINER (autorización por rol/alcance) ──► Tablas con RLS sin políticas
+                                    └──► Storage privado alfarh-private (solo tras RPC autorizadora)
+```
+- `src/domain` reglas puras y esquemas; `src/application` casos de uso y contratos; `src/infrastructure/*.server.ts` adaptadores Cloud; `src/lib/*.functions.ts` lista blanca de operaciones; `src/components` presentación.
+- Seguridad: login solo por `signIn` (bloqueo 5 fallos/15 min por hash de identificador), sesión en `app_sessions` (15 min inactividad, 8 h absoluta), MFA TOTP para TI/RRHH/Jefatura/Dirección, cambio inicial obligatorio. Acceso laboral cerrado mientras `security.activation_evidence` esté pendiente.
+
+## 2. Modelo de datos (resumen)
+| Dominio | Tablas |
+|---|---|
+| Organización | sites, areas, positions, catalogs |
+| M1 | employees, employee_movements (solo anexión), import_batches |
+| Identidad | profiles, user_roles, assignments, app_sessions, login_attempts |
+| M2 | document_records, document_versions, document_alerts |
+| M3 | vacation_requests, vacation_movements, holidays, historial de solicitudes |
+| M4 | novelty_types, novelties, datos de salud segregados (solo RRHH) |
+| M5 | competencies, evaluation_cycles, pesos, evaluations |
+| Transversal | business_decisions, decision_history, audit_events, notifications, exceptions, defects |
+| Tareas y correo (0013) | scheduled_jobs, job_runs, email_outbox |
+
+Todas con RLS activo y denegación por defecto; acceso solo vía funciones con `search_path` fijo y `EXECUTE` revocado a PUBLIC/anon.
+
+## 3. Matriz de permisos
+| Recurso | TI | RRHH | Jefatura | Empleado | Dirección |
+|---|---|---|---|---|---|
+| Fichas M1 | — | Completo | Asignados (documento enmascarado) | Propia | Agregados |
+| Documentos M2 | — | Completo | "Interno" de asignados | Propios | — |
+| Vacaciones M3 | — | Completo y aprobación | Asignados y aprobación | Propias | — |
+| Novedades M4 | — | Completo (salud solo RRHH) | Asignados | Propias | — |
+| Desempeño M5 | — | Configuración y publicación | Evaluaciones asignadas | Propia publicada | Promedios |
+| Reportes M6 | — | Agregados y detalle | — | — | Agregados |
+| Usuarios/roles | Sí (no propios) | — | — | — | — |
+| Auditoría técnica, tareas, bandeja de correo | Sí (sin contenido laboral) | — | — | — | — |
+| Decisiones | Transversales (TR) | Funcionales (M1–M6) | — | — | — |
+
+## 4. Instalación y configuración
+1. Las migraciones de `drizzle/migrations` se aplican con la herramienta de migraciones de Lovable (no a mano).
+2. Aprovisionamiento de cuentas: `scripts/provision-accounts.ts` por operador TI de confianza, fuera de la app, con credenciales temporales entregadas por canal privado (bloqueado hasta `security.activation_evidence`).
+3. Parámetros empresariales: pantalla **Decisiones** (formularios tipados, evidencia obligatoria, historial). Ver `docs/PARAMETROS-PENDIENTES.md`.
+
+## 5. Tarea programada de vencimientos (HU-M2-02)
+- Registro `scheduled_jobs('m2.expiry_review')`, **deshabilitada**. Habilitar exige `m2.alert_calendar`, `m2.alert_timezone`, `m2.alert_recipients` aprobadas.
+- `job_run_expiry_core` es idempotente por día local (`UNIQUE(job_code,run_key)`); reintenta solo ejecuciones fallidas/bloqueadas hasta `max_attempts`. La recuperación de días omitidos es implícita: el núcleo genera todo hito 30/15/7 cuya ventana ya comenzó, y `UNIQUE(version_id,milestone)` impide duplicados.
+- Programación automática: **no instalada**. Tras aprobar el calendario, TI la crea con el programador de Lovable Cloud usando exactamente la expresión aprobada, invocando `job_run_expiry_core(NULL,'programado')`. Mientras tanto TI puede usar "Ejecutar ahora" (también bloqueado sin decisiones).
+
+## 6. Correo (configurable)
+- Cada notificación interna encola un mensaje en `email_outbox` (deduplicado por notificación). Estado `retenido` hasta aprobar `email.sender` y canal `correo` en `m2.alert_channels`.
+- El despachador (`src/infrastructure/email-dispatcher.server.ts`) reserva lotes con `FOR UPDATE SKIP LOCKED`, omite direcciones sintéticas/reservadas (`.invalid`, `.test`, `example.*`), registra error truncado sin secretos y aplica reintento exponencial (máx. 5).
+- **Proveedor no configurado**: `configuredProvider()` devuelve `null`. Para activarlo se requiere un dominio propio verificado y la configuración de correo de la app de Lovable; ninguna credencial se guarda en código. No se ha activado dominio ni proveedor.
+
+## 7. Respaldo cifrado y restauración aislada (HU-TR-04)
+Procedimiento (no ejecutado; RPO ≤24 h / RTO ≤8 h sin medir):
+1. Lovable Cloud realiza una copia diaria de la base (hasta ~14 días). Consultar la fecha en Base de datos → Respaldos.
+2. Exportación completa: Base de datos → Configuración → Exportar datos (incluye esquema y datos; no incluye archivos de almacenamiento ni secretos). Cifrar el archivo descargado (p. ej. `gpg --symmetric --cipher-algo AES256`) y custodiarlo fuera del proyecto.
+3. Archivos privados: descargar desde Almacenamiento y cifrar igual.
+4. Restauración aislada: restaurar la exportación en un proyecto PostgreSQL separado, sin tocar producción; reconfigurar Auth; verificar conteos de control (200 empleados; sedes 100/40/35/25; 190 activos).
+5. Registrar tiempos reales (inicio/fin) como evidencia AT-04. La restauración "en sitio" desde Respaldos es permanente y revierte esquema: solo con autorización formal.
+
+## 8. Monitoreo (HU-TR-06)
+Auditoría técnica (TI): eventos de autenticación, denegaciones, descargas, ediciones, aprobaciones, exportaciones y ejecuciones de tareas, sin contenido clínico. Pantalla **Tareas y correo**: ejecuciones, intentos, errores y estados de la bandeja. Registro de defectos con severidad; liberación bloqueada con críticos/altos abiertos.
+
+## 9. Seed sintético M2–M6
+`scripts/seed/seed_m2_m6.py` (no ejecutado). Aborta si `security.activation_evidence` está pendiente; cada sección se omite si falta alguna decisión requerida. Determinista (semilla fija), idempotente por claves naturales, PDF reales con marca de datos sintéticos, sin firmas fabricadas ni correos. Sección M2 implementada; M3–M6 deben implementarse contra los valores aprobados (saldos, calendario, horas y escala derivan exclusivamente de ellos). Hoy **ninguna sección puede ejecutarse**.
+
+## 10. Limitaciones
+SEG-02 (bloqueo en endpoint directo de Auth) no cumplido; sin cuentas definitivas; sin pruebas integrales, carga, respaldo medido ni UAT.

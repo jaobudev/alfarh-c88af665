@@ -26,6 +26,7 @@ import { Route as AuthenticatedPlataformaAuditoriaRouteImport } from './routes/_
 import { Route as AuthenticatedPlataformaCatalogosRouteImport } from './routes/_authenticated/plataforma/catalogos'
 import { Route as AuthenticatedPlataformaConfiguracionRouteImport } from './routes/_authenticated/plataforma/configuracion'
 import { Route as AuthenticatedPlataformaPermisosRouteImport } from './routes/_authenticated/plataforma/permisos'
+import { Route as AuthenticatedPlataformaTareasRouteImport } from './routes/_authenticated/plataforma/tareas'
 import { Route as AuthenticatedPlataformaUsuariosRouteImport } from './routes/_authenticated/plataforma/usuarios'
 
 const IndexRoute = IndexRouteImport.update({
@@ -118,6 +119,12 @@ const AuthenticatedPlataformaPermisosRoute =
     path: '/plataforma/permisos',
     getParentRoute: () => AuthenticatedRouteRoute,
   } as any)
+const AuthenticatedPlataformaTareasRoute =
+  AuthenticatedPlataformaTareasRouteImport.update({
+    id: '/plataforma/tareas',
+    path: '/plataforma/tareas',
+    getParentRoute: () => AuthenticatedRouteRoute,
+  } as any)
 const AuthenticatedPlataformaUsuariosRoute =
   AuthenticatedPlataformaUsuariosRouteImport.update({
     id: '/plataforma/usuarios',
@@ -142,6 +149,7 @@ export interface FileRoutesByFullPath {
   '/plataforma/catalogos': typeof AuthenticatedPlataformaCatalogosRoute
   '/plataforma/configuracion': typeof AuthenticatedPlataformaConfiguracionRoute
   '/plataforma/permisos': typeof AuthenticatedPlataformaPermisosRoute
+  '/plataforma/tareas': typeof AuthenticatedPlataformaTareasRoute
   '/plataforma/usuarios': typeof AuthenticatedPlataformaUsuariosRoute
 }
 export interface FileRoutesByTo {
@@ -161,6 +169,7 @@ export interface FileRoutesByTo {
   '/plataforma/catalogos': typeof AuthenticatedPlataformaCatalogosRoute
   '/plataforma/configuracion': typeof AuthenticatedPlataformaConfiguracionRoute
   '/plataforma/permisos': typeof AuthenticatedPlataformaPermisosRoute
+  '/plataforma/tareas': typeof AuthenticatedPlataformaTareasRoute
   '/plataforma/usuarios': typeof AuthenticatedPlataformaUsuariosRoute
 }
 export interface FileRoutesById {
@@ -182,6 +191,7 @@ export interface FileRoutesById {
   '/_authenticated/plataforma/catalogos': typeof AuthenticatedPlataformaCatalogosRoute
   '/_authenticated/plataforma/configuracion': typeof AuthenticatedPlataformaConfiguracionRoute
   '/_authenticated/plataforma/permisos': typeof AuthenticatedPlataformaPermisosRoute
+  '/_authenticated/plataforma/tareas': typeof AuthenticatedPlataformaTareasRoute
   '/_authenticated/plataforma/usuarios': typeof AuthenticatedPlataformaUsuariosRoute
 }
 export interface FileRouteTypes {
@@ -203,6 +213,7 @@ export interface FileRouteTypes {
     | '/plataforma/catalogos'
     | '/plataforma/configuracion'
     | '/plataforma/permisos'
+    | '/plataforma/tareas'
     | '/plataforma/usuarios'
   fileRoutesByTo: FileRoutesByTo
   to:
@@ -222,6 +233,7 @@ export interface FileRouteTypes {
     | '/plataforma/catalogos'
     | '/plataforma/configuracion'
     | '/plataforma/permisos'
+    | '/plataforma/tareas'
     | '/plataforma/usuarios'
   id:
     | '__root__'
@@ -242,6 +254,7 @@ export interface FileRouteTypes {
     | '/_authenticated/plataforma/catalogos'
     | '/_authenticated/plataforma/configuracion'
     | '/_authenticated/plataforma/permisos'
+    | '/_authenticated/plataforma/tareas'
     | '/_authenticated/plataforma/usuarios'
   fileRoutesById: FileRoutesById
 }
@@ -372,6 +385,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedPlataformaPermisosRouteImport
       parentRoute: typeof AuthenticatedRouteRoute
     }
+    '/_authenticated/plataforma/tareas': {
+      id: '/_authenticated/plataforma/tareas'
+      path: '/plataforma/tareas'
+      fullPath: '/plataforma/tareas'
+      preLoaderRoute: typeof AuthenticatedPlataformaTareasRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
     '/_authenticated/plataforma/usuarios': {
       id: '/_authenticated/plataforma/usuarios'
       path: '/plataforma/usuarios'
@@ -397,6 +417,7 @@ interface AuthenticatedRouteRouteChildren {
   AuthenticatedPlataformaCatalogosRoute: typeof AuthenticatedPlataformaCatalogosRoute
   AuthenticatedPlataformaConfiguracionRoute: typeof AuthenticatedPlataformaConfiguracionRoute
   AuthenticatedPlataformaPermisosRoute: typeof AuthenticatedPlataformaPermisosRoute
+  AuthenticatedPlataformaTareasRoute: typeof AuthenticatedPlataformaTareasRoute
   AuthenticatedPlataformaUsuariosRoute: typeof AuthenticatedPlataformaUsuariosRoute
 }
 
@@ -416,6 +437,7 @@ const AuthenticatedRouteRouteChildren: AuthenticatedRouteRouteChildren = {
   AuthenticatedPlataformaConfiguracionRoute:
     AuthenticatedPlataformaConfiguracionRoute,
   AuthenticatedPlataformaPermisosRoute: AuthenticatedPlataformaPermisosRoute,
+  AuthenticatedPlataformaTareasRoute: AuthenticatedPlataformaTareasRoute,
   AuthenticatedPlataformaUsuariosRoute: AuthenticatedPlataformaUsuariosRoute,
 }
 

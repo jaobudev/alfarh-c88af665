@@ -36,6 +36,7 @@ const op=z.discriminatedUnion('op',[
   z.object({op:z.literal('rep.indicators'),from:day,to:day,cutoff:day,site:optId,area:optId,contract:optId}),
   z.object({op:z.literal('tr.admin'),action:z.enum(['users','grant','revoke','assign','audit','security_summary','defects','defect']),payload:z.record(z.string(),z.unknown())}),
   z.object({op:z.literal('tr.decision'),key:z.string().regex(/^[a-z0-9_.]+$/),value:z.unknown(),evidence:z.string().trim().min(10).max(500)}),
+  z.object({op:z.literal('tr.jobs'),action:z.enum(['overview','enable','disable','run','release_held']),code:z.string().regex(/^[a-z0-9_.]+$/).optional()}),
   z.object({op:z.literal('tr.exceptions'),action:z.enum(['list','request','approve','reject']),payload:z.record(z.string(),z.unknown())}),
 ]);
 type Op=z.infer<typeof op>;
@@ -66,6 +67,7 @@ function toRpc(o:Op):[string,Record<string,unknown>]{
     case 'rep.indicators': return ['m6_indicators',{_from:o.from,_to:o.to,_cutoff:o.cutoff,_site:o.site,_area:o.area,_contract:o.contract}];
     case 'tr.admin': return ['tr_admin',{_action:o.action,_d:o.payload}];
     case 'tr.decision': return ['tr_record_decision',{_key:o.key,_value:o.value,_evidence:o.evidence}];
+    case 'tr.jobs': return ['tr_jobs',{_action:o.action,_d:{code:o.code??null}}];
     case 'tr.exceptions': return ['tr_exceptions',{_action:o.action,_d:o.payload}];
   }
 }
@@ -122,4 +124,15 @@ export const exportReport=createServerFn({method:'POST'}).middleware([requireSup
     else { const fmt=(k:string)=>{const v=(ind[k] as {value:number|null;reason?:string}); return v.value===null?'No calculable ('+(v.reason??'')+')':v.value;}; rows=[{indicador:'Plantilla activa a corte',valor:ind['headcount']},{indicador:'Rotación %',valor:fmt('turnover')},{indicador:'Ausentismo %',valor:fmt('absenteeism')},{indicador:'Integridad documental %',valor:fmt('documentIntegrity')},{indicador:'Desempeño promedio',valor:fmt('performance')}]; }
     await svc.run('m6_log_export',{_format:data.format,_detail:data.detail});
     return {ok:true as const,name:`alfarh-${data.detail?'detalle':'indicadores'}-${data.cutoff}.${data.format}`,base64:await buildExport(data.format,header,rows)};
+  });
+
+/** TI-triggered dispatch of the e-mail outbox. Works only when a provider adapter is configured server-side and sender/channel are approved. */
+export const dispatchEmailOutbox=createServerFn({method:'POST'}).middleware([requireSupabaseAuth])
+  .handler(async({context})=>{
+    const {moduleService}=await import('./modules.server');
+    const gate=await (await moduleService(context.supabase)).run('tr_jobs',{_action:'overview',_d:{}});
+    if(!gate.ok) return {ok:false as const,error:gate.error??'No autorizado.'};
+    if(!gate['emailReady']) return {ok:false as const,error:'Remitente o canal de correo pendientes de aprobación (email.sender, m2.alert_channels).'};
+    const {dispatchOutbox}=await import('@/infrastructure/email-dispatcher.server');
+    return dispatchOutbox();
   });

@@ -92,6 +92,13 @@
       "when": 1796403557494,
       "tag": "0012_m3_signed_latest_letter",
       "breakpoints": true
+    },
+    {
+      "idx": 13,
+      "version": "7",
+      "when": 1796405285647,
+      "tag": "0013_jobs_email_outbox",
+      "breakpoints": true
     }
   ]
 }
