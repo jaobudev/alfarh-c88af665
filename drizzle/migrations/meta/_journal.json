@@ -78,6 +78,20 @@
       "when": 1796398563008,
       "tag": "0010_m2_m6_transversal_schema",
       "breakpoints": true
+    },
+    {
+      "idx": 11,
+      "version": "7",
+      "when": 1796403337954,
+      "tag": "0011_m2_expediente_types",
+      "breakpoints": true
+    },
+    {
+      "idx": 12,
+      "version": "7",
+      "when": 1796403557494,
+      "tag": "0012_m3_signed_latest_letter",
+      "breakpoints": true
     }
   ]
 }

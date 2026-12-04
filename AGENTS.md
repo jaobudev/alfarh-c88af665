@@ -29,3 +29,7 @@
 - M1 writes go through service-only core functions (m1_apply_employee, m1_import_core, m1_retire_core) wrapped by RRHH-checked RPCs; employees are never hard-deleted and employee_movements is append-only (only m1_qa_cleanup may remove QA- synthetic rows).
 - Real employee records use only non-synthetic approved catalogs; PRUEBA/TEST catalog rows exist solely for the synthetic seed.
 - M1 QA evidence runs via scripts/qa (QA- prefixed synthetic rows and temporary accounts, always cleaned up), never by approving activation evidence.
+
+- M2–M6 use cases run through the whitelisted runModule operation map (src/lib/modules.functions.ts) calling SECURITY DEFINER RPCs; the browser never names a database function.
+- Private files are read/written by server code with the admin storage client only after an authorizing RPC (m2_prepare_version / m2_authorize_download) succeeds; the bucket stays closed to direct access.
+- Operations depending on an unapproved business decision return public.blocked(key); business decisions are recorded only via tr_record_decision with evidence, never security.*.

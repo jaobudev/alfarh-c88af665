@@ -14,7 +14,11 @@
 - [x] DEC-01.04/.05: jefe obligatorio sin ciclos y fecha de retiro (35/35 DB, concurrencia real).
 - [ ] Pendiente sin valor: m1.top_hierarchy_positions (cargos de máxima jerarquía).
 - [ ] SEG-02: bloqueo a nivel Auth directo no disponible en la plataforma (mitigado, no cumplido).
-- [ ] M2–M6: requieren parámetros aprobados.
+- [x] M2–M6 y transversal construidos (migraciones 0010–0012, servidor, pantallas, docs/FASE-2-M2-M6.md); acciones dependientes bloqueadas por decisiones pendientes.
+- [ ] Pruebas integrales finales (unitarias, API/RLS negativas y positivas, navegador, carga 50 concurrentes): por instrucción del usuario, tras construir todo.
+- [ ] Aprobación individual de parámetros: ver docs/PARAMETROS-PENDIENTES.md.
+- [ ] Job programado de alertas M2 y correo: esperan m2.alert_calendar/zona/destinatarios y dominio + email.sender.
+- [ ] Reemplazar confirm/prompt del navegador por diálogos accesibles (H-13).
 
 ## Referencia histórica del prototipo (no cumplimiento de la versión real)
 # M1–M4 · Criterios recibidos

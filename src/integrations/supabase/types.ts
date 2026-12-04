@@ -1668,6 +1668,7 @@ export type Database = {
       m2_authorize_download: { Args: { _version: string }; Returns: Json }
       m2_can_read_doc: { Args: { _doc: string }; Returns: boolean }
       m2_certificate_data: { Args: { _employee: string }; Returns: Json }
+      m2_document_types: { Args: Record<PropertyKey, never>; Returns: Json }
       m2_finish_version: {
         Args: { _sha: string; _success: boolean; _version: string }
         Returns: Json
@@ -1695,6 +1696,10 @@ export type Database = {
         Returns: Json
       }
       m2_retire_document: { Args: { _document: string }; Returns: Json }
+      m2_save_document_type: {
+        Args: { _code: string; _label: string }
+        Returns: Json
+      }
       m3_balance_core: { Args: { _employee: string }; Returns: Json }
       m3_business_days: {
         Args: { _from: string; _to: string }
