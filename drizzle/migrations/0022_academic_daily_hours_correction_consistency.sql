@@ -1,0 +1,3 @@
+CREATE OR REPLACE FUNCTION public.invalidate_novelty_daily_hours() RETURNS trigger LANGUAGE plpgsql SECURITY DEFINER SET search_path=public AS $$ BEGIN IF OLD.hours IS DISTINCT FROM NEW.hours OR OLD.starts_on IS DISTINCT FROM NEW.starts_on OR OLD.ends_on IS DISTINCT FROM NEW.ends_on THEN DELETE FROM public.novelty_daily_hours WHERE novelty_id=NEW.id;END IF;RETURN NEW;END $$;
+REVOKE ALL ON FUNCTION public.invalidate_novelty_daily_hours() FROM PUBLIC,anon,authenticated;
+CREATE TRIGGER invalidate_novelty_daily_hours AFTER UPDATE ON public.novelties FOR EACH ROW EXECUTE FUNCTION public.invalidate_novelty_daily_hours();

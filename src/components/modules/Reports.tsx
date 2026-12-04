@@ -5,6 +5,7 @@ import { exportReport } from '@/lib/modules.functions';
 import { displayIndicator, type Indicator } from '@/domain/modules';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
+import { WorkScheduleForm } from './AcademicConfiguration';
 import { PageTitle, Section, DecisionBlockers, Field, Msg, selectCls, useIdentity, useOpQuery, download } from './kit';
 
 const today=new Date().toISOString().slice(0,10); const yearStart=today.slice(0,4)+'-01-01';
@@ -33,6 +34,8 @@ export function ReportsPage(){
       <Msg m={msg}/>
       <dl className="grid gap-px border bg-border sm:grid-cols-2 lg:grid-cols-5">{cards.map(([k,v,hint])=><div key={k} className="bg-card p-4"><dt className="text-xs text-muted-foreground">{k}</dt><dd className="mt-1 font-display text-2xl">{k.startsWith('Plantilla')?v?.value:k.startsWith('Desempeño')?(v?.value??'No calculable'):displayIndicator(v??{value:null})}</dd>{v?.reason&&<p className="mt-1 text-xs text-warning-foreground">{v.reason}</p>}<p className="mt-2 text-xs text-muted-foreground">{hint}</p></div>)}</dl>
       <h3 className="mt-6 font-medium">Plantilla por sede</h3><ul className="mt-2 grid gap-1 text-sm sm:grid-cols-4">{(d['bySite'] as Array<{site:string;headcount:number}>).map(s=><li key={s.site} className="border p-2">{s.site}: <span className="font-medium">{s.headcount}</span></li>)}</ul>
+      <dl className="mt-4 grid gap-3 border-t pt-4 sm:grid-cols-2"><div><dt className="text-xs text-muted-foreground">Horas programadas reales</dt><dd>{String(d['scheduledHours']??'No calculable')}</dd></div><div><dt className="text-xs text-muted-foreground">Licencias programadas · horas separadas</dt><dd>{String(d['scheduledLicensesHours']??'No calculable')}</dd></div></dl>
     </Section>}
+    {isHR&&<WorkScheduleForm/>}
   </>;
 }

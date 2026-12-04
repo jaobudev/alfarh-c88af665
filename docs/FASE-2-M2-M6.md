@@ -43,3 +43,6 @@ Lovable Cloud gestiona la base de datos; esta fase no midió RPO/RTO. Procedimie
 - Tarea de vencimientos construida y deshabilitada; programación automática no instalada hasta aprobar calendario/zona/destinatarios.
 - Confirmaciones del navegador reemplazadas por diálogos accesibles; inicio adaptado por rol; decisiones con formularios tipados.
 - Ver `docs/MANUAL-TECNICO.md`, `docs/MANUAL-USUARIO.md` y `docs/UAT-PLANTILLA.md`.
+
+## Actualización prioritaria — configuración académica 04/12/2026
+Las referencias anteriores a 24 parámetros pendientes y seed sin autorización describen la fase histórica, no el estado actual. Las migraciones 0014–0022 registran la autorización y consumo operativo. Se alimentó administrativamente M2–M6 sin activar acceso: 980 PDF privados, 350 vacaciones, 500 novedades, 4 ciclos, 600 evaluaciones académicas, 3000 puntajes y 500 avisos segregados; 200 fichas intactas. [Reporte consolidado](CONFIGURACION-ALIMENTACION-2026-12-04.md). Solo security.activation_evidence queda pendiente; SEG-02 bloqueante, correo deshabilitado y cron no instalado. No se realizaron pruebas formales.

@@ -99,6 +99,69 @@
       "when": 1796405285647,
       "tag": "0013_jobs_email_outbox",
       "breakpoints": true
+    },
+    {
+      "idx": 14,
+      "version": "7",
+      "when": 1796409513990,
+      "tag": "0014_academic_authorizations_and_provenance",
+      "breakpoints": true
+    },
+    {
+      "idx": 15,
+      "version": "7",
+      "when": 1796409628629,
+      "tag": "0015_academic_operational_calendars_and_rules",
+      "breakpoints": true
+    },
+    {
+      "idx": 16,
+      "version": "7",
+      "when": 1796409699226,
+      "tag": "0016_academic_dynamic_reporting",
+      "breakpoints": true
+    },
+    {
+      "idx": 17,
+      "version": "7",
+      "when": 1796409723088,
+      "tag": "0017_academic_workflow_guards",
+      "breakpoints": true
+    },
+    {
+      "idx": 18,
+      "version": "7",
+      "when": 1796409888174,
+      "tag": "0018_academic_authorized_configuration_surfaces",
+      "breakpoints": true
+    },
+    {
+      "idx": 19,
+      "version": "7",
+      "when": 1796409987976,
+      "tag": "0019_academic_proportional_accrual_and_integration",
+      "breakpoints": true
+    },
+    {
+      "idx": 20,
+      "version": "7",
+      "when": 1796410094732,
+      "tag": "0020_academic_partial_cancellation_accounting",
+      "breakpoints": true
+    },
+    {
+      "idx": 21,
+      "version": "7",
+      "when": 1796410301506,
+      "tag": "0021_academic_daily_novelty_hours",
+      "breakpoints": true
+    },
+    {
+      "idx": 22,
+      "version": "7",
+      "when": 1796410345393,
+      "tag": "0022_academic_daily_hours_correction_consistency",
+      "breakpoints": true
     }
   ]
 }

@@ -1,47 +1,45 @@
-# Inventario de parámetros pendientes de aprobación individual
-Ninguno tiene valor. Las recomendaciones son solo orientativas, **no vigentes**, y requieren aprobación expresa una a una.
+# Decisiones aprobadas y dependencias pendientes
 
-| Clave | Qué bloquea | Estructura | Recomendación (no vigente) |
-|---|---|---|---|
-| m1.top_hierarchy_positions | Excepción de jefe inmediato | `{position_codes:[]}` | Solo Gerencia General |
-| m2.allowed_formats | Carga de documentos | `{extensions:[],mime_types:[]}` | pdf, jpg, png |
-| m2.max_file_size | Carga de documentos | `{bytes}` | 10 MB |
-| m2.retention | Política de conservación | `{years,scope}` | Según normativa laboral vigente validada por RRHH/jurídica |
-| m2.alert_recipients | Alertas | `{roles:[]}` | rrhh, titular |
-| m2.alert_timezone | Alertas | `{zone}` | America/Bogota |
-| m2.alert_calendar | Job de alertas | `{cron,description}` | Diario 06:17 |
-| m2.alert_channels | Canales adicionales | `{channels:[]}` | interno (correo tras dominio) |
-| m2.certificate_template | Certificado PDF | `{title,body,signatory}` (placeholders `{nombre}` `{documento}` `{cargo}` `{fecha_ingreso}` `{contrato}`) | Modelo aprobado por RRHH |
-| m2.required_documents | Integridad documental M6 | `{catalog_codes:[]}` | Contrato, documento identidad, afiliaciones |
-| m3.calendar | Radicar vacaciones | `{workdays:["1".."7"]}` | lunes a viernes |
-| m3.holidays | Días hábiles | `{source,year}` | Festivos oficiales de Colombia del año |
-| m3.accrual | Reconocimiento/radicación | `{days_per_year,proportional,notes}` | 15 hábiles/año proporcional (referencia del documento; excepciones por validar) |
-| m3.advances | Anticipos | `{allowed,max_days}` | No permitidos |
-| m3.cancellation | Cancelar aprobadas | `{release,notice_days}` | Liberación total si no ha iniciado |
-| m3.letter_template | Carta PDF | `{title,body,signatory}` (`{nombre}` `{desde}` `{hasta}` `{dias}`) | Modelo RRHH |
-| m3.permissions_discount | Descuento de permisos | `{discount,rule}` | Sin descuento |
-| m4.catalog_rules | Activar tipos y radicar | `{summary}` | Catálogo validado por RRHH |
-| m4.overlap_rules | Radicar novedades | `{allow_overlap,summary}` | Sin solapes salvo excepción |
-| m5.scale | Activar ciclos | `{min,max,descriptors}` | 1–5 con descriptores |
-| m5.weights | Activar ciclos | `{policy}` | Pesos por cargo definidos por RRHH |
-| m6.scheduled_hours | Ausentismo | `{hours_per_employee_period,basis}` | Jornada contractual del periodo |
-| m6.absence_eligibility | Ausentismo | `{summary}` | Incapacidades y ausencias no justificadas |
-| email.sender | Correo | `{from_name,domain}` | Requiere dominio propio verificado |
-| security.activation_evidence | Todo acceso laboral | Evidencias reales | — (no se registra desde la app) |
+Actualizado 04/12/2026. Las 24 decisiones nuevas están aprobadas **solo para entorno académico**; las anteriores se conservan. Fuente íntegra: [autorización](DECISIONES-APROBADAS-2026-12-04.md); representación tipada: decisiones-academicas-2026-12-04.json. No volver a pedir su aprobación.
 
-Valores vigentes aprobados (no requieren nueva aprobación): DEC-09.01–07 (seguridad) y DEC-01.01–.05 (M1).
-
-## Cómo se registran (actualización fase de completitud)
-Cada decisión tiene un formulario tipado en **Decisiones** (listas, selección múltiple, números, sí/no, plantillas), sin valores precargados. RRHH registra las funcionales y TI las transversales; se exige referencia de evidencia y confirmación explícita, y queda historial. Las decisiones `security.*` (incluida la evidencia de activación) no se registran desde la aplicación.
-
-## Dependencias de las piezas construidas en esta fase
-| Pieza | Decisiones que la desbloquean |
+| Clave | Estado vigente |
 |---|---|
-| Habilitar tarea de vencimientos | m2.alert_calendar, m2.alert_timezone, m2.alert_recipients |
-| Liberar y enviar correo | email.sender, m2.alert_channels (con "correo") + dominio propio verificado |
-| Seed M2 | m2.allowed_formats, m2.max_file_size, m2.retention, m2.required_documents |
-| Seed M3 | m3.calendar, m3.holidays, m3.accrual, m3.cancellation, m3.letter_template |
-| Seed M4 | m4.catalog_rules, m4.overlap_rules |
-| Seed M5 | m5.scale, m5.weights |
-| Seed M6 (horas) | m6.scheduled_hours, m6.absence_eligibility |
-Ningún registro M2–M6 puede poblarse hoy sin depender de una decisión pendiente; además todo el seed espera `security.activation_evidence`.
+| m1.top_hierarchy_positions | Aprobada académica; ver valor exacto en autorización |
+| m2.allowed_formats | Aprobada académica; ver valor exacto en autorización |
+| m2.max_file_size | Aprobada académica; ver valor exacto en autorización |
+| m2.retention | Aprobada académica; ver valor exacto en autorización |
+| m2.alert_recipients | Aprobada académica; ver valor exacto en autorización |
+| m2.alert_timezone | Aprobada académica; ver valor exacto en autorización |
+| m2.alert_calendar | Aprobada académica; ver valor exacto en autorización |
+| m2.alert_channels | Aprobada académica; ver valor exacto en autorización |
+| m2.certificate_template | Aprobada académica; ver valor exacto en autorización |
+| m2.required_documents | Aprobada académica; ver valor exacto en autorización |
+| m3.calendar | Aprobada académica; ver valor exacto en autorización |
+| m3.holidays | Aprobada académica; ver valor exacto en autorización |
+| m3.accrual | Aprobada académica; ver valor exacto en autorización |
+| m3.advances | Aprobada académica; ver valor exacto en autorización |
+| m3.cancellation | Aprobada académica; ver valor exacto en autorización |
+| m3.letter_template | Aprobada académica; ver valor exacto en autorización |
+| m3.permissions_discount | Aprobada académica; ver valor exacto en autorización |
+| m4.catalog_rules | Aprobada académica; ver valor exacto en autorización |
+| m4.overlap_rules | Aprobada académica; ver valor exacto en autorización |
+| m5.scale | Aprobada académica; ver valor exacto en autorización |
+| m5.weights | Aprobada académica; ver valor exacto en autorización |
+| m6.scheduled_hours | Aprobada académica; ver valor exacto en autorización |
+| m6.absence_eligibility | Aprobada académica; ver valor exacto en autorización |
+| email.sender | Aprobada académica; correo externo DESHABILITADO, sin dominio/proveedor |
+
+## Única decisión persistida pendiente
+`security.activation_evidence`, con valor nulo. SEG-02 continúa bloqueante; no hay aceptación de riesgo. Las 35 aprobaciones y 1 pendiente son recuentos, no pruebas de seguridad.
+
+## Dependencias que no son nuevas aprobaciones de política
+- Programación: horario ya aprobado (07:00 Colombia / 12:00 UTC), sigue deshabilitada hasta evidencia de seguridad.
+- Correo: dominio/proveedor verificados y autorización nueva para pasar de enabled=false a true. Recomendación: mantenerlo apagado con población ficticia; **no habilitado**.
+- Variante salarial: autorización individual RRHH, salario válido, moneda, vigencia y fundamento. Ningún valor sembrado.
+- EPS/ARL/pensión: aplicabilidad individual por vínculo con evidencia; la estructura aprobada no presume derechos ni exclusiones legales.
+- Jornadas particulares: hechos individuales documentados; referencia general académica 40 h/semana, 8 h/día.
+- Nuevos años de festivos: ampliación anual permitida con algoritmo aprobado; no necesita nueva política ni se inventa calendario de otro país.
+- Aceptación, infraestructura, respaldo/restauración, carga y UAT: evidencia real posterior, no sustituida por las 24 aprobaciones.
+
+## Seed
+El usuario autorizó alimentación administrativa offline sin activar seguridad. Se alimentaron 980 PDF, 350 vacaciones, 500 novedades, 4 ciclos, 600 evaluaciones/3000 puntajes académicos y 500 avisos segregados, manteniendo 200 fichas. No cuentas ni firmas. Ver [reporte consolidado](CONFIGURACION-ALIMENTACION-2026-12-04.md).

@@ -45,12 +45,12 @@ Todas con RLS activo y denegación por defecto; acceso solo vía funciones con `
 3. Parámetros empresariales: pantalla **Decisiones** (formularios tipados, evidencia obligatoria, historial). Ver `docs/PARAMETROS-PENDIENTES.md`.
 
 ## 5. Tarea programada de vencimientos (HU-M2-02)
-- Registro `scheduled_jobs('m2.expiry_review')`, **deshabilitada**. Habilitar exige `m2.alert_calendar`, `m2.alert_timezone`, `m2.alert_recipients` aprobadas.
+- Registro `scheduled_jobs('m2.expiry_review')`, **deshabilitada**. Habilitar exige las decisiones aprobadas y `security.activation_evidence` acreditada. Horario autorizado: 07:00 Colombia / 12:00 UTC; no hay cron activo.
 - `job_run_expiry_core` es idempotente por día local (`UNIQUE(job_code,run_key)`); reintenta solo ejecuciones fallidas/bloqueadas hasta `max_attempts`. La recuperación de días omitidos es implícita: el núcleo genera todo hito 30/15/7 cuya ventana ya comenzó, y `UNIQUE(version_id,milestone)` impide duplicados.
 - Programación automática: **no instalada**. Tras aprobar el calendario, TI la crea con el programador de Lovable Cloud usando exactamente la expresión aprobada, invocando `job_run_expiry_core(NULL,'programado')`. Mientras tanto TI puede usar "Ejecutar ahora" (también bloqueado sin decisiones).
 
 ## 6. Correo (configurable)
-- Cada notificación interna encola un mensaje en `email_outbox` (deduplicado por notificación). Estado `retenido` hasta aprobar `email.sender` y canal `correo` en `m2.alert_channels`.
+- Cada notificación interna encola un mensaje en `email_outbox` (deduplicado por notificación). Estado `retenido`: `email.sender` está aprobado explícitamente como deshabilitado (`enabled=false`, dominio/proveedor nulos). Aprobar una decisión no implica activar el envío.
 - El despachador (`src/infrastructure/email-dispatcher.server.ts`) reserva lotes con `FOR UPDATE SKIP LOCKED`, omite direcciones sintéticas/reservadas (`.invalid`, `.test`, `example.*`), registra error truncado sin secretos y aplica reintento exponencial (máx. 5).
 - **Proveedor no configurado**: `configuredProvider()` devuelve `null`. Para activarlo se requiere un dominio propio verificado y la configuración de correo de la app de Lovable; ninguna credencial se guarda en código. No se ha activado dominio ni proveedor.
 
@@ -65,8 +65,25 @@ Procedimiento (no ejecutado; RPO ≤24 h / RTO ≤8 h sin medir):
 ## 8. Monitoreo (HU-TR-06)
 Auditoría técnica (TI): eventos de autenticación, denegaciones, descargas, ediciones, aprobaciones, exportaciones y ejecuciones de tareas, sin contenido clínico. Pantalla **Tareas y correo**: ejecuciones, intentos, errores y estados de la bandeja. Registro de defectos con severidad; liberación bloqueada con críticos/altos abiertos.
 
-## 9. Seed sintético M2–M6
-`scripts/seed/seed_m2_m6.py` (no ejecutado). Aborta si `security.activation_evidence` está pendiente; cada sección se omite si falta alguna decisión requerida. Determinista (semilla fija), idempotente por claves naturales, PDF reales con marca de datos sintéticos, sin firmas fabricadas ni correos. Sección M2 implementada; M3–M6 deben implementarse contra los valores aprobados (saldos, calendario, horas y escala derivan exclusivamente de ellos). Hoy **ninguna sección puede ejecutarse**.
+## 9. Alimentación sintética administrativa
+Autorizada expresamente el 04/12/2026, separada de la activación laboral sin alterar RLS, access_ready ni Auth. `seed_batches` almacena procedencia administrativa, no una persona. Las columnas de procedencia y las tablas academic_* impiden crear evaluadores o destinatarios Auth falsos.
+
+1. Registrar las 24 decisiones con migración e historial (ya aplicado).
+2. Confirmar descriptivamente los valores aprobados, población sintética y almacenamiento privado; no ejecutar suites.
+3. `python3 scripts/seed/seed_m2_m6.py --upload-private-files`: carga 980 PDF marcados sin validez, usando solo secretos de entorno por conexión administrativa privada, nunca impresos. Sin esa opción no realiza solicitudes.
+4. Aplicar `scripts/seed/academic_data.sql` con la herramienta administrativa de datos de Cloud. No psql, no endpoint público, no credenciales guardadas. Primero archivos; luego referencias con hash/tamaño confirmado. Los INSERT de tablas e históricos tienen claves deterministas y no sobrescriben históricos al reprocesar.
+5. Registrar recuentos reales. El procedimiento fue ejecutado y alimentó M2–M6: [reporte y límites](CONFIGURACION-ALIMENTACION-2026-12-04.md).
+
+No se siembran firmas, salarios, perfiles ni cuentas; no se ejecuta proceso de correo. Los soportes son administrativos sintéticos, no certificados clínicos. 500 avisos y 600 evaluaciones están segregados de tablas que exigen perfiles.
+
+## 9.1 Parámetros y herramientas RRHH
+- Aplicabilidad EPS/ARL/pensión por ficha con evidencia: Documentos.
+- Autorización salarial válida con vigencia: Documentos; certificado estándar o variante autorizada, jamás salario inventado.
+- Ampliación de festivos: Vacaciones, año 1900–2200; Ley 51/Pascua/traslados. 2025–2027 cargados.
+- Jornadas individuales con fechas y días, sin solapamientos: Reportes.
+- Novedades de múltiples días: RRHH registra distribución diaria exacta en Novedades (sumatoria igual al total y sin exceder jornadas). Sin distribución, M6 no calcula el indicador; corregir fechas/total la invalida. Desde Novedades también se selecciona la versión privada de soporte, sin copiar identificadores.
+- Anticipo: máximo 5 con excepción RRHH; cancelación con 2 días hábiles o excepción. No permisos remunerados descontados automáticamente.
+- Pesos: formulario de filas estructuradas; debe coincidir con los 5 pesos aprobados para activar un ciclo.
 
 ## 10. Limitaciones
 SEG-02 (bloqueo en endpoint directo de Auth) no cumplido; sin cuentas definitivas; sin pruebas integrales, carga, respaldo medido ni UAT.

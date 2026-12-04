@@ -5,12 +5,15 @@ import { Download, FileUp, BellRing, FileText } from 'lucide-react';
 import { uploadDocument, downloadDocument, generatePdf } from '@/lib/modules.functions';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
+import { Checkbox } from '@/components/ui/checkbox';
+import { DocumentApplicability, SalaryAuthorization } from './AcademicConfiguration';
 import { PageTitle, Section, DecisionBlockers, EmployeePicker, Field, Msg, selectCls, useAction, useIdentity, useOpQuery, download } from './kit';
 
 type Doc={id:string;title:string|null;type:string;classification:string;purpose:string;state:string;versions:Array<{id:string;version:number;expiresOn:string|null;name:string;size:number;createdAt:string}>};
 export function DocumentsPage(){
   const me=useIdentity(); const isHR=me.roles.includes('rrhh');
   const [emp,setEmp]=useState<string|null>(null); const [label,setLabel]=useState('');
+  const [salary,setSalary]=useState(false);
   const docs=useOpQuery(['docs',emp],{op:'docs.list',employeeId:emp??'00000000-0000-0000-0000-000000000000'},!!emp);
   const alerts=useOpQuery(['alerts'],{op:'docs.alerts'},isHR);
   const {act,msg,busy}=useAction(); const dl=useServerFn(downloadDocument); const pdf=useServerFn(generatePdf); const [dlMsg,setDlMsg]=useState<{ok:boolean;text:string}|null>(null);
@@ -19,12 +22,13 @@ export function DocumentsPage(){
     <PageTitle code="M2 · HU-M2-01/02/03 · AC-03/04" title="Gestión documental">Expedientes con versiones privadas, alertas de vencimiento 30/15/7 días, certificados laborales y soportes administrativos. No se procesa nómina.</PageTitle>
     <DecisionBlockers keys={['m2.allowed_formats','m2.max_file_size','m2.retention','m2.certificate_template','m2.alert_recipients','m2.alert_timezone','m2.alert_calendar']}/>
     <Section title="Expediente"><EmployeePicker value={emp} onChange={(i,l)=>{setEmp(i);setLabel(l);}}/>
-      {emp&&<div className="mt-5"><div className="mb-3 grid grid-cols-[minmax(0,1fr)_auto] items-center gap-3"><p className="truncate text-sm font-medium">{label}</p><Button variant="outline" onClick={async()=>{setDlMsg(null);try{const r=await pdf({data:{kind:'certificate',employeeId:emp}});if(r.ok)download(r.name,r.base64,'application/pdf');setDlMsg({ok:r.ok,text:r.ok?'Certificado generado.':r.error});}catch{setDlMsg({ok:false,text:'No se pudo generar.'});}}}><FileText/>Certificado laboral PDF</Button></div>
+      {emp&&<div className="mt-5"><div className="mb-3 flex flex-wrap items-center gap-3"><p className="min-w-0 flex-1 truncate text-sm font-medium">{label}</p><label className="flex items-center gap-2 text-sm"><Checkbox checked={salary} onCheckedChange={v=>setSalary(v===true)}/>Variante salarial autorizada</label><Button variant="outline" onClick={async()=>{setDlMsg(null);try{const r=await pdf({data:{kind:'certificate',employeeId:emp,salary}});if(r.ok)download(r.name,r.base64,'application/pdf');setDlMsg({ok:r.ok,text:r.ok?'Certificado generado.':r.error});}catch{setDlMsg({ok:false,text:'No se pudo generar.'});}}}><FileText/>Certificado laboral PDF</Button></div>
         <Msg m={dlMsg}/>
         {docs.isLoading?<p role="status" className="text-sm">Cargando…</p>:docs.data&&!docs.data.ok?<p role="alert" className="text-sm text-destructive">{docs.data.error}</p>:items.length===0?<p className="text-sm text-muted-foreground">Sin documentos visibles para tu alcance.</p>:
         <ul className="divide-y border-y">{items.map(d=><li key={d.id} className="py-3"><div className="grid grid-cols-[minmax(0,1fr)_auto] gap-2"><div className="min-w-0"><p className="truncate font-medium">{d.title??d.type}</p><p className="text-xs text-muted-foreground">{d.type} · {d.classification} · {d.purpose} · {d.state}</p></div>{isHR&&d.state==='vigente'&&<Button size="sm" variant="ghost" disabled={busy} onClick={()=>act({op:'docs.retire',documentId:d.id},'Documento retirado (se conserva el historial).')}>Retirar</Button>}</div>
           <ul className="mt-2 grid gap-1">{d.versions.map(v=><li key={v.id} className="flex flex-wrap items-center gap-3 text-sm"><span className="font-mono">v{v.version}</span><span className="min-w-0 truncate">{v.name}</span><span className="text-xs text-muted-foreground">{v.expiresOn?`vence ${v.expiresOn}`:'sin vencimiento'}</span><Button size="sm" variant="outline" onClick={async()=>{const r=await dl({data:{versionId:v.id}});if(r.ok)download(r.name,r.base64,r.mime);else setDlMsg({ok:false,text:r.error});}}><Download/>Descargar</Button></li>)}</ul></li>)}</ul>}
         {isHR&&<UploadForm employeeId={emp} documents={items}/>}
+        {isHR&&<><DocumentApplicability employeeId={emp}/><SalaryAuthorization employeeId={emp}/></>}
       </div>}
     </Section>
     {isHR&&<DocTypes/>}

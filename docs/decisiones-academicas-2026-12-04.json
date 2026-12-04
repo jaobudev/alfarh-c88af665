@@ -1,0 +1,296 @@
+{
+  "m1.top_hierarchy_positions": {
+    "position_codes": [
+      "GER-GRAL",
+      "DIRECTOR-SEDE"
+    ]
+  },
+  "m2.allowed_formats": {
+    "extensions": [
+      "pdf",
+      "jpg",
+      "jpeg",
+      "png"
+    ],
+    "mime_types": [
+      "application/pdf",
+      "image/jpeg",
+      "image/png"
+    ]
+  },
+  "m2.max_file_size": {
+    "bytes": 10485760
+  },
+  "m2.retention": {
+    "years": 10,
+    "scope": "Referencia académica; revisión antes de producción",
+    "automatic_deletion": false
+  },
+  "m2.alert_recipients": {
+    "roles": [
+      "rrhh",
+      "titular"
+    ]
+  },
+  "m2.alert_timezone": {
+    "zone": "America/Bogota"
+  },
+  "m2.alert_calendar": {
+    "cron": "0 12 * * *",
+    "local_time": "07:00",
+    "description": "Todos los días a las 07:00 hora de Colombia (12:00 UTC)"
+  },
+  "m2.alert_channels": {
+    "channels": [
+      "interno",
+      "correo"
+    ]
+  },
+  "m2.certificate_template": {
+    "title": "Certificado laboral académico",
+    "body": "Alfa S.A.S. certifica que {nombre}, identificado con {tipo_documento} {documento}, tiene vínculo de tipo {contrato}, desempeña el cargo {cargo}, con fecha de ingreso {fecha_ingreso} y estado {estado}.\nReferencia académica. No sustituye verificación empresarial.",
+    "signatory": "Recursos Humanos",
+    "academic": true,
+    "salary_variant": {
+      "optional": true,
+      "requires_authorization": true,
+      "requires_valid_salary": true,
+      "body": "Salario autorizado y verificado: {salario} {moneda}."
+    }
+  },
+  "m2.required_documents": {
+    "catalog_codes": [
+      "IDENTIFICACION",
+      "CONTRATO",
+      "EPS",
+      "ARL"
+    ],
+    "conditional": [
+      {
+        "code": "PENSION",
+        "condition": "cuando_aplique"
+      },
+      {
+        "code": "EPS",
+        "condition": "segun_vinculo"
+      },
+      {
+        "code": "ARL",
+        "condition": "segun_vinculo"
+      }
+    ],
+    "contractor_rule": "Soportes aplicables a su vínculo; no asumir prestaciones ni aplicabilidad"
+  },
+  "m3.calendar": {
+    "workdays": [
+      "1",
+      "2",
+      "3",
+      "4",
+      "5"
+    ],
+    "exclude_holidays": true
+  },
+  "m3.holidays": {
+    "source": "Colombia, Ley 51 de 1983: festivos nacionales y traslados; Pascua gregoriana",
+    "years": [
+      2025,
+      2026,
+      2027
+    ],
+    "extensible": true
+  },
+  "m3.accrual": {
+    "days_per_year": 15,
+    "days_per_complete_month": 1.25,
+    "proportional": true,
+    "eligible_contract_codes": [
+      "INDEFINIDO",
+      "FIJO",
+      "OBRA_LABOR"
+    ],
+    "automatic_expiry": false,
+    "notes": "Proporcional al tiempo computable; sin asignación automática a contratistas ni aprendices sin regla aplicable; ajustes auditados"
+  },
+  "m3.advances": {
+    "allowed": true,
+    "max_days": 5,
+    "requires_rrhh_exception": true
+  },
+  "m3.cancellation": {
+    "release": "dias_no_disfrutados",
+    "notice_days": 2,
+    "notice_business_days": true,
+    "requires_exception_if_late": true
+  },
+  "m3.letter_template": {
+    "title": "Carta formal de vacaciones — referencia académica",
+    "body": "Señor(a) {nombre}, documento {documento}:\nSu solicitud de vacaciones del {desde} al {hasta}, por {dias} días hábiles, ha sido aprobada el {aprobada}.\nDescargue el PDF para firma manual, carga privada y verificación por Recursos Humanos.",
+    "signatory": "Recursos Humanos / titular (firma manual)",
+    "academic": true,
+    "manual_signature": true,
+    "private_upload": true,
+    "rrhh_verification": true
+  },
+  "m3.permissions_discount": {
+    "discount": false,
+    "rule": "No descontar permisos remunerados; únicamente ajustes excepcionales con fundamento documentado y autorización RRHH",
+    "exceptional_adjustments_only": true
+  },
+  "m4.catalog_rules": {
+    "summary": "Catálogo aprobado para entorno académico; soporte cuando corresponda, incapacidades y licencias protegidas",
+    "types": [
+      {
+        "code": "PERMISO_REM",
+        "label": "Permiso remunerado",
+        "category": "remunerado",
+        "protected": false,
+        "support": "cuando_corresponda"
+      },
+      {
+        "code": "PERMISO_NO_REM",
+        "label": "Permiso no remunerado",
+        "category": "no_remunerado",
+        "protected": false,
+        "support": "cuando_corresponda"
+      },
+      {
+        "code": "INC_GENERAL",
+        "label": "Incapacidad por enfermedad general",
+        "category": "incapacidad",
+        "protected": true,
+        "support": "obligatorio"
+      },
+      {
+        "code": "INC_LABORAL",
+        "label": "Incapacidad por accidente laboral",
+        "category": "incapacidad",
+        "protected": true,
+        "support": "obligatorio"
+      },
+      {
+        "code": "LIC_MATERNIDAD",
+        "label": "Licencia de maternidad",
+        "category": "remunerado",
+        "protected": true,
+        "support": "obligatorio"
+      },
+      {
+        "code": "LIC_PATERNIDAD",
+        "label": "Licencia de paternidad",
+        "category": "remunerado",
+        "protected": true,
+        "support": "obligatorio"
+      },
+      {
+        "code": "LIC_LUTO",
+        "label": "Licencia por luto",
+        "category": "remunerado",
+        "protected": true,
+        "support": "obligatorio"
+      },
+      {
+        "code": "AUS_JUST",
+        "label": "Ausencia justificada",
+        "category": "ausencia",
+        "protected": false,
+        "support": "cuando_corresponda"
+      },
+      {
+        "code": "AUS_INJUST",
+        "label": "Ausencia injustificada",
+        "category": "ausencia",
+        "protected": false,
+        "support": "cuando_corresponda"
+      }
+    ]
+  },
+  "m4.overlap_rules": {
+    "allow_overlap": false,
+    "summary": "Bloquear duplicados y solapamientos incompatibles; solo excepciones justificadas, autorizadas y auditadas; no contabilizar horas dos veces",
+    "authorized_exceptions": true,
+    "deduplicate_hours": true
+  },
+  "m5.scale": {
+    "min": 1,
+    "max": 5,
+    "descriptors": [
+      "Deficiente",
+      "Por mejorar",
+      "Satisfactorio",
+      "Sobresaliente",
+      "Excelente"
+    ]
+  },
+  "m5.weights": {
+    "weights": [
+      {
+        "code": "OBJETIVOS",
+        "label": "Cumplimiento de objetivos",
+        "weight": 30
+      },
+      {
+        "code": "CALIDAD",
+        "label": "Calidad del trabajo",
+        "weight": 25
+      },
+      {
+        "code": "TECNICOS",
+        "label": "Conocimientos técnicos",
+        "weight": 20
+      },
+      {
+        "code": "EQUIPO",
+        "label": "Trabajo en equipo",
+        "weight": 15
+      },
+      {
+        "code": "COMPROMISO",
+        "label": "Responsabilidad y compromiso",
+        "weight": 10
+      }
+    ]
+  },
+  "m6.scheduled_hours": {
+    "weekly_hours": 40,
+    "daily_hours": 8,
+    "workdays": [
+      "1",
+      "2",
+      "3",
+      "4",
+      "5"
+    ],
+    "exclude_holidays": true,
+    "adjust_employment_dates": true,
+    "individual_schedules": true,
+    "basis": "Horas reales del periodo, no constante mensual"
+  },
+  "m6.absence_eligibility": {
+    "included_codes": [
+      "INC_GENERAL",
+      "INC_LABORAL",
+      "AUS_JUST",
+      "AUS_INJUST",
+      "PERMISO_NO_REM"
+    ],
+    "excluded": [
+      "vacaciones",
+      "festivos",
+      "descansos",
+      "licencias_programadas"
+    ],
+    "separate_license_codes": [
+      "LIC_MATERNIDAD",
+      "LIC_PATERNIDAD",
+      "LIC_LUTO"
+    ],
+    "scheduled_hours_only": true
+  },
+  "email.sender": {
+    "enabled": false,
+    "domain": null,
+    "provider": null,
+    "reason": "Correo externo deshabilitado hasta disponer de dominio y proveedor verificados; conservar bandeja y avisos internos"
+  }
+}

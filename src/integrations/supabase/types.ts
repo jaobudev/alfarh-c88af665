@@ -14,6 +14,143 @@ export type Database = {
   }
   public: {
     Tables: {
+      academic_evaluation_scores: {
+        Row: {
+          competency_id: string
+          evaluation_id: string
+          score: number
+        }
+        ComputedFields: never
+        Insert: {
+          competency_id: string
+          evaluation_id: string
+          score: number
+        }
+        Update: {
+          competency_id?: string
+          evaluation_id?: string
+          score?: number
+        }
+        Relationships: [
+          {
+            foreignKeyName: "academic_evaluation_scores_competency_id_fkey"
+            columns: ["competency_id"]
+            isOneToOne: false
+            referencedRelation: "competencies"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "academic_evaluation_scores_evaluation_id_fkey"
+            columns: ["evaluation_id"]
+            isOneToOne: false
+            referencedRelation: "academic_evaluations"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      academic_evaluations: {
+        Row: {
+          cycle_id: string
+          employee_id: string
+          evaluator_employee_id: string
+          id: string
+          result: number | null
+          seed_batch_id: string
+          submitted_at: string | null
+        }
+        ComputedFields: never
+        Insert: {
+          cycle_id: string
+          employee_id: string
+          evaluator_employee_id: string
+          id: string
+          result?: number | null
+          seed_batch_id: string
+          submitted_at?: string | null
+        }
+        Update: {
+          cycle_id?: string
+          employee_id?: string
+          evaluator_employee_id?: string
+          id?: string
+          result?: number | null
+          seed_batch_id?: string
+          submitted_at?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "academic_evaluations_cycle_id_fkey"
+            columns: ["cycle_id"]
+            isOneToOne: false
+            referencedRelation: "evaluation_cycles"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "academic_evaluations_employee_id_fkey"
+            columns: ["employee_id"]
+            isOneToOne: false
+            referencedRelation: "employees"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "academic_evaluations_evaluator_employee_id_fkey"
+            columns: ["evaluator_employee_id"]
+            isOneToOne: false
+            referencedRelation: "employees"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "academic_evaluations_seed_batch_id_fkey"
+            columns: ["seed_batch_id"]
+            isOneToOne: false
+            referencedRelation: "seed_batches"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      academic_notifications: {
+        Row: {
+          created_at: string
+          employee_id: string
+          event_code: string
+          id: string
+          resource_id: string | null
+          seed_batch_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          created_at: string
+          employee_id: string
+          event_code: string
+          id: string
+          resource_id?: string | null
+          seed_batch_id: string
+        }
+        Update: {
+          created_at?: string
+          employee_id?: string
+          event_code?: string
+          id?: string
+          resource_id?: string | null
+          seed_batch_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "academic_notifications_employee_id_fkey"
+            columns: ["employee_id"]
+            isOneToOne: false
+            referencedRelation: "employees"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "academic_notifications_seed_batch_id_fkey"
+            columns: ["seed_batch_id"]
+            isOneToOne: false
+            referencedRelation: "seed_batches"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       app_sessions: {
         Row: {
           last_activity_at: string
@@ -232,6 +369,7 @@ export type Database = {
           description: string | null
           id: string
           label: string
+          seed_batch_id: string | null
         }
         ComputedFields: never
         Insert: {
@@ -241,6 +379,7 @@ export type Database = {
           description?: string | null
           id?: string
           label: string
+          seed_batch_id?: string | null
         }
         Update: {
           code?: string
@@ -249,8 +388,17 @@ export type Database = {
           description?: string | null
           id?: string
           label?: string
+          seed_batch_id?: string | null
         }
-        Relationships: []
+        Relationships: [
+          {
+            foreignKeyName: "competencies_seed_batch_id_fkey"
+            columns: ["seed_batch_id"]
+            isOneToOne: false
+            referencedRelation: "seed_batches"
+            referencedColumns: ["id"]
+          },
+        ]
       }
       cycle_competencies: {
         Row: {
@@ -294,6 +442,7 @@ export type Database = {
           id: string
           reason: string | null
           recorded_at: string
+          seed_batch_id: string | null
         }
         ComputedFields: never
         Insert: {
@@ -303,6 +452,7 @@ export type Database = {
           id?: string
           reason?: string | null
           recorded_at?: string
+          seed_batch_id?: string | null
         }
         Update: {
           action?: string
@@ -311,6 +461,7 @@ export type Database = {
           id?: string
           reason?: string | null
           recorded_at?: string
+          seed_batch_id?: string | null
         }
         Relationships: [
           {
@@ -318,6 +469,13 @@ export type Database = {
             columns: ["cycle_id"]
             isOneToOne: false
             referencedRelation: "evaluation_cycles"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "cycle_history_seed_batch_id_fkey"
+            columns: ["seed_batch_id"]
+            isOneToOne: false
+            referencedRelation: "seed_batches"
             referencedColumns: ["id"]
           },
         ]
@@ -428,6 +586,46 @@ export type Database = {
           },
         ]
       }
+      document_applicability: {
+        Row: {
+          applicable: boolean | null
+          catalog_code: string
+          employee_id: string
+          evidence_reference: string
+          seed_batch_id: string | null
+        }
+        ComputedFields: never
+        Insert: {
+          applicable?: boolean | null
+          catalog_code: string
+          employee_id: string
+          evidence_reference: string
+          seed_batch_id?: string | null
+        }
+        Update: {
+          applicable?: boolean | null
+          catalog_code?: string
+          employee_id?: string
+          evidence_reference?: string
+          seed_batch_id?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "document_applicability_employee_id_fkey"
+            columns: ["employee_id"]
+            isOneToOne: false
+            referencedRelation: "employees"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "document_applicability_seed_batch_id_fkey"
+            columns: ["seed_batch_id"]
+            isOneToOne: false
+            referencedRelation: "seed_batches"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       document_records: {
         Row: {
           catalog_id: string
@@ -437,6 +635,7 @@ export type Database = {
           employee_id: string
           id: string
           purpose: string
+          seed_batch_id: string | null
           state: string
           title: string | null
         }
@@ -449,6 +648,7 @@ export type Database = {
           employee_id: string
           id?: string
           purpose?: string
+          seed_batch_id?: string | null
           state?: string
           title?: string | null
         }
@@ -460,6 +660,7 @@ export type Database = {
           employee_id?: string
           id?: string
           purpose?: string
+          seed_batch_id?: string | null
           state?: string
           title?: string | null
         }
@@ -478,6 +679,13 @@ export type Database = {
             referencedRelation: "employees"
             referencedColumns: ["id"]
           },
+          {
+            foreignKeyName: "document_records_seed_batch_id_fkey"
+            columns: ["seed_batch_id"]
+            isOneToOne: false
+            referencedRelation: "seed_batches"
+            referencedColumns: ["id"]
+          },
         ]
       }
       document_versions: {
@@ -488,6 +696,7 @@ export type Database = {
           id: string
           mime_type: string | null
           original_name: string | null
+          seed_batch_id: string | null
           sha256: string | null
           size_bytes: number | null
           storage_path: string
@@ -503,6 +712,7 @@ export type Database = {
           id?: string
           mime_type?: string | null
           original_name?: string | null
+          seed_batch_id?: string | null
           sha256?: string | null
           size_bytes?: number | null
           storage_path: string
@@ -517,6 +727,7 @@ export type Database = {
           id?: string
           mime_type?: string | null
           original_name?: string | null
+          seed_batch_id?: string | null
           sha256?: string | null
           size_bytes?: number | null
           storage_path?: string
@@ -530,6 +741,13 @@ export type Database = {
             columns: ["document_id"]
             isOneToOne: false
             referencedRelation: "document_records"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "document_versions_seed_batch_id_fkey"
+            columns: ["seed_batch_id"]
+            isOneToOne: false
+            referencedRelation: "seed_batches"
             referencedColumns: ["id"]
           },
         ]
@@ -657,6 +875,52 @@ export type Database = {
           },
         ]
       }
+      employee_work_schedules: {
+        Row: {
+          daily_hours: number
+          employee_id: string
+          ends_on: string | null
+          id: string
+          seed_batch_id: string | null
+          starts_on: string
+          workdays: NonNullable<Json>
+        }
+        ComputedFields: never
+        Insert: {
+          daily_hours: number
+          employee_id: string
+          ends_on?: string | null
+          id?: string
+          seed_batch_id?: string | null
+          starts_on: string
+          workdays: NonNullable<Json>
+        }
+        Update: {
+          daily_hours?: number
+          employee_id?: string
+          ends_on?: string | null
+          id?: string
+          seed_batch_id?: string | null
+          starts_on?: string
+          workdays?: NonNullable<Json>
+        }
+        Relationships: [
+          {
+            foreignKeyName: "employee_work_schedules_employee_id_fkey"
+            columns: ["employee_id"]
+            isOneToOne: false
+            referencedRelation: "employees"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "employee_work_schedules_seed_batch_id_fkey"
+            columns: ["seed_batch_id"]
+            isOneToOne: false
+            referencedRelation: "seed_batches"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       employees: {
         Row: {
           area_id: string
@@ -769,6 +1033,7 @@ export type Database = {
           name: string
           published_at: string | null
           scale: Json | null
+          seed_batch_id: string | null
           starts_on: string
           state: string
         }
@@ -781,6 +1046,7 @@ export type Database = {
           name: string
           published_at?: string | null
           scale?: Json | null
+          seed_batch_id?: string | null
           starts_on: string
           state?: string
         }
@@ -792,10 +1058,19 @@ export type Database = {
           name?: string
           published_at?: string | null
           scale?: Json | null
+          seed_batch_id?: string | null
           starts_on?: string
           state?: string
         }
-        Relationships: []
+        Relationships: [
+          {
+            foreignKeyName: "evaluation_cycles_seed_batch_id_fkey"
+            columns: ["seed_batch_id"]
+            isOneToOne: false
+            referencedRelation: "seed_batches"
+            referencedColumns: ["id"]
+          },
+        ]
       }
       evaluation_scores: {
         Row: {
@@ -884,12 +1159,33 @@ export type Database = {
           },
         ]
       }
+      holiday_years: {
+        Row: {
+          loaded_at: string
+          source_reference: string
+          year: number
+        }
+        ComputedFields: never
+        Insert: {
+          loaded_at?: string
+          source_reference: string
+          year: number
+        }
+        Update: {
+          loaded_at?: string
+          source_reference?: string
+          year?: number
+        }
+        Relationships: []
+      }
       holidays: {
         Row: {
           created_at: string
           created_by: string
           day: string
           label: string
+          seed_batch_id: string | null
+          source_reference: string | null
           synthetic: boolean
         }
         ComputedFields: never
@@ -898,6 +1194,8 @@ export type Database = {
           created_by: string
           day: string
           label: string
+          seed_batch_id?: string | null
+          source_reference?: string | null
           synthetic?: boolean
         }
         Update: {
@@ -905,9 +1203,19 @@ export type Database = {
           created_by?: string
           day?: string
           label?: string
+          seed_batch_id?: string | null
+          source_reference?: string | null
           synthetic?: boolean
         }
-        Relationships: []
+        Relationships: [
+          {
+            foreignKeyName: "holidays_seed_batch_id_fkey"
+            columns: ["seed_batch_id"]
+            isOneToOne: false
+            referencedRelation: "seed_batches"
+            referencedColumns: ["id"]
+          },
+        ]
       }
       import_batches: {
         Row: {
@@ -1089,6 +1397,7 @@ export type Database = {
           hours: number
           id: string
           idempotency_key: string | null
+          seed_batch_id: string | null
           starts_on: string
           state: string
           support_version_id: string | null
@@ -1109,6 +1418,7 @@ export type Database = {
           hours: number
           id?: string
           idempotency_key?: string | null
+          seed_batch_id?: string | null
           starts_on: string
           state: string
           support_version_id?: string | null
@@ -1128,6 +1438,7 @@ export type Database = {
           hours?: number
           id?: string
           idempotency_key?: string | null
+          seed_batch_id?: string | null
           starts_on?: string
           state?: string
           support_version_id?: string | null
@@ -1150,6 +1461,13 @@ export type Database = {
             referencedColumns: ["id"]
           },
           {
+            foreignKeyName: "novelties_seed_batch_id_fkey"
+            columns: ["seed_batch_id"]
+            isOneToOne: false
+            referencedRelation: "seed_batches"
+            referencedColumns: ["id"]
+          },
+          {
             foreignKeyName: "novelties_support_version_id_fkey"
             columns: ["support_version_id"]
             isOneToOne: false
@@ -1161,6 +1479,33 @@ export type Database = {
             columns: ["type_id"]
             isOneToOne: false
             referencedRelation: "novelty_types"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      novelty_daily_hours: {
+        Row: {
+          day: string
+          hours: number
+          novelty_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          day: string
+          hours: number
+          novelty_id: string
+        }
+        Update: {
+          day?: string
+          hours?: number
+          novelty_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "novelty_daily_hours_novelty_id_fkey"
+            columns: ["novelty_id"]
+            isOneToOne: false
+            referencedRelation: "novelties"
             referencedColumns: ["id"]
           },
         ]
@@ -1205,6 +1550,7 @@ export type Database = {
           novelty_id: string
           reason: string | null
           recorded_at: string
+          seed_batch_id: string | null
           to_state: string | null
         }
         ComputedFields: never
@@ -1217,6 +1563,7 @@ export type Database = {
           novelty_id: string
           reason?: string | null
           recorded_at?: string
+          seed_batch_id?: string | null
           to_state?: string | null
         }
         Update: {
@@ -1228,6 +1575,7 @@ export type Database = {
           novelty_id?: string
           reason?: string | null
           recorded_at?: string
+          seed_batch_id?: string | null
           to_state?: string | null
         }
         Relationships: [
@@ -1236,6 +1584,13 @@ export type Database = {
             columns: ["novelty_id"]
             isOneToOne: false
             referencedRelation: "novelties"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "novelty_history_seed_batch_id_fkey"
+            columns: ["seed_batch_id"]
+            isOneToOne: false
+            referencedRelation: "seed_batches"
             referencedColumns: ["id"]
           },
         ]
@@ -1297,8 +1652,10 @@ export type Database = {
           health: boolean
           id: string
           label: string
+          protected: boolean
           required_fields: NonNullable<Json>
           requires_support: boolean
+          support_rule: string
         }
         ComputedFields: never
         Insert: {
@@ -1311,8 +1668,10 @@ export type Database = {
           health?: boolean
           id?: string
           label: string
+          protected?: boolean
           required_fields?: NonNullable<Json>
           requires_support?: boolean
+          support_rule?: string
         }
         Update: {
           active?: boolean
@@ -1324,8 +1683,10 @@ export type Database = {
           health?: boolean
           id?: string
           label?: string
+          protected?: boolean
           required_fields?: NonNullable<Json>
           requires_support?: boolean
+          support_rule?: string
         }
         Relationships: []
       }
@@ -1450,6 +1811,55 @@ export type Database = {
           },
         ]
       }
+      salary_certificate_authorizations: {
+        Row: {
+          amount: number
+          authorized_by: string
+          created_at: string
+          currency: string
+          employee_id: string
+          evidence_reference: string
+          id: string
+          valid_until: string
+        }
+        ComputedFields: never
+        Insert: {
+          amount: number
+          authorized_by: string
+          created_at?: string
+          currency: string
+          employee_id: string
+          evidence_reference: string
+          id?: string
+          valid_until: string
+        }
+        Update: {
+          amount?: number
+          authorized_by?: string
+          created_at?: string
+          currency?: string
+          employee_id?: string
+          evidence_reference?: string
+          id?: string
+          valid_until?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "salary_certificate_authorizations_authorized_by_fkey"
+            columns: ["authorized_by"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "salary_certificate_authorizations_employee_id_fkey"
+            columns: ["employee_id"]
+            isOneToOne: false
+            referencedRelation: "employees"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       scheduled_jobs: {
         Row: {
           code: string
@@ -1478,6 +1888,34 @@ export type Database = {
           required_decisions?: string[]
           updated_at?: string
           updated_by?: string | null
+        }
+        Relationships: []
+      }
+      seed_batches: {
+        Row: {
+          authorization_reference: string
+          code: string
+          created_at: string
+          fixed_cutoff: string
+          id: string
+          status: string
+        }
+        ComputedFields: never
+        Insert: {
+          authorization_reference: string
+          code: string
+          created_at?: string
+          fixed_cutoff: string
+          id: string
+          status?: string
+        }
+        Update: {
+          authorization_reference?: string
+          code?: string
+          created_at?: string
+          fixed_cutoff?: string
+          id?: string
+          status?: string
         }
         Relationships: []
       }
@@ -1530,6 +1968,7 @@ export type Database = {
           reason: string | null
           recorded_at: string
           request_id: string
+          seed_batch_id: string | null
           to_state: string
         }
         ComputedFields: never
@@ -1540,6 +1979,7 @@ export type Database = {
           reason?: string | null
           recorded_at?: string
           request_id: string
+          seed_batch_id?: string | null
           to_state: string
         }
         Update: {
@@ -1549,6 +1989,7 @@ export type Database = {
           reason?: string | null
           recorded_at?: string
           request_id?: string
+          seed_batch_id?: string | null
           to_state?: string
         }
         Relationships: [
@@ -1557,6 +1998,13 @@ export type Database = {
             columns: ["request_id"]
             isOneToOne: false
             referencedRelation: "vacation_requests"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "vacation_history_seed_batch_id_fkey"
+            columns: ["seed_batch_id"]
+            isOneToOne: false
+            referencedRelation: "seed_batches"
             referencedColumns: ["id"]
           },
         ]
@@ -1571,6 +2019,7 @@ export type Database = {
           kind: string
           reason: string | null
           request_id: string | null
+          seed_batch_id: string | null
         }
         ComputedFields: never
         Insert: {
@@ -1582,6 +2031,7 @@ export type Database = {
           kind: string
           reason?: string | null
           request_id?: string | null
+          seed_batch_id?: string | null
         }
         Update: {
           actor_id?: string
@@ -1592,6 +2042,7 @@ export type Database = {
           kind?: string
           reason?: string | null
           request_id?: string | null
+          seed_batch_id?: string | null
         }
         Relationships: [
           {
@@ -1606,6 +2057,13 @@ export type Database = {
             columns: ["request_id"]
             isOneToOne: false
             referencedRelation: "vacation_requests"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "vacation_movements_seed_batch_id_fkey"
+            columns: ["seed_batch_id"]
+            isOneToOne: false
+            referencedRelation: "seed_batches"
             referencedColumns: ["id"]
           },
         ]
@@ -1625,6 +2083,7 @@ export type Database = {
           idempotency_key: string | null
           letter_generated_at: string | null
           reason: string | null
+          seed_batch_id: string | null
           signed_verified_at: string | null
           signed_verified_by: string | null
           signed_version_id: string | null
@@ -1647,6 +2106,7 @@ export type Database = {
           idempotency_key?: string | null
           letter_generated_at?: string | null
           reason?: string | null
+          seed_batch_id?: string | null
           signed_verified_at?: string | null
           signed_verified_by?: string | null
           signed_version_id?: string | null
@@ -1668,6 +2128,7 @@ export type Database = {
           idempotency_key?: string | null
           letter_generated_at?: string | null
           reason?: string | null
+          seed_batch_id?: string | null
           signed_verified_at?: string | null
           signed_verified_by?: string | null
           signed_version_id?: string | null
@@ -1691,6 +2152,13 @@ export type Database = {
             referencedColumns: ["id"]
           },
           {
+            foreignKeyName: "vacation_requests_seed_batch_id_fkey"
+            columns: ["seed_batch_id"]
+            isOneToOne: false
+            referencedRelation: "seed_batches"
+            referencedColumns: ["id"]
+          },
+          {
             foreignKeyName: "vacation_requests_signed_version_id_fkey"
             columns: ["signed_version_id"]
             isOneToOne: false
@@ -1704,6 +2172,10 @@ export type Database = {
       [_ in never]: never
     }
     Functions: {
+      academic_notifications_for_me: {
+        Args: Record<PropertyKey, never>
+        Returns: Json
+      }
       access_ready: { Args: Record<PropertyKey, never>; Returns: boolean }
       acts_as: {
         Args: { _role: Database["public"]["Enums"]["alfarh_role"] }
@@ -1723,6 +2195,13 @@ export type Database = {
       }
       blocked: { Args: { _key: string }; Returns: Json }
       can_read_employee: { Args: { _employee_id: string }; Returns: boolean }
+      colombia_holidays: {
+        Args: { _year: number }
+        Returns: {
+          day: string
+          label: string
+        }[]
+      }
       complete_initial_password_change: {
         Args: { _user_id: string }
         Returns: undefined
@@ -1747,6 +2226,10 @@ export type Database = {
           recipient_id: string
           resource_id: string
         }[]
+      }
+      email_delivery_ready: {
+        Args: Record<PropertyKey, never>
+        Returns: boolean
       }
       email_mark: {
         Args: { _error: string; _id: string; _status: string }
@@ -1816,9 +2299,25 @@ export type Database = {
       }
       m1_upsert_employee: { Args: { _d: Json; _id: string }; Returns: Json }
       m1_validate_employee: { Args: { _d: Json }; Returns: string }
+      m2_applicability: {
+        Args: {
+          _applicable: boolean
+          _code: string
+          _employee: string
+          _evidence: string
+        }
+        Returns: Json
+      }
       m2_authorize_download: { Args: { _version: string }; Returns: Json }
       m2_can_read_doc: { Args: { _doc: string }; Returns: boolean }
       m2_certificate_data: { Args: { _employee: string }; Returns: Json }
+      m2_document_requirements: {
+        Args: { _employee: string }
+        Returns: {
+          applicable: boolean
+          code: string
+        }[]
+      }
       m2_document_types: { Args: Record<PropertyKey, never>; Returns: Json }
       m2_finish_version: {
         Args: { _sha: string; _success: boolean; _version: string }
@@ -1847,9 +2346,29 @@ export type Database = {
         Returns: Json
       }
       m2_retire_document: { Args: { _document: string }; Returns: Json }
+      m2_salary_authorization: {
+        Args: {
+          _amount: number
+          _currency: string
+          _employee: string
+          _evidence: string
+          _until: string
+        }
+        Returns: Json
+      }
+      m2_salary_certificate_data: { Args: { _employee: string }; Returns: Json }
       m2_save_document_type: {
         Args: { _code: string; _label: string }
         Returns: Json
+      }
+      m3_accrual_eligible: { Args: { _employee: string }; Returns: boolean }
+      m3_accrued_days: {
+        Args: { _cutoff: string; _employee: string }
+        Returns: number
+      }
+      m3_approved_exception: {
+        Args: { _employee: string; _id: string; _resource: string }
+        Returns: boolean
       }
       m3_balance_core: { Args: { _employee: string }; Returns: Json }
       m3_business_days: {
@@ -1857,6 +2376,7 @@ export type Database = {
         Returns: number
       }
       m3_can_see: { Args: { _employee: string }; Returns: boolean }
+      m3_extend_holidays: { Args: { _year: number }; Returns: Json }
       m3_letter_data: { Args: { _id: string }; Returns: Json }
       m3_log: {
         Args: { _from: string; _reason: string; _req: string; _to: string }
@@ -1899,6 +2419,10 @@ export type Database = {
       }
       m4_list: { Args: { _employee: string }; Returns: Json }
       m4_save_type: { Args: { _d: Json; _id: string }; Returns: Json }
+      m4_set_daily_hours: {
+        Args: { _days: Json; _novelty: string; _reason: string }
+        Returns: Json
+      }
       m4_submit: {
         Args: {
           _details: Json
@@ -1918,9 +2442,14 @@ export type Database = {
         Returns: Json
       }
       m4_types: { Args: Record<PropertyKey, never>; Returns: Json }
+      m5_academic_overview: { Args: Record<PropertyKey, never>; Returns: Json }
       m5_admin: { Args: { _action: string; _d: Json }; Returns: Json }
       m5_overview: { Args: Record<PropertyKey, never>; Returns: Json }
       m5_score: { Args: { _evaluation: string; _scores: Json }; Returns: Json }
+      m6_daily_hours: {
+        Args: { _day: string; _employee: string }
+        Returns: number
+      }
       m6_detail_rows: {
         Args: {
           _area: string
@@ -1945,6 +2474,10 @@ export type Database = {
       m6_log_export: {
         Args: { _detail: boolean; _format: string }
         Returns: undefined
+      }
+      m6_novelty_day_hours: {
+        Args: { _day: string; _novelty: string }
+        Returns: number
       }
       m6_population: {
         Args: {
@@ -1980,6 +2513,16 @@ export type Database = {
           isOneToOne: false
           isSetofReturn: true
         }
+      }
+      m6_set_schedule: {
+        Args: {
+          _daily: number
+          _employee: string
+          _from: string
+          _to: string
+          _workdays: Json
+        }
+        Returns: Json
       }
       manages: { Args: { _employee: string }; Returns: boolean }
       mfa_required: { Args: Record<PropertyKey, never>; Returns: boolean }

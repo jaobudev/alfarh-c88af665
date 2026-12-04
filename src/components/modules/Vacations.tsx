@@ -16,10 +16,11 @@ export function VacationsPage(){
   const ov=useOpQuery(['vac',emp],{op:'vac.overview',employeeId:emp??'00000000-0000-0000-0000-000000000000'},!!emp);
   const queue=useOpQuery(['vacq'],{op:'vac.queue'},canDecide);
   const {act,msg,busy}=useAction(); const pdf=useServerFn(generatePdf); const [pmsg,setPmsg]=useState<{ok:boolean;text:string}|null>(null);
-  const [form,setForm]=useState({from:'',to:'',reason:'',key:newKey()}); const [decision,setDecision]=useState<Record<string,string>>({});
+  const [form,setForm]=useState({from:'',to:'',reason:'',key:newKey(),exceptionId:''}); const [decision,setDecision]=useState<Record<string,string>>({});
   const bal=(ov.data?.ok?ov.data['balance']:null) as Bal|null; const reqs=(ov.data?.ok?ov.data['requests']:[]) as Req[];
   return <>
     <PageTitle code="M3 · HU-M3-01/02/03 · AC-05/06" title="Vacaciones">Saldo = reconocidos + ajustes autorizados − disfrutados − compensados − reservados por aprobaciones futuras, sin doble descuento.</PageTitle>
+    {isHR&&<Section title="Ampliación anual de festivos"><form className="flex flex-wrap items-end gap-3" onSubmit={e=>{e.preventDefault();const year=Number(new FormData(e.currentTarget).get('year'));void act({op:'vac.extendHolidays',year},'Festivos nacionales del año cargados.');}}><Field id="holiday-year" label="Año"><Input id="holiday-year" name="year" type="number" min="1900" max="2200" required/></Field><Button disabled={busy}>Cargar festivos de Colombia</Button></form></Section>}
     <DecisionBlockers keys={['m3.calendar','m3.holidays','m3.accrual','m3.advances','m3.cancellation','m3.letter_template','m3.permissions_discount']}/>
     <Section title="Consulta de saldo"><EmployeePicker value={emp} onChange={(i,l)=>{setEmp(i);setLabel(l);}}/>
       {emp&&ov.data&&!ov.data.ok&&<p role="alert" className="mt-3 text-sm text-destructive">{ov.data.error}</p>}
@@ -30,9 +31,9 @@ export function VacationsPage(){
         <Field id="vfrom" label="Desde"><Input id="vfrom" type="date" value={form.from} onChange={e=>setForm({...form,from:e.target.value})}/></Field>
         <Field id="vto" label="Hasta"><Input id="vto" type="date" value={form.to} onChange={e=>setForm({...form,to:e.target.value})}/></Field>
         <Field id="vreason" label="Observación"><Input id="vreason" value={form.reason} onChange={e=>setForm({...form,reason:e.target.value})}/></Field>
-        <div className="flex gap-2 sm:col-span-3">
-          <Button type="button" variant="outline" disabled={busy||!form.from||!form.to} onClick={async()=>{const r=await act({op:'vac.submit',employeeId:emp,from:form.from,to:form.to,reason:form.reason,draft:true,idempotencyKey:form.key,exceptionId:null},'Borrador guardado.');if(r?.ok)setForm({from:'',to:'',reason:'',key:newKey()});}}>Guardar borrador</Button>
-          <Button type="button" disabled={busy||!form.from||!form.to} onClick={async()=>{const r=await act({op:'vac.submit',employeeId:emp,from:form.from,to:form.to,reason:form.reason,draft:false,idempotencyKey:form.key,exceptionId:null},'Solicitud radicada.');if(r?.ok)setForm({from:'',to:'',reason:'',key:newKey()});}}>Radicar</Button>
+        <Field id="vexception" label="Referencia de excepción RRHH aprobada (opcional)"><Input id="vexception" value={form.exceptionId} onChange={e=>setForm({...form,exceptionId:e.target.value})}/></Field><div className="flex flex-wrap gap-2 sm:col-span-3">
+          <Button type="button" variant="outline" disabled={busy||!form.from||!form.to} onClick={async()=>{const r=await act({op:'vac.submit',employeeId:emp,from:form.from,to:form.to,reason:form.reason,draft:true,idempotencyKey:form.key,exceptionId:form.exceptionId||null},'Borrador guardado.');if(r?.ok)setForm({from:'',to:'',reason:'',key:newKey(),exceptionId:''});}}>Guardar borrador</Button>
+          <Button type="button" disabled={busy||!form.from||!form.to} onClick={async()=>{const r=await act({op:'vac.submit',employeeId:emp,from:form.from,to:form.to,reason:form.reason,draft:false,idempotencyKey:form.key,exceptionId:form.exceptionId||null},'Solicitud radicada.');if(r?.ok)setForm({from:'',to:'',reason:'',key:newKey(),exceptionId:''});}}>Radicar</Button>
         </div></form><Msg m={msg}/>
     </Section>}
     {emp&&reqs.length>0&&<Section title="Solicitudes e historial"><Msg m={pmsg}/><ul className="divide-y border-y">{reqs.map(r=><li key={r.id} className="py-3 text-sm"><div className="grid grid-cols-[minmax(0,1fr)_auto] gap-2"><p><span className="font-medium">{r.startsOn} → {r.endsOn}</span> · {r.days??'—'} días hábiles · <span className="font-medium">{stateLabel(r.state)}</span>{r.decisionReason&&<span className="text-muted-foreground"> · {r.decisionReason}</span>}</p>

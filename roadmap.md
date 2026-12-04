@@ -8,22 +8,22 @@
 - [x] Fase 1B: DEC-09.01–07 registradas con historial; bloqueo, sesión servidor, MFA, cambio inicial, aprovisionamiento TI (28 API + 6 navegador).
 - [x] M1 escritura: crear/editar/importar RPC RRHH con validación e historial (positivo real espera activación).
 - [ ] Aprovisionar cuentas definitivas: espera security.activation_evidence aprobada.
-- [ ] Activar acceso laboral: espera security.activation_evidence; ajuste de longitud mínima en Auth administrado no disponible por herramienta.
+- [ ] Activar acceso laboral: espera resolución SEG-02 y security.activation_evidence; SEG-01 (mínimo 12 en Auth) ya verificado en fase histórica.
 - [x] DEC-01 registrada; M1 completo AC-01/02 (servidor, UI, integración DB 23/23, negativos 86/86).
 - [ ] M1 positivos con cuentas reales y navegador: esperan security.activation_evidence.
 - [x] DEC-01.04/.05: jefe obligatorio sin ciclos y fecha de retiro (35/35 DB, concurrencia real).
-- [ ] Pendiente sin valor: m1.top_hierarchy_positions (cargos de máxima jerarquía).
+- [x] m1.top_hierarchy_positions aprobada: GER-GRAL y DIRECTOR-SEDE (entorno académico).
 - [ ] SEG-02: bloqueo a nivel Auth directo no disponible en la plataforma (mitigado, no cumplido).
-- [x] M2–M6 y transversal construidos (migraciones 0010–0012, servidor, pantallas, docs/FASE-2-M2-M6.md); acciones dependientes bloqueadas por decisiones pendientes.
+- [x] M2–M6 y transversal construidos (migraciones 0010–0012, servidor, pantallas, docs/FASE-2-M2-M6.md); parámetros académicos aprobados 04/12/2026; acceso laboral sigue bloqueado por seguridad.
 - [ ] Pruebas integrales finales (unitarias, API/RLS negativas y positivas, navegador, carga 50 concurrentes): por instrucción del usuario, tras construir todo.
-- [ ] Aprobación individual de parámetros: ver docs/PARAMETROS-PENDIENTES.md.
+- [x] Registrar las 24 autorizaciones académicas del 04/12/2026 con historial (0014).
 - [x] Tarea de vencimientos M2 (idempotente, reintentos, pantalla TI) y bandeja de correo retenida (0013).
-- [ ] Activar tarea programada: espera m2.alert_calendar/zona/destinatarios aprobados.
-- [ ] Activar envío de correo: espera email.sender, canal correo y dominio propio verificado.
+- [ ] Activar tarea programada: calendario aprobado 12:00 UTC; espera security.activation_evidence.
+- [ ] Correo externo: deshabilitado por decisión expresa; espera dominio/proveedor verificados y nueva autorización.
 - [x] Diálogos accesibles, inicio por rol, formularios tipados de decisiones.
 - [x] Manual técnico, manual de usuario por rol y plan UAT (sin resultados).
-- [x] Seed M2–M6 preparado (sección M2); no ejecutable hasta activación y decisiones.
-- [ ] Seed M3–M6: implementar contra valores aprobados.
+- [x] Alimentación administrativa M2–M6: 980 PDF, 350 vacaciones, 500 novedades, 4 ciclos, 600 evaluaciones/3000 puntajes y 500 avisos segregados.
+- [x] Seed M3–M6 completado y alimentado con claves deterministas y procedencia; sin cuentas/firmas/correo.
 
 ## Referencia histórica del prototipo (no cumplimiento de la versión real)
 # M1–M4 · Criterios recibidos
@@ -40,3 +40,10 @@
 - [x] AT-01..07: simulación de sesiones, permisos, protección, respaldos, rendimiento, defectos/liberación, manuales y UAT.
 - [x] Integrar trazabilidad; 77 pruebas automáticas satisfactorias. Navegador: 5 comparaciones M5, 12 comparaciones M6, cierre/reapertura, pesos 99 % rechazados/100 % activados, M4→M6 2/8 h =25 %, CSV/XLSX inspeccionados, Dirección agregada, empleado denegado, quinto fallo bloqueado, respaldo simulado, defecto alto bloquea, manual descargado, recarga y vista móvil sin desbordamiento.
 - [ ] Validaciones externas: hoja firmada AC-05, cálculo/validación formal de RR. HH., carga real, infraestructura, capacitación y firmas reales (no sustituibles por aprobación de DEC).
+## Configuración académica autorizada 04/12/2026
+- [x] Documento íntegro de autorización, memoria y referencia en arquitectura.
+- [x] Festivos 2025–2027, jornadas dinámicas, catálogos, anticipos/cancelación y condiciones documentales.
+- [x] Conectar configuradores, variante salarial, ampliación anual, jornadas y datos segregados a pantallas autorizadas.
+- [x] Recuentos descriptivos y documentación de esta fase; compilación OK, sin aceptación ni pruebas formales.
+
+- [x] Novedades: vínculo privado de soporte y distribución diaria explícita, con invalidación al corregir (0021–0022).

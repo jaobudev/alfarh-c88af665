@@ -1,0 +1,33 @@
+CREATE OR REPLACE FUNCTION public.m6_population(_cutoff date,_site uuid,_area uuid,_contract uuid) RETURNS SETOF public.employees LANGUAGE sql STABLE SECURITY DEFINER SET search_path=public AS $$ WITH historic AS (SELECT jsonb_populate_record(e,COALESCE((SELECT jsonb_object_agg(x.field,x.previous_value) FROM (SELECT DISTINCT ON(m.field) m.field,m.previous_value FROM public.employee_movements m WHERE m.employee_id=e.id AND m.effective_on>_cutoff AND m.field IN ('site_id','area_id','position_id','contract_type_id') ORDER BY m.field,m.effective_on,m.recorded_at)x),'{}'::jsonb)) p FROM public.employees e) SELECT (p).* FROM historic WHERE (p).hire_date<=_cutoff AND ((p).termination_date IS NULL OR (p).termination_date>=_cutoff) AND (_site IS NULL OR (p).site_id=_site) AND (_area IS NULL OR (p).area_id=_area) AND (_contract IS NULL OR (p).contract_type_id=_contract) $$;
+CREATE OR REPLACE FUNCTION public.m6_indicators(_from date,_to date,_cutoff date,_site uuid,_area uuid,_contract uuid) RETURNS jsonb LANGUAGE plpgsql SECURITY DEFINER SET search_path=public AS $$
+DECLARE hc_cut int;hc_from int;hc_to int;exits int;avg_hc numeric;abs_h numeric;sched numeric;license_h numeric;complete int;unknown_docs int;perf numeric;req jsonb;missing_hours boolean;
+BEGIN
+ IF NOT(public.acts_as('rrhh') OR public.acts_as('direccion')) THEN RETURN public.denied(auth.uid(),'report.indicators','employees',NULL); END IF;
+ IF _to<_from OR _cutoff<_from THEN RETURN jsonb_build_object('ok',false,'error','Periodo o corte incoherente.'); END IF;
+ SELECT count(*) INTO hc_cut FROM public.m6_population(_cutoff,_site,_area,_contract);
+ SELECT count(*) INTO hc_from FROM public.m6_population(_from,_site,_area,_contract);
+ SELECT count(*) INTO hc_to FROM public.m6_population(_to,_site,_area,_contract);
+ SELECT count(*) INTO exits FROM public.employees e WHERE e.termination_date BETWEEN _from AND _to AND EXISTS(SELECT 1 FROM public.m6_population(e.termination_date,_site,_area,_contract)p WHERE p.id=e.id);
+ avg_hc:=(hc_from+hc_to)/2.0;
+ IF public.decision_ok('m6.scheduled_hours') AND public.decision_ok('m6.absence_eligibility') THEN
+ WITH daily AS (SELECT p.id AS employee_id,g.d::date AS work_day,public.m6_daily_hours(p.id,g.d::date) AS hours FROM generate_series(_from,_to,interval '1 day')g(d) CROSS JOIN LATERAL public.m6_population(g.d::date,_site,_area,_contract)p), calc AS (
+ SELECT d.*,LEAST(d.hours,COALESCE((SELECT sum(n.hours/NULLIF(public.m3_business_days(n.starts_on,n.ends_on),0)) FROM public.novelties n JOIN public.novelty_types t ON t.id=n.type_id WHERE n.employee_id=d.employee_id AND n.state='aprobada' AND d.work_day BETWEEN n.starts_on AND n.ends_on AND public.decision_value('m6.absence_eligibility')->'included_codes' ? t.code),0)) AS eligible,
+ LEAST(d.hours,COALESCE((SELECT sum(n.hours/NULLIF(public.m3_business_days(n.starts_on,n.ends_on),0)) FROM public.novelties n JOIN public.novelty_types t ON t.id=n.type_id WHERE n.employee_id=d.employee_id AND n.state='aprobada' AND d.work_day BETWEEN n.starts_on AND n.ends_on AND public.decision_value('m6.absence_eligibility')->'separate_license_codes' ? t.code),0)) AS licenses,
+ EXISTS(SELECT 1 FROM public.vacation_requests v WHERE v.employee_id=d.employee_id AND v.state IN ('aprobada','disfrutada') AND d.work_day BETWEEN v.starts_on AND v.ends_on) AS vacation FROM daily d)
+ SELECT COALESCE(sum(hours),0),COALESCE(sum(CASE WHEN hours>0 AND NOT vacation THEN GREATEST(0,LEAST(eligible,hours-licenses)) ELSE 0 END),0),COALESCE(sum(CASE WHEN hours>0 AND NOT vacation THEN licenses ELSE 0 END),0),COALESCE(bool_or(hours IS NULL),false) INTO sched,abs_h,license_h,missing_hours FROM calc;
+ IF missing_hours THEN sched:=NULL; END IF;
+ END IF;
+ req:=public.decision_value('m2.required_documents');
+ IF req IS NOT NULL THEN
+ SELECT count(*) FILTER(WHERE NOT EXISTS(SELECT 1 FROM public.m2_document_requirements(p.id) r WHERE r.applicable IS NULL OR (r.applicable AND NOT EXISTS(SELECT 1 FROM public.document_records d JOIN public.catalogs c ON c.id=d.catalog_id JOIN LATERAL(SELECT * FROM public.document_versions v WHERE v.document_id=d.id AND v.upload_state='cargado' AND v.created_at::date<=_cutoff ORDER BY version DESC LIMIT 1)v ON true WHERE d.employee_id=p.id AND c.code=r.code AND d.state='vigente' AND (v.expires_on IS NULL OR v.expires_on>=_cutoff))))),count(*) FILTER(WHERE EXISTS(SELECT 1 FROM public.m2_document_requirements(p.id)r WHERE r.applicable IS NULL)) INTO complete,unknown_docs FROM public.m6_population(_cutoff,_site,_area,_contract)p;
+ END IF;
+ SELECT round(avg(ev.result),2) INTO perf FROM (SELECT cycle_id,employee_id,result FROM public.evaluations UNION ALL SELECT cycle_id,employee_id,result FROM public.academic_evaluations)ev JOIN public.evaluation_cycles c ON c.id=ev.cycle_id JOIN public.m6_population(_cutoff,_site,_area,_contract)p ON p.id=ev.employee_id WHERE c.published_at IS NOT NULL AND c.published_at::date<=_cutoff AND c.ends_on BETWEEN _from AND _to AND ev.result IS NOT NULL;
+ PERFORM public.record_audit(auth.uid(),'report.indicators','employees',NULL,'allowed');
+ RETURN jsonb_build_object('ok',true,'filters',jsonb_build_object('from',_from,'to',_to,'cutoff',_cutoff,'site',_site,'area',_area,'contract',_contract),'headcount',hc_cut,
+ 'turnover',CASE WHEN avg_hc=0 THEN jsonb_build_object('value',NULL,'reason','Denominador cero') ELSE jsonb_build_object('value',round(exits/avg_hc*100,2),'numerator',exits,'denominator',avg_hc) END,
+ 'absenteeism',CASE WHEN sched IS NULL THEN jsonb_build_object('value',NULL,'reason','Calendario anual o jornada pendientes') WHEN sched=0 THEN jsonb_build_object('value',NULL,'reason','Denominador cero') ELSE jsonb_build_object('value',round(abs_h/sched*100,2),'numerator',abs_h,'denominator',sched) END,
+ 'scheduledHours',sched,'scheduledLicensesHours',license_h,
+ 'documentIntegrity',CASE WHEN req IS NULL OR unknown_docs>0 THEN jsonb_build_object('value',NULL,'reason','Aplicabilidad documental sin determinar','unknownEmployees',unknown_docs) WHEN hc_cut=0 THEN jsonb_build_object('value',NULL,'reason','Denominador cero') ELSE jsonb_build_object('value',round(complete::numeric/hc_cut*100,2),'numerator',complete,'denominator',hc_cut) END,
+ 'performance',CASE WHEN perf IS NULL THEN jsonb_build_object('value',NULL,'reason','Sin resultados publicados en el periodo') ELSE jsonb_build_object('value',perf) END,
+ 'bySite',(SELECT COALESCE(jsonb_agg(jsonb_build_object('site',s.name,'headcount',(SELECT count(*) FROM public.m6_population(_cutoff,s.id,_area,_contract))) ORDER BY s.name),'[]') FROM public.sites s WHERE _site IS NULL OR s.id=_site));
+END $$;

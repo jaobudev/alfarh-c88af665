@@ -58,32 +58,32 @@ export const decisionValueSchemas:Record<string,z.ZodTypeAny>={
   'm1.top_hierarchy_positions':z.object({position_codes:z.array(z.string().min(1)).min(1)}),
   'm2.allowed_formats':z.object({extensions:z.array(z.string().regex(/^[a-z0-9]{2,5}$/)).min(1),mime_types:z.array(z.string().min(3)).min(1)}),
   'm2.max_file_size':z.object({bytes:z.number().int().positive()}),
-  'm2.retention':z.object({years:z.number().positive(),scope:z.string().min(3)}),
+  'm2.retention':z.object({years:z.number().positive(),scope:z.string().min(3),automatic_deletion:z.literal(false)}),
   'm2.alert_recipients':z.object({roles:z.array(z.enum(['rrhh','jefe','titular','ti','direccion'])).min(1)}),
   'm2.alert_timezone':z.object({zone:z.string().min(3)}),
   'm2.alert_calendar':z.object({cron:z.string().min(9),description:z.string().min(3)}),
   'm2.alert_channels':z.object({channels:z.array(z.enum(['interno','correo'])).min(1)}),
-  'm2.certificate_template':z.object({title:z.string().min(3),body:z.string().min(20),signatory:z.string().min(3)}),
-  'm2.required_documents':z.object({catalog_codes:z.array(z.string().min(1)).min(1)}),
+  'm2.certificate_template':z.object({title:z.string().min(3),body:z.string().min(20),signatory:z.string().min(3),academic:z.boolean(),salary_variant:z.object({optional:z.literal(true),requires_authorization:z.literal(true),requires_valid_salary:z.literal(true),body:z.string().min(10)})}),
+  'm2.required_documents':z.object({catalog_codes:z.array(z.string().min(1)).min(1),conditional:z.array(z.object({code:z.string().min(2),condition:z.enum(['cuando_aplique','segun_vinculo'])})),contractor_rule:z.string().min(10)}),
   'm3.calendar':z.object({workdays:z.array(z.enum(['1','2','3','4','5','6','7'])).min(1)}),
-  'm3.holidays':z.object({source:z.string().min(3),year:z.number().int()}),
-  'm3.accrual':z.object({days_per_year:z.number().positive(),proportional:z.boolean(),notes:z.string()}),
-  'm3.advances':z.object({allowed:z.boolean(),max_days:z.number().min(0)}),
-  'm3.cancellation':z.object({release:z.enum(['total','dias_no_disfrutados']),notice_days:z.number().int().min(0)}),
+  'm3.holidays':z.object({source:z.string().min(3),years:z.array(z.number().int().min(1900).max(2200)).min(1),extensible:z.literal(true)}),
+  'm3.accrual':z.object({days_per_year:z.number().positive(),days_per_complete_month:z.number().positive(),proportional:z.boolean(),eligible_contract_codes:z.array(z.string()).min(1),automatic_expiry:z.literal(false),notes:z.string()}),
+  'm3.advances':z.object({allowed:z.boolean(),max_days:z.number().min(0),requires_rrhh_exception:z.literal(true)}),
+  'm3.cancellation':z.object({release:z.enum(['total','dias_no_disfrutados']),notice_days:z.number().int().min(0),notice_business_days:z.literal(true),requires_exception_if_late:z.literal(true)}),
   'm3.letter_template':z.object({title:z.string().min(3),body:z.string().min(20),signatory:z.string().min(3)}),
   'm3.permissions_discount':z.object({discount:z.boolean(),rule:z.string().min(3)}),
-  'm4.catalog_rules':z.object({summary:z.string().min(10)}),
+  'm4.catalog_rules':z.object({summary:z.string().min(10),types:z.array(z.object({code:z.string().regex(/^[A-Z0-9_]+$/),label:z.string().min(3),category:z.enum(['remunerado','no_remunerado','ausencia','incapacidad']),protected:z.boolean(),support:z.enum(['obligatorio','cuando_corresponda'])})).min(1)}),
   'm4.overlap_rules':z.object({allow_overlap:z.boolean(),summary:z.string().min(10)}),
   'm5.scale':z.object({min:z.number(),max:z.number(),descriptors:z.array(z.string()).min(2)}).refine(v=>v.max>v.min,'max>min'),
-  'm5.weights':z.object({policy:z.string().min(10)}),
-  'm6.scheduled_hours':z.object({hours_per_employee_period:z.number().positive(),basis:z.string().min(3)}),
-  'm6.absence_eligibility':z.object({summary:z.string().min(10)}),
-  'email.sender':z.object({from_name:z.string().min(2),domain:z.string().min(3)}),
+  'm5.weights':z.object({weights:z.array(z.object({code:z.string().min(2),label:z.string().min(3),weight:z.number().positive().max(100)})).min(1)}).refine(v=>WeightedEvaluation.weightsValid(v.weights),'Las ponderaciones deben sumar 100 %'),
+  'm6.scheduled_hours':z.object({weekly_hours:z.number().positive(),daily_hours:z.number().positive().max(24),workdays:z.array(z.enum(['1','2','3','4','5','6','7'])).min(1),exclude_holidays:z.boolean(),adjust_employment_dates:z.literal(true),individual_schedules:z.literal(true),basis:z.string().min(3)}),
+  'm6.absence_eligibility':z.object({included_codes:z.array(z.string()).min(1),excluded:z.array(z.string()).min(1),separate_license_codes:z.array(z.string()),scheduled_hours_only:z.literal(true)}),
+  'email.sender':z.discriminatedUnion('enabled',[z.object({enabled:z.literal(false),domain:z.null(),provider:z.null(),reason:z.string().min(10)}),z.object({enabled:z.literal(true),from_name:z.string().min(2),domain:z.string().min(3),provider:z.string().min(3),verification_reference:z.string().min(10)})]),
 };
 export function fillTemplate(body:string, data:Record<string,unknown>){ return body.replace(/\{(\w+)\}/g,(_,k:string)=>data[k]===null||data[k]===undefined?'':String(data[k])); }
 
 /** Typed form descriptors for each configurable decision (no free-form JSON). Values start empty; nothing is pre-filled. */
-export type DecisionField={name:string;label:string;kind:'text'|'textarea'|'number'|'int'|'bool'|'list'|'multi'|'enum';options?:Array<[string,string]>;hint?:string};
+export type DecisionField={name:string;label:string;kind:'text'|'textarea'|'number'|'int'|'bool'|'list'|'multi'|'enum'|'weights'|'rules'|'conditions';options?:Array<[string,string]>;hint?:string};
 const ROLE_OPTS:Array<[string,string]>=[['rrhh','RRHH'],['jefe','Jefatura'],['titular','Titular del documento'],['ti','TI'],['direccion','Dirección']];
 const TPL:DecisionField[]=[{name:'title',label:'Título',kind:'text'},{name:'body',label:'Cuerpo (variables entre llaves, p. ej. {nombre})',kind:'textarea'},{name:'signatory',label:'Firmante (cargo)',kind:'text'}];
 export const decisionFields:Record<string,DecisionField[]>={
@@ -95,31 +95,41 @@ export const decisionFields:Record<string,DecisionField[]>={
   'm2.alert_timezone':[{name:'zone',label:'Zona horaria IANA',kind:'text',hint:'Ej. formato Region/Ciudad.'}],
   'm2.alert_calendar':[{name:'cron',label:'Expresión de calendario (cron, 5 campos)',kind:'text'},{name:'description',label:'Descripción legible del calendario',kind:'text'}],
   'm2.alert_channels':[{name:'channels',label:'Canales',kind:'multi',options:[['interno','Notificación interna'],['correo','Correo electrónico']]}],
-  'm2.certificate_template':TPL,
-  'm2.required_documents':[{name:'catalog_codes',label:'Códigos de tipos documentales obligatorios',kind:'list'}],
+  'm2.certificate_template':[...TPL,{name:'academic',label:'Referencia académica',kind:'bool'},{name:'salary_body',label:'Texto variante salarial (solo autorización y salario válido)',kind:'textarea'}],
+  'm2.required_documents':[{name:'catalog_codes',label:'Códigos documentales base (uno por línea)',kind:'list'},{name:'conditional',label:'Aplicabilidad condicional',kind:'conditions'},{name:'contractor_rule',label:'Regla para contratistas',kind:'textarea'}],
   'm3.calendar':[{name:'workdays',label:'Días hábiles',kind:'multi',options:[['1','Lunes'],['2','Martes'],['3','Miércoles'],['4','Jueves'],['5','Viernes'],['6','Sábado'],['7','Domingo']]}],
-  'm3.holidays':[{name:'source',label:'Fuente oficial de festivos',kind:'text'},{name:'year',label:'Año',kind:'int'}],
-  'm3.accrual':[{name:'days_per_year',label:'Días hábiles reconocidos por año',kind:'number'},{name:'proportional',label:'Reconocimiento proporcional',kind:'bool'},{name:'notes',label:'Excepciones y notas',kind:'textarea'}],
+  'm3.holidays':[{name:'source',label:'Fuente de festivos',kind:'text'},{name:'years',label:'Años (uno por línea)',kind:'list'},{name:'extensible',label:'Permitir ampliación anual',kind:'bool'}],
+  'm3.accrual':[{name:'days_per_complete_month',label:'Días por mes completo',kind:'number'},{name:'eligible_contract_codes',label:'Contratos con reconocimiento (uno por línea)',kind:'list'},{name:'days_per_year',label:'Días hábiles reconocidos por año',kind:'number'},{name:'proportional',label:'Reconocimiento proporcional',kind:'bool'},{name:'notes',label:'Excepciones y notas',kind:'textarea'}],
   'm3.advances':[{name:'allowed',label:'Se permiten anticipos',kind:'bool'},{name:'max_days',label:'Máximo de días anticipados',kind:'number'}],
   'm3.cancellation':[{name:'release',label:'Liberación al cancelar',kind:'enum',options:[['total','Total'],['dias_no_disfrutados','Solo días no disfrutados']]},{name:'notice_days',label:'Días de antelación',kind:'int'}],
   'm3.letter_template':TPL,
   'm3.permissions_discount':[{name:'discount',label:'Los permisos descuentan vacaciones',kind:'bool'},{name:'rule',label:'Regla aplicable',kind:'textarea'}],
-  'm4.catalog_rules':[{name:'summary',label:'Reglas del catálogo de novedades',kind:'textarea'}],
+  'm4.catalog_rules':[{name:'summary',label:'Reglas del catálogo de novedades',kind:'textarea'},{name:'types',label:'Tipos de novedad',kind:'rules'}],
   'm4.overlap_rules':[{name:'allow_overlap',label:'Se permite solapamiento',kind:'bool'},{name:'summary',label:'Regla detallada',kind:'textarea'}],
   'm5.scale':[{name:'min',label:'Valor mínimo',kind:'number'},{name:'max',label:'Valor máximo',kind:'number'},{name:'descriptors',label:'Descriptores (de menor a mayor)',kind:'list'}],
-  'm5.weights':[{name:'policy',label:'Política de ponderación',kind:'textarea'}],
-  'm6.scheduled_hours':[{name:'hours_per_employee_period',label:'Horas programadas por empleado y periodo',kind:'number'},{name:'basis',label:'Base del cálculo',kind:'text'}],
-  'm6.absence_eligibility':[{name:'summary',label:'Qué cuenta como ausentismo',kind:'textarea'}],
-  'email.sender':[{name:'from_name',label:'Nombre visible del remitente',kind:'text'},{name:'domain',label:'Dominio verificado del remitente',kind:'text'}],
+  'm5.weights':[{name:'weights',label:'Competencias y ponderaciones',kind:'weights'}],
+  'm6.scheduled_hours':[{name:'weekly_hours',label:'Horas semanales',kind:'number'},{name:'daily_hours',label:'Horas diarias',kind:'number'},{name:'workdays',label:'Días programados (ISO, uno por línea)',kind:'list'},{name:'exclude_holidays',label:'Excluir festivos',kind:'bool'},{name:'basis',label:'Base del cálculo',kind:'text'}],
+  'm6.absence_eligibility':[{name:'included_codes',label:'Códigos elegibles (uno por línea)',kind:'list'},{name:'excluded',label:'Exclusiones (una por línea)',kind:'list'},{name:'separate_license_codes',label:'Licencias separadas (una por línea)',kind:'list'}],
+  'email.sender':[{name:'enabled',label:'Autorizar correo externo con dominio y proveedor verificados',kind:'bool'},{name:'reason',label:'Motivo de deshabilitación',kind:'textarea'},{name:'from_name',label:'Nombre del remitente',kind:'text'},{name:'domain',label:'Dominio verificado',kind:'text'},{name:'provider',label:'Proveedor verificado',kind:'text'},{name:'verification_reference',label:'Evidencia de verificación',kind:'text'}],
 };
 /** Converts raw form strings to the typed value; the zod schema stays the single source of validation. */
 export function buildDecisionValue(key:string, raw:Record<string,string|string[]|boolean>){
   const out:Record<string,unknown>={};
   for(const f of decisionFields[key]??[]){ const v=raw[f.name];
-    if(f.kind==='bool') out[f.name]=v===true;
+    if(f.kind==='weights'||f.kind==='rules'||f.kind==='conditions') { try { out[f.name]=JSON.parse(String(v??'[]')); } catch { out[f.name]=null; } }
+    else if(f.kind==='bool') out[f.name]=v===true;
     else if(f.kind==='multi') out[f.name]=Array.isArray(v)?v:[];
     else if(f.kind==='list') out[f.name]=String(v??'').split('\n').map(x=>x.trim()).filter(Boolean);
     else if(f.kind==='number'||f.kind==='int') out[f.name]=v===''||v===undefined?NaN:Number(v);
     else out[f.name]=String(v??'').trim(); }
+  if(key==='m2.certificate_template')out['salary_variant']={optional:true,requires_authorization:true,requires_valid_salary:true,body:out['salary_body']};
+  if(key==='m3.holidays') out['years']=(out['years'] as string[]).map(Number);
+  if(key==='email.sender'&&out['enabled']===false){out['domain']=null;out['provider']=null;}
+  if(key==='m6.scheduled_hours'){out['adjust_employment_dates']=true;out['individual_schedules']=true;}
+  if(key==='m6.absence_eligibility')out['scheduled_hours_only']=true;
+  if(key==='m3.accrual')out['automatic_expiry']=false;
+  if(key==='m3.advances')out['requires_rrhh_exception']=true;
+  if(key==='m3.cancellation'){out['notice_business_days']=true;out['requires_exception_if_late']=true;}
+  if(key==='m2.retention')out['automatic_deletion']=false;
   return decisionValueSchemas[key]?.safeParse(out);
 }

@@ -37,4 +37,8 @@
 - Scheduled work lives in scheduled_jobs/job_runs (idempotent per day, disabled until its decisions are approved); never install a cron schedule with an unapproved calendar.
 - E-mail goes only through email_outbox (deduped per notification, held until email.sender and channel approved); the dispatcher skips synthetic/reserved addresses and the provider adapter stays null until a verified domain exists.
 - Confirmations and prompts use components/modules/dialogs (ask/confirmAsk), never window.confirm/prompt; decisions are entered through typed decisionFields forms, never raw JSON.
-- Seed scripts abort while security.activation_evidence is pending and skip any section whose decisions are pending.
+- Offline academic feeding uses service-only administrative tooling and seed_batches provenance, never fake Auth actors; it may run before activation only under the explicit authorization linked below, while all application gates remain unchanged.
+- Academic evaluations and notifications without Auth accounts are segregated in academic_* tables and projected only through authorized DTOs; this prevents fictitious evaluator/recipient identities.
+- Approved decision provenance: [04/12/2026 academic authorization](docs/DECISIONES-APROBADAS-2026-12-04.md); the linked document is the canonical authorization record, not an application access grant.
+
+- Absence reports use explicit novelty_daily_hours for multi-day records and return not calculable when missing; changing dates or totals invalidates allocation to prevent inferred attendance.

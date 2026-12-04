@@ -4,9 +4,10 @@ import { Input } from '@/components/ui/input';
 import { Checkbox } from '@/components/ui/checkbox';
 import { PageTitle, Section, DecisionBlockers, EmployeePicker, Field, Msg, selectCls, useAction, useIdentity, useOpQuery, newKey, stateLabel } from './kit';
 import { ask, confirmAsk } from './dialogs';
+import { NoveltySupport, NoveltyDailyHours } from './NoveltyDetails';
 
 type NType={id:string;code:string;label:string;category:string;requiresSupport:boolean;health:boolean;requiredFields:string[];countsAbsence:boolean;active:boolean};
-type Nov={id:string;employee:string;code:string;type:string;category:string;startsOn:string;endsOn:string;hours:number;state:string;hasSupport:boolean;health:{reference:string;issuer:string}|null;history:Array<{action:string;to:string|null;fields:string[];reason:string|null;at:string}>};
+type Nov={id:string;employeeId:string;employee:string;code:string;type:string;category:string;startsOn:string;endsOn:string;hours:number;state:string;hasSupport:boolean;health:{reference:string;issuer:string}|null;history:Array<{action:string;to:string|null;fields:string[];reason:string|null;at:string}>};
 const CATS={remunerado:'Permiso remunerado',no_remunerado:'Permiso no remunerado',ausencia:'Ausencia',incapacidad:'Incapacidad'} as const;
 export function NoveltiesPage(){
   const me=useIdentity(); const isHR=me.roles.includes('rrhh'); const canDecide=isHR||me.roles.includes('jefe');
@@ -35,6 +36,7 @@ export function NoveltiesPage(){
         <div className="flex flex-wrap gap-1">{canDecide&&['radicada','en_aprobacion'].includes(n.state)&&<><Button size="sm" disabled={busy} onClick={async()=>{if(await confirmAsk('¿Aprobar la novedad?',undefined,'Aprobar'))void act({op:'nov.transition',noveltyId:n.id,action:'aprobar',reason:why[n.id]??'',changes:null},'Novedad aprobada.');}}>Aprobar</Button><Button size="sm" variant="outline" disabled={busy} onClick={()=>act({op:'nov.transition',noveltyId:n.id,action:'rechazar',reason:why[n.id]??'',changes:null},'Novedad rechazada.')}>Rechazar</Button></>}
           {!['cancelada','rechazada'].includes(n.state)&&<Button size="sm" variant="ghost" disabled={busy} onClick={async()=>{if(await confirmAsk('¿Cancelar la novedad?','Quedará registrada como cancelada.','Cancelar novedad',true))void act({op:'nov.transition',noveltyId:n.id,action:'cancelar',reason:'Cancelación solicitada',changes:null},'Novedad cancelada.');}}>Cancelar</Button>}
           {isHR&&<Button size="sm" variant="ghost" disabled={busy} onClick={async()=>{const v=await ask({title:'Corregir horas',description:'La corrección queda en el historial con su motivo.',confirmLabel:'Registrar corrección',fields:[{id:'h',label:'Horas corregidas',kind:'number',min:0.5},{id:'r',label:'Motivo de la corrección',kind:'textarea',minLength:10}]});const h=v?.['h'],r=v?.['r'];if(h&&r)void act({op:'nov.transition',noveltyId:n.id,action:'corregir',reason:r,changes:{hours:Number(h)}},'Corrección registrada en el historial.');}}>Corregir horas</Button>}</div></div>
+        {isHR&&<><NoveltySupport employeeId={n.employeeId} noveltyId={n.id}/>{n.startsOn!==n.endsOn&&<NoveltyDailyHours noveltyId={n.id} from={n.startsOn} to={n.endsOn} total={n.hours}/>}</>}
         <ol className="mt-2 border-l pl-3 text-xs text-muted-foreground">{n.history.map((h,i)=><li key={i}>{h.at.slice(0,16).replace('T',' ')} · {h.action}{h.to?` → ${stateLabel(h.to)}`:''}{h.fields.length?` · campos: ${h.fields.join(', ')}`:''}{h.reason?` · ${h.reason}`:''}</li>)}</ol></li>)}</ul>}</Section>
   </>;
 }

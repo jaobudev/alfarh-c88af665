@@ -17,6 +17,8 @@ const op=z.discriminatedUnion('op',[
   z.object({op:z.literal('docs.types')}),
   z.object({op:z.literal('docs.saveType'),code:z.string().regex(/^[A-Z0-9_-]{2,30}$/),label:z.string().trim().min(3).max(120)}),
   z.object({op:z.literal('docs.runAlerts')}),
+  z.object({op:z.literal('docs.applicability'),employeeId:id,code:z.enum(['EPS','ARL','PENSION']),applicable:z.boolean(),evidence:z.string().trim().min(10).max(500)}),
+  z.object({op:z.literal('docs.salaryAuthorization'),employeeId:id,amount:z.number().positive(),currency:z.string().regex(/^[A-Z]{3}$/),until:day,evidence:z.string().trim().min(10).max(500)}),
   z.object({op:z.literal('vac.overview'),employeeId:id}),
   z.object({op:z.literal('vac.queue')}),
   z.object({op:z.literal('vac.submit'),employeeId:id,from:day,to:day,reason,draft:z.boolean(),idempotencyKey:idem,exceptionId:optId}),
@@ -24,15 +26,19 @@ const op=z.discriminatedUnion('op',[
   z.object({op:z.literal('vac.movement'),employeeId:id,kind:z.enum(['reconocido','ajuste','compensado']),days:z.number().min(-365).max(365).refine(v=>v!==0),reason}),
   z.object({op:z.literal('vac.signed'),requestId:id,versionId:optId,verify:z.boolean()}),
   z.object({op:z.literal('vac.holiday'),day,label:z.string().trim().max(120),remove:z.boolean()}),
+  z.object({op:z.literal('vac.extendHolidays'),year:z.number().int().min(1900).max(2200)}),
   z.object({op:z.literal('nov.types')}),
   z.object({op:z.literal('nov.saveType'),typeId:optId,type:z.object({code:z.string().regex(/^[A-Za-z0-9_-]{2,30}$/),label:z.string().trim().min(3).max(120),category:z.enum(['remunerado','no_remunerado','ausencia','incapacidad']),requiresSupport:z.boolean(),health:z.boolean(),requiredFields:z.array(z.string().regex(/^[a-z_]{2,40}$/)).max(10),countsAbsence:z.boolean(),active:z.boolean()})}),
   z.object({op:z.literal('nov.submit'),employeeId:id,typeId:id,from:day,to:day,hours:z.number().positive().max(2000),details:z.record(z.string(),z.string().max(300)),health:z.object({certificateReference:z.string().trim().max(80),issuer:z.string().trim().max(120)}).nullable(),idempotencyKey:idem,exceptionId:optId}),
   z.object({op:z.literal('nov.transition'),noveltyId:id,action:z.enum(['en_aprobacion','aprobar','rechazar','cancelar','corregir']),reason:reason.nullable(),changes:z.object({hours:z.number().positive().optional(),startsOn:day.optional(),endsOn:day.optional(),supportVersionId:id.optional()}).nullable()}),
   z.object({op:z.literal('nov.list'),employeeId:optId}),
+  z.object({op:z.literal('nov.dailyHours'),noveltyId:id,days:z.array(z.object({day,hours:z.number().min(0).max(24)})).min(1).max(366),reason:z.string().trim().min(10).max(500)}),
   z.object({op:z.literal('eval.overview')}),
+  z.object({op:z.literal('eval.academic')}),
   z.object({op:z.literal('eval.admin'),action:z.enum(['competency','cycle','weights','assign','activate','close','reopen','publish']),payload:z.record(z.string(),z.unknown())}),
   z.object({op:z.literal('eval.score'),evaluationId:id,scores:z.record(id,z.number())}),
   z.object({op:z.literal('rep.filters')}),
+  z.object({op:z.literal('rep.schedule'),employeeId:id,from:day,to:day.nullable(),dailyHours:z.number().positive().max(24),workdays:z.array(z.enum(['1','2','3','4','5','6','7'])).min(1)}),
   z.object({op:z.literal('rep.indicators'),from:day,to:day,cutoff:day,site:optId,area:optId,contract:optId}),
   z.object({op:z.literal('tr.admin'),action:z.enum(['users','grant','revoke','assign','audit','security_summary','defects','defect']),payload:z.record(z.string(),z.unknown())}),
   z.object({op:z.literal('tr.decision'),key:z.string().regex(/^[a-z0-9_.]+$/),value:z.unknown(),evidence:z.string().trim().min(10).max(500)}),
@@ -48,6 +54,8 @@ function toRpc(o:Op):[string,Record<string,unknown>]{
     case 'docs.types': return ['m2_document_types',{}];
     case 'docs.saveType': return ['m2_save_document_type',{_code:o.code,_label:o.label}];
     case 'docs.runAlerts': return ['m2_generate_alerts',{}];
+    case 'docs.applicability': return ['m2_applicability',{_employee:o.employeeId,_code:o.code,_applicable:o.applicable,_evidence:o.evidence}];
+    case 'docs.salaryAuthorization': return ['m2_salary_authorization',{_employee:o.employeeId,_amount:o.amount,_currency:o.currency,_until:o.until,_evidence:o.evidence}];
     case 'vac.overview': return ['m3_overview',{_employee:o.employeeId}];
     case 'vac.queue': return ['m3_pending_approvals',{}];
     case 'vac.submit': return ['m3_submit',{_employee:o.employeeId,_from:o.from,_to:o.to,_reason:o.reason,_draft:o.draft,_idem:o.idempotencyKey,_exception:o.exceptionId}];
@@ -55,15 +63,19 @@ function toRpc(o:Op):[string,Record<string,unknown>]{
     case 'vac.movement': return ['m3_record_movement',{_employee:o.employeeId,_kind:o.kind,_days:o.days,_reason:o.reason}];
     case 'vac.signed': return ['m3_signed',{_id:o.requestId,_version:o.versionId,_verify:o.verify}];
     case 'vac.holiday': return ['m3_save_holiday',{_day:o.day,_label:o.label,_remove:o.remove}];
+    case 'vac.extendHolidays': return ['m3_extend_holidays',{_year:o.year}];
     case 'nov.types': return ['m4_types',{}];
     case 'nov.saveType': return ['m4_save_type',{_id:o.typeId,_d:o.type}];
     case 'nov.submit': return ['m4_submit',{_employee:o.employeeId,_type:o.typeId,_from:o.from,_to:o.to,_hours:o.hours,_details:o.details,_health:o.health,_idem:o.idempotencyKey,_exception:o.exceptionId}];
     case 'nov.transition': return ['m4_transition',{_id:o.noveltyId,_action:o.action,_reason:o.reason,_changes:o.changes??{}}];
     case 'nov.list': return ['m4_list',{_employee:o.employeeId}];
+    case 'nov.dailyHours': return ['m4_set_daily_hours',{_novelty:o.noveltyId,_days:o.days,_reason:o.reason}];
     case 'eval.overview': return ['m5_overview',{}];
+    case 'eval.academic': return ['m5_academic_overview',{}];
     case 'eval.admin': return ['m5_admin',{_action:o.action,_d:o.payload}];
     case 'eval.score': return ['m5_score',{_evaluation:o.evaluationId,_scores:o.scores}];
     case 'rep.filters': return ['m6_filters',{}];
+    case 'rep.schedule': return ['m6_set_schedule',{_employee:o.employeeId,_from:o.from,_to:o.to,_daily:o.dailyHours,_workdays:o.workdays}];
     case 'rep.indicators': return ['m6_indicators',{_from:o.from,_to:o.to,_cutoff:o.cutoff,_site:o.site,_area:o.area,_contract:o.contract}];
     case 'tr.admin': return ['tr_admin',{_action:o.action,_d:o.payload}];
     case 'tr.decision': return ['tr_record_decision',{_key:o.key,_value:o.value,_evidence:o.evidence}];
@@ -102,11 +114,11 @@ export const downloadDocument=createServerFn({method:'POST'}).middleware([requir
     return bytes?{ok:true as const,name:String(auth['name']),mime:String(auth['mime']),base64:Buffer.from(bytes).toString('base64')}:{ok:false as const,error:'Archivo no disponible.'};
   });
 export const generatePdf=createServerFn({method:'POST'}).middleware([requireSupabaseAuth])
-  .inputValidator((d:unknown)=>z.discriminatedUnion('kind',[z.object({kind:z.literal('certificate'),employeeId:id}),z.object({kind:z.literal('vacation_letter'),requestId:id})]).parse(d))
+  .inputValidator((d:unknown)=>z.discriminatedUnion('kind',[z.object({kind:z.literal('certificate'),employeeId:id,salary:z.boolean().optional()}),z.object({kind:z.literal('vacation_letter'),requestId:id})]).parse(d))
   .handler(async({data,context})=>{
     const {moduleService,renderPdf}=await import('./modules.server');
     const svc=await moduleService(context.supabase);
-    const r=data.kind==='certificate'?await svc.run('m2_certificate_data',{_employee:data.employeeId}):await svc.run('m3_letter_data',{_id:data.requestId});
+    const r=data.kind==='certificate'?await svc.run(data.salary?'m2_salary_certificate_data':'m2_certificate_data',{_employee:data.employeeId}):await svc.run('m3_letter_data',{_id:data.requestId});
     if(!r.ok) return {ok:false as const,error:r.error??'No autorizado.'};
     const tpl=z.object({title:z.string(),body:z.string(),signatory:z.string()}).parse(r['template']);
     return {ok:true as const,name:(data.kind==='certificate'?'certificado-laboral':'carta-vacaciones')+'.pdf',base64:await renderPdf(tpl,r['data'] as Record<string,unknown>)};
@@ -121,7 +133,7 @@ export const exportReport=createServerFn({method:'POST'}).middleware([requireSup
     const header={'Periodo desde':data.from,'Periodo hasta':data.to,'Fecha de corte':data.cutoff,'Sede':data.site??'Todas','Área':data.area??'Todas','Contrato':data.contract??'Todos','Generado':new Date().toISOString()};
     let rows:Array<Record<string,unknown>>;
     if(data.detail){ const det=await svc.run('m6_detail_rows',{_cutoff:data.cutoff,_site:data.site,_area:data.area,_contract:data.contract}); if(!det.ok) return {ok:false as const,error:det.error??'Detalle no autorizado.'}; rows=det['rows'] as Array<Record<string,unknown>>; }
-    else { const fmt=(k:string)=>{const v=(ind[k] as {value:number|null;reason?:string}); return v.value===null?'No calculable ('+(v.reason??'')+')':v.value;}; rows=[{indicador:'Plantilla activa a corte',valor:ind['headcount']},{indicador:'Rotación %',valor:fmt('turnover')},{indicador:'Ausentismo %',valor:fmt('absenteeism')},{indicador:'Integridad documental %',valor:fmt('documentIntegrity')},{indicador:'Desempeño promedio',valor:fmt('performance')}]; }
+    else { const fmt=(k:string)=>{const v=(ind[k] as {value:number|null;reason?:string}); return v.value===null?'No calculable ('+(v.reason??'')+')':v.value;}; rows=[{indicador:'Plantilla activa a corte',valor:ind['headcount']},{indicador:'Rotación %',valor:fmt('turnover')},{indicador:'Ausentismo %',valor:fmt('absenteeism')},{indicador:'Horas programadas reales',valor:ind['scheduledHours']??'No calculable'},{indicador:'Licencias programadas (horas separadas)',valor:ind['scheduledLicensesHours']??'No calculable'},{indicador:'Integridad documental %',valor:fmt('documentIntegrity')},{indicador:'Desempeño promedio',valor:fmt('performance')}]; }
     await svc.run('m6_log_export',{_format:data.format,_detail:data.detail});
     return {ok:true as const,name:`alfarh-${data.detail?'detalle':'indicadores'}-${data.cutoff}.${data.format}`,base64:await buildExport(data.format,header,rows)};
   });

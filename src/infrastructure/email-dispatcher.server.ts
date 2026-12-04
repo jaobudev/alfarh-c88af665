@@ -25,8 +25,8 @@ export async function dispatchOutbox(){
   for(const m of batch??[]){
     const {data:u}=await supabaseAdmin.auth.admin.getUserById(m.recipient_id);
     const email=u?.user?.email;
-    if(isUndeliverable(email)){ await supabaseAdmin.rpc('email_mark',{_id:m.id,_status:'omitido',_error:'destinatario_sintetico_o_reservado'}); skipped++; continue; }
-    const r=await provider.send({to:email!,subject:SUBJECTS[m.event_code]??'Notificación AlfaRH',text:'Tienes una nueva notificación en AlfaRH. Ingresa a la aplicación para consultarla.',idempotencyKey:m.id});
+    if(!email||isUndeliverable(email)){ await supabaseAdmin.rpc('email_mark',{_id:m.id,_status:'omitido',_error:'destinatario_sintetico_o_reservado'}); skipped++; continue; }
+    const r=await provider.send({to:email,subject:SUBJECTS[m.event_code]??'Notificación AlfaRH',text:'Tienes una nueva notificación en AlfaRH. Ingresa a la aplicación para consultarla.',idempotencyKey:m.id});
     if(r.ok){ await supabaseAdmin.rpc('email_mark',{_id:m.id,_status:'enviado',_error:''}); sent++; }
     else { await supabaseAdmin.rpc('email_mark',{_id:m.id,_status:r.retry?'pendiente':'fallido',_error:r.error.slice(0,200)}); failed++; }
   }
