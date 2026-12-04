@@ -3,7 +3,7 @@
 Las acciones irreversibles muestran una ventana de confirmación (teclado: Tab para moverse, Enter para confirmar, Esc para cancelar). Si una acción depende de un parámetro sin aprobar, la pantalla muestra un aviso "Acciones bloqueadas hasta aprobación individual".
 
 ## Ingreso
-1. Ingresa con tu correo y contraseña. El formulario de AlfaRH bloquea tras 5 fallos por 15 minutos; el endpoint directo de Auth aún no tiene acreditado ese bloqueo (SEG-02), por eso el acceso laboral sigue cerrado.
+1. Ingresa con tu correo `@alfarh.invalid` y contraseña. El formulario de AlfaRH bloquea tras 5 fallos por 15 minutos; el endpoint directo de Auth aún no tiene acreditado ese bloqueo (SEG-02). La excepción académica permite únicamente datos ficticios y muestra el aviso «Entorno académico — datos ficticios — SEG-02 pendiente».
 2. Primer ingreso: TI, RRHH, Jefatura y Dirección completan primero TOTP; luego el cambio inicial de contraseña (mínimo 12, sin composición adicional). Empleado realiza cambio inicial, sin MFA obligatorio.
 3. La sesión se cierra tras 15 minutos sin actividad o 8 horas desde el ingreso. Usa "Salir" al terminar.
 
@@ -32,13 +32,13 @@ Las acciones irreversibles muestran una ventana de confirmación (teclado: Tab p
 - **Reportes** y **Desempeño** solo con datos agregados. Puede solicitar excepciones justificadas que aprueba otra persona.
 
 ## TI
-- **Usuarios**: otorga/quita roles (nunca los propios) y asigna jefaturas.
+- **Usuarios**: prepara e importa el manifiesto de 193 cuentas después de tu primer ingreso con MFA y cambio inicial. Descarga las credenciales una sola vez y entrégalas por canal privado; no se guardan en la aplicación. Cada cuenta tiene un solo rol. También puedes revocar la excepción académica con motivo y confirmación.
 - **Auditoría**: eventos técnicos y defectos.
-- **Tareas y correo**: habilita la revisión de vencimientos (solo con parámetros aprobados), ejecuta manualmente, revisa ejecuciones y la bandeja de correo.
+- **Tareas y correo**: ejecuta manualmente la revisión de vencimientos y revisa ejecuciones y bandeja. El programador no está disponible en este backend; correo externo deshabilitado.
 - **Decisiones**: registra parámetros transversales (p. ej. remitente de correo). Nunca accede al contenido laboral.
 
 ## Configuración académica vigente desde 04/12/2026
-Las 24 decisiones ya están registradas; no volver a registrarlas como si faltara aprobación. El acceso sigue cerrado por seguridad, no por esos parámetros. [Autorización exacta](DECISIONES-APROBADAS-2026-12-04.md).
+Las 24 decisiones ya están registradas; no volver a registrarlas como si faltara aprobación. La excepción académica posterior habilita solo el entorno ficticio, sin aprobar evidencia empresarial ni cerrar SEG-02. [Autorización exacta](DECISIONES-APROBADAS-2026-12-04.md) y [excepción académica](EXCEPCION-ACADEMICA.md).
 
 - RRHH puede registrar aplicabilidad EPS/ARL/pensión por vínculo con fundamento, sin asumir derechos de contratistas. Los hechos de las fichas sembradas son ficticios.
 - Certificado estándar: PDF académico. Variante salarial: solo si RRHH registró autorización individual, salario válido y vigencia; si faltan datos se bloquea, no se rellena con ejemplos.
@@ -46,8 +46,9 @@ Las 24 decisiones ya están registradas; no volver a registrarlas como si faltar
 - Festivos: 2025–2027 cargados; RRHH puede ampliar por año desde Vacaciones.
 - Reportes: 40 horas semanales, 8 diarias de lunes a viernes, menos festivos y fuera del vínculo. Jornadas particulares se registran con fechas. Licencias programadas aparecen como horas separadas, no en ausentismo.
 - Históricos académicos y avisos de prueba están marcados sin validez, sin aprobaciones humanas ni evaluadores Auth inventados. No se editan como evaluaciones reales.
-- TI: horario de revisión aprobado 07:00 Colombia, deshabilitado hasta evidencia de seguridad; correo explícitamente deshabilitado, bandeja conservada.
+- TI: horario de revisión aprobado 07:00 Colombia, pero sin programador disponible; ejecución manual autorizada. Correo explícitamente deshabilitado, bandeja conservada.
+- RRHH: las fichas e importaciones nuevas usan código ALFA-/QA- e identificación FICTICIO-. Los documentos nuevos se guardan con nombre FICTICIO- y solo se vinculan a fichas sintéticas. No uses información real.
 
-No existen cuentas definitivas, firmas ni salarios sembrados. Las pantallas no están aceptadas mediante pruebas en esta fase.
+Las 194 identidades están preparadas, pero no se crearon cuentas en esta fase porque la primera requiere alta manual segura del titular. No existen firmas ni salarios sembrados. Las pantallas no están aceptadas mediante pruebas en esta fase.
 
 RRHH: en Novedades puedes vincular una versión privada cargada con propósito Soporte de novedad. Para periodos multidiarios registra las horas reales por fecha; deben coincidir con el total. Si corriges fechas u horas, registra nuevamente la distribución antes de usar indicadores.

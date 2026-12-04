@@ -17,7 +17,7 @@
 - Return projected DTOs through authenticated createServerFn wrappers; load server-only adapters inside handlers to keep privileged code out of browser bundles.
 - Database migrations own constraints, grants, deny-by-default RLS and transactional audit writes; fixed-search-path functions revoke PUBLIC/anon execution.
 - Separate sensitive employee fields, roles, assignments, and technical audit from employee masters; table grants and record authorization prevent cross-role disclosure.
-- Pending business decisions are nullable persisted records; activating data access also requires validated security decisions, not just a client flag.
+- Pending business decisions are nullable persisted records; data access requires either validated enterprise evidence or an integral, unrevoked synthetic-only academic exception, never a client flag.
 - Provisioning is a trusted offline operator task with service-only RPC and secure credentials, never a public endpoint or editable metadata.
 - Preserve document versions and workflow schema without opening policies before their use cases exist; private storage remains closed in Phase 1.
 - Route metadata is unique to each content surface; no production route imports the reference AppShell or seed.
@@ -25,7 +25,7 @@
 - Login goes only through the signIn server function (atomic lock reservation by normalized-identifier hash, generic error); direct Auth logins get no app session and therefore no data access.
 - Session validity is decided by app_sessions bound to the JWT session_id (inactivity and absolute lifetime from approved decisions); never by client timers or JWT iat.
 - Security step order is MFA (AAL2) before initial password change before workspace; password policy is read from business_decisions, never hardcoded.
-- Account creation runs only via TI-authorized server function and stays blocked until security.activation_evidence is approved.
+- Account creation runs only via TI-authorized server functions; the single TI bootstrap requires either approved enterprise evidence or an active academic exception.
 - M1 writes go through service-only core functions (m1_apply_employee, m1_import_core, m1_retire_core) wrapped by RRHH-checked RPCs; employees are never hard-deleted and employee_movements is append-only (only m1_qa_cleanup may remove QA- synthetic rows).
 - Real employee records use only non-synthetic approved catalogs; PRUEBA/TEST catalog rows exist solely for the synthetic seed.
 - M1 QA evidence runs via scripts/qa (QA- prefixed synthetic rows and temporary accounts, always cleaned up), never by approving activation evidence.
@@ -42,5 +42,6 @@
 - Approved decision provenance: [04/12/2026 academic authorization](docs/DECISIONES-APROBADAS-2026-12-04.md); the linked document is the canonical authorization record, not an application access grant.
 
 - SEG-02 hook SQL stays a non-applied candidate in docs/seg02/ until a supported hook registration exists; counting mode switches app→hook atomically to avoid double counters.
-- Account bootstrap requires approved activation_evidence carrying the SHA-256 of SEG-02 evidence; manifests are generated outside the repo, never committed.
+- Enterprise bootstrap requires activation_evidence carrying the SEG-02 SHA-256; academic bootstrap instead requires security.academic_exception active. Manifests stay outside the repo.
+- While the academic exception is active, server/database guards allow only synthetic records and @alfarh.invalid identities; revocation closes sessions and jobs without closing SEG-02.
 - Absence reports use explicit novelty_daily_hours for multi-day records and return not calculable when missing; changing dates or totals invalidates allocation to prevent inferred attendance.

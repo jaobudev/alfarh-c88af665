@@ -11,7 +11,7 @@ export function checkPassword(password:string,policy:PasswordPolicy):'ok'|'too_s
   const tests={lower:/[a-z]/,upper:/[A-Z]/,digit:/\d/,symbol:/[^A-Za-z0-9]/};
   return policy.requiredCharacters.every(k=>tests[k].test(password))?'ok':'composition';
 }
-export const securityStatusSchema=z.object({session:z.enum(['valid','none','unregistered','revoked','expired_absolute','expired_inactivity','policy']),aal:z.string(),mfaRequired:z.boolean(),mustChangePassword:z.boolean(),accessEnabled:z.boolean(),activationEvidence:z.string().nullable(),ready:z.boolean()});
+export const securityStatusSchema=z.object({session:z.enum(['valid','none','unregistered','revoked','expired_absolute','expired_inactivity','policy']),aal:z.string(),mfaRequired:z.boolean(),mustChangePassword:z.boolean(),accessEnabled:z.boolean(),activationEvidence:z.string().nullable(),ready:z.boolean(),academicException:z.enum(['active','revoked','pending']).optional(),accessBasis:z.enum(['academic_exception','enterprise_evidence','none']).optional(),seg02Status:z.literal('open').optional(),bootstrapEligible:z.boolean().optional()});
 export type SecurityStatus=z.infer<typeof securityStatusSchema>;
 export type SecurityStep='signed_out'|'mfa'|'password'|'workspace';
 /** Order is deliberate: MFA protects the initial password change (DEC-09.05/06). */

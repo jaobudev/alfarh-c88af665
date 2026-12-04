@@ -2,7 +2,7 @@
 
 AlfaRH copia, entorno académico. Fuente: instrucción expresa del usuario a las 18:36 UTC del 04/12/2026, conservada en el historial de conversación del proyecto. No es una firma ni un acta fabricada.
 
-Se aprueban exclusivamente las 24 claves siguientes; se conservan decisiones anteriores. No se aprueba `security.activation_evidence`, no se acepta el riesgo SEG-02, no se autoriza acceso laboral, cuentas definitivas, publicación, correo externo ni contratación. No se ejecutan pruebas formales, navegador, carga, UAT ni restauración en esta fase.
+Se aprueban exclusivamente las 24 claves siguientes; se conservan decisiones anteriores. En esa autorización de las 18:36 UTC no se aprobó `security.activation_evidence` ni se aceptó el riesgo SEG-02. Una autorización posterior e independiente de las 20:42 UTC registró la excepción académica temporal y revocable documentada en [EXCEPCION-ACADEMICA.md](EXCEPCION-ACADEMICA.md), sin cerrar SEG-02 ni aprobar evidencia empresarial. Publicación, correo externo y contratación siguen desautorizados. No se ejecutan pruebas formales, navegador, carga, UAT ni restauración en esta fase.
 
 El archivo JSON contiguo contiene la representación tipada operativa; condiciones de aplicabilidad no resueltas se mantienen desconocidas y nunca se presumen.
 

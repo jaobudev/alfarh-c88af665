@@ -4,7 +4,7 @@ import { useServerFn } from '@tanstack/react-start';
 import { ShieldCheck,KeyRound } from 'lucide-react';
 import { supabase } from '@/integrations/supabase/client';
 import { securityQuery } from '@/lib/security-query';
-import { changeInitialPassword } from '@/lib/security.functions';
+import { changeInitialPassword, completeManualTiBootstrap } from '@/lib/security.functions';
 import { nextSecurityStep } from '@/domain/security';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -13,11 +13,19 @@ export function SecurityGate({children}:{children:ReactNode}){
   const query=useQuery(securityQuery);
   if(query.isPending)return <p role="status">Verificando seguridad de la sesión…</p>;
   if(query.isError)return <p role="alert" className="text-destructive">No se pudo verificar tu sesión. Vuelve a iniciar sesión.</p>;
+  if(query.data.session==='valid'&&query.data.bootstrapEligible)return <TiBootstrapStep/>;
   const step=nextSecurityStep(query.data);
   if(step==='mfa')return <MfaStep/>;
   if(step==='password')return <PasswordStep/>;
   if(step==='signed_out')return <p role="alert">Tu sesión expiró. Vuelve a iniciar sesión.</p>;
+  if(!query.data.ready)return <section role="alert" className="max-w-xl border-l-4 border-warning bg-warning/10 p-5"><ShieldCheck className="mb-3 text-warning-foreground" aria-hidden="true"/><h1 className="font-display text-xl font-semibold">Acceso no habilitado</h1><p className="mt-2 text-sm text-muted-foreground">{query.data.academicException==='revoked'?'La excepción académica fue revocada. Tus datos sintéticos se conservan, pero el acceso está cerrado.':'La cuenta completó los pasos de seguridad, pero no tiene una habilitación académica activa ni evidencia empresarial aprobada.'}</p></section>;
   return <>{children}</>;
+}
+
+function TiBootstrapStep(){
+  const client=useQueryClient();const bootstrap=useServerFn(completeManualTiBootstrap);const [busy,setBusy]=useState(false);const [error,setError]=useState('');
+  async function link(){setBusy(true);setError('');try{const result=await bootstrap();if(!result.ok){setError(result.error);return;}await client.invalidateQueries();}catch{setError('No se pudo vincular la cuenta TI.');}finally{setBusy(false);}}
+  return <section className="max-w-xl"><ShieldCheck className="mb-3 text-primary" aria-hidden="true"/><h1 className="font-display text-2xl font-semibold">Vincular el bootstrap TI</h1><p className="mt-2 text-sm text-muted-foreground">La cuenta manual tiene el correo TI autorizado y todavía no tiene rol. Al continuar se vincula sin leer ni cambiar tu contraseña; después deberás configurar TOTP y completar el cambio inicial.</p><Button className="mt-6" disabled={busy} onClick={link}>Vincular cuenta TI</Button>{error&&<p role="alert" className="mt-4 text-sm text-destructive">{error}</p>}</section>;
 }
 
 function MfaStep(){

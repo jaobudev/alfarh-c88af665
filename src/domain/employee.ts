@@ -12,8 +12,8 @@ const date=z.string().regex(/^\d{4}-\d{2}-\d{2}$/,'Fecha AAAA-MM-DD');
  * DEC-01.04 manager required unless the position is explicitly configured as top hierarchy (checked server-side). */
 export const employeeInputSchema=z.object({
   code:z.string().trim().regex(/^[A-Za-z0-9-]{1,20}$/,'code'),
-  documentType:z.enum(IDENTIFICATION_TYPES),
-  documentNumber:z.string().trim().regex(/^[A-Za-z0-9]{4,20}$/,'documentNumber'),
+  documentType:z.enum([...IDENTIFICATION_TYPES,'PRUEBA'] as const),
+  documentNumber:z.string().trim().regex(/^[A-Za-z0-9-]{4,20}$/,'documentNumber'),
   givenNames:z.string().trim().min(1).max(80),
   familyNames:z.string().trim().min(1).max(80),
   siteCode:z.string().trim().min(1).max(20),
@@ -86,7 +86,7 @@ export const ERROR_MESSAGES:Record<string,string>={
   batch_duplicate_code:'Código repetido dentro del mismo lote.',batch_duplicate_document:'Identificación repetida dentro del mismo lote.',
   dates:'Las fechas no son coherentes (ingreso futuro, retiro anterior al ingreso o activo con fecha de retiro).',siteCode:'Sede inexistente.',areaCode:'Área inexistente.',
   positionCode:'El cargo no pertenece al área indicada.',contractType:'Tipo de contrato no aprobado.',documentType:'Tipo de identificación no aprobado (CC, CE o PA).',
-  documentNumber:'Número de identificación no válido (4 a 20 letras o dígitos).',code:'Código interno no válido.',givenNames:'Nombres obligatorios.',familyNames:'Apellidos obligatorios.',
+  documentNumber:'En el entorno académico usa FICTICIO- seguido de caracteres alfanuméricos; fuera de él, 4 a 20 letras o dígitos.',code:'Código interno no válido; en académico debe comenzar por ALFA- o QA-.',givenNames:'Nombres obligatorios.',familyNames:'Apellidos obligatorios.',academic_synthetic_required:'Durante la excepción solo se pueden guardar fichas marcadas como sintéticas por el servidor.',
   status:'Estado laboral no válido.',terminationRequired:'La fecha de retiro es obligatoria para fichas retiradas.',managerRequired:'El jefe inmediato es obligatorio (no hay cargos de máxima jerarquía aprobados).',
   managerSelf:'Una persona no puede ser su propio jefe.',managerCode:'El jefe inmediato indicado no existe.',manager_cycle:'La jefatura indicada crearía un ciclo.',manager_self:'Una persona no puede ser su propio jefe.',manager_required:'El jefe inmediato es obligatorio.',not_found:'La ficha no existe.',already_retired:'La ficha ya está dada de baja.',invalid:'Fila con formato inválido.',invalid_batch:'Lote no válido (1 a 100 filas).',
 };

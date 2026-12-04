@@ -1,37 +1,80 @@
-# SEG-02 y preparación de activación — 04/12/2026
+# SEG-02, excepción académica y activación — 04/12/2026
 
-**Estado: SEG-02 ABIERTO. `security.activation_evidence` = pending. Ninguna cuenta definitiva creada. Sin riesgo aceptado.**
+**SEG-02 ABIERTO. `security.activation_evidence` = pending/null. `security.academic_exception` = aprobada y activa, revocable. Ninguna cuenta creada al cierre de esta fase.**
 
-## 1. Implementación actual revisada
+## 1. Controles existentes que se conservan
+
 | Control | Estado real |
 |---|---|
-| `signIn` (servidor) → `auth_login_begin` | Reserva atómica por hash del identificador normalizado (`FOR UPDATE`); 5.º fallo = bloqueo 15 min (DEC-09.02 leída de `business_decisions`); mensaje genérico. |
-| `auth_login_finish` | Éxito: reset del contador y alta en `app_sessions` ligada al `session_id` del JWT. |
-| `app_sessions` / `app_session_state` | Inactividad 15 min y vida absoluta 8 h desde inicio real; logout revoca. |
-| `access_ready()` | Exige sesión de app válida, MFA AAL2 en roles privilegiados, cambio inicial y evidencia de activación aprobada. |
-| Auth directo (`/auth/v1/token` con clave publicable) | **No pasa por el contador.** Un atacante puede probar contraseñas sin bloqueo; si acierta obtiene JWT pero **sin** sesión de app ⇒ sin acceso a datos. Este es el hueco SEG-02. |
-| Provisioning | Bootstrap TI offline (`scripts/provision-accounts.ts`) + `provisionAccount` TI en app; ambos exigen evidencia aprobada. |
+| `signIn` → `auth_login_begin` | Reserva atómica por hash del identificador normalizado; quinto fallo = bloqueo 15 min según DEC-09.02; mensaje genérico. |
+| `auth_login_finish` | Éxito: reinicia contador y crea `app_sessions` ligada al `session_id` del JWT. |
+| Sesiones | Inactividad 15 min y vida absoluta 8 h desde el inicio real; logout revoca. |
+| MFA y cambio inicial | AAL2 obligatorio para TI, RRHH, Jefatura y Dirección antes del cambio inicial y del acceso al workspace. |
+| Acceso | Exige perfil habilitado, cambio inicial, sesión válida, MFA cuando corresponda y una vía de activación válida. |
+| Registro y contraseñas | Registro público deshabilitado; comprobación HIBP y reautenticación para cambios posteriores activadas; mínimo 12 sin composición adicional. |
 
-## 2. Capacidades de Lovable Cloud (verificado 04/12/2026)
-- La documentación de Lovable no documenta registro de Auth Hooks (Password Verification Attempt) en Cloud; el agente no tiene herramienta para registrarlos. Las opciones de Auth disponibles son: longitud mínima/HIBP/confirmación/límite de correos/proveedores. Ninguna implementa bloqueo por cuenta.
-- Los rate limits de Auth son por IP/ventana: **no equivalen** a "5 fallos consecutivos por cuenta".
-- Instalar una función SQL **no** activa un hook. No se usaron APIs internas ni privilegios no soportados.
-- Conclusión: **no existe soporte nativo accesible**. SEG-02 permanece abierto.
+Auth directo (`/auth/v1/token` con clave publicable) **no pasa por el contador de la aplicación**. Un atacante puede probar contraseñas sin el bloqueo por cuenta; si acierta obtiene JWT, pero sin sesión de aplicación no accede a datos. El acierto sí revela la contraseña. Este es el riesgo residual aceptado temporalmente por Jair Otero solo para datos ficticios, no una resolución.
 
-## 3. Artefacto preparado (no aplicado)
-`docs/seg02/password-verification-hook.candidate.sql`: contador atómico por `user_id`, umbral/minutos desde la decisión aprobada, rechazo de contraseña correcta durante el bloqueo, intentos durante bloqueo no lo extienden (mitiga DoS), expiración y reset al éxito, mensaje genérico, sin datos sensibles en logs, ejecución solo `supabase_auth_admin`, RLS deny-by-default, desbloqueo administrativo auditado (`service_role`, sin reset automático). Interruptor `seg02_lockout_mode` = `app` por defecto: el hook responde `continue` sin contar hasta el cutover.
+## 2. Excepción académica registrada
 
-**Transición sin doble contador:** al pasar a `hook`, `signIn` debe usar `auth_login_begin` solo como verificación (sin incrementar) para identificadores con cuenta; el hook es la fuente de verdad. Requiere cambio de código posterior, autorizado, en el mismo despliegue que el registro del hook.
+La autorización literal y sus límites están en [EXCEPCION-ACADEMICA.md](EXCEPCION-ACADEMICA.md). La decisión `security.academic_exception` tiene valor, aprobador humano externo, fecha, evidencia de la autorización e historial. No contiene evidencia de pruebas, firmas ni SHA-256 de SEG-02.
 
-**Limitaciones:** bloqueo por cuenta permite a un tercero bloquear a una víctima conocida 15 min (inherente a DEC-09.02); identificadores inexistentes no los ve el hook (el contador app los sigue cubriendo); depende del plan Team/Enterprise o self-hosted.
+Vigencia: hasta revocación o finalización del entorno académico, sin fecha específica inventada. La revocación:
 
-## 4. Alternativas (sin migrar, contratar ni abrir acceso)
-1. **Consulta a soporte de Lovable (texto sugerido):** «¿Lovable Cloud permite registrar un Auth Hook "Password Verification Attempt" (función Postgres) o deshabilitar el endpoint de contraseña directo para que todo login pase por una función de servidor? Proyecto AlfaRH.»
-2. **Supabase administrado Team/Enterprise** en proyecto separado: registrar el hook en Authentication → Hooks apuntando a `public.hook_password_verification_attempt`. Requiere contratación (autorización humana).
-3. **Self-hosted** en proyecto separado: `GOTRUE_HOOK_PASSWORD_VERIFICATION_ATTEMPT_ENABLED=true` y `..._URI=pg-functions://postgres/public/hook_password_verification_attempt`.
-4. Aceptación formal de riesgo residual por RRHH/TI/patrocinador (no realizada; no se asume).
+- marca `revokedAt` y conserva el historial;
+- deshabilita perfiles y revoca sesiones de aplicación;
+- deshabilita trabajos y cualquier programación compatible;
+- retiene correo saliente;
+- conserva datos y cuentas para trazabilidad.
 
-## 5. Casos dirigidos (preparados, NO ejecutados — requieren autorización)
+Mientras la excepción está activa, la aprobación de `security.activation_evidence` está bloqueada por trigger. Para pasar a modo empresarial se revoca primero la excepción y después se aporta evidencia real.
+
+## 3. Gate fail-closed y alcance sintético
+
+`access_ready()` distingue:
+
+1. **Empresarial:** `security.activation_evidence` aprobada; o
+2. **Académica:** excepción íntegra, activa y no revocada, cero empleados no sintéticos, identidad JWT `@alfarh.invalid` y cualquier ficha vinculada sintética.
+
+Los seis controles DEC-09 previos deben estar aprobados en ambos caminos. La excepción no sustituye MFA, cambio inicial, sesiones, roles ni alcance.
+
+Durante la excepción:
+
+- Las fichas nuevas o editadas deben ser sintéticas, con código `ALFA-`/`QA-` e identificación `FICTICIO-`.
+- Los registros relacionados solo se vinculan a empleados sintéticos.
+- Los catálogos y festivos nuevos se marcan sintéticos y la procedencia existente no puede cambiarse.
+- Las cargas privadas nuevas exigen nombre `FICTICIO-` y ficha sintética; la marca no pretende analizar el contenido.
+- El alta y la vinculación Auth solo admiten `@alfarh.invalid`.
+- Una ficha no sintética cierra el acceso académico.
+- El correo externo permanece deshabilitado.
+
+## 4. Hook candidato: todavía no activo
+
+`docs/seg02/password-verification-hook.candidate.sql` continúa sin aplicarse. Instalar una función SQL no equivale a registrar un Auth Hook. Lovable Cloud no documenta el registro necesario y no se activó ningún mecanismo interno no soportado.
+
+El candidato contempla contador atómico por usuario, umbral/minutos desde DEC-09.02, rechazo durante el bloqueo sin extenderlo, expiración, reinicio al éxito, mensaje genérico, permisos mínimos y desbloqueo administrativo. Su interruptor permanece en modo `app`; no hay doble contador.
+
+## 5. Cuentas y entrega segura
+
+Se preparan 194 identidades: 1 TI, 1 RRHH, 1 Jefatura, 1 Dirección y 190 Empleado. ALFA-176 tiene dos cuentas independientes autorizadas. El detalle está en [CUENTAS-INICIALES.md](CUENTAS-INICIALES.md).
+
+No se encontró un canal de Lovable para entregar una contraseña inicial como archivo privado autenticado solo al titular. Las previews compartidas no se afirman privadas. Por tanto:
+
+- El titular crea manualmente la primera cuenta con contraseña propia en **More → Users → Add user → Create new user**.
+- En el primer ingreso, el bootstrap restringido al correo TI exacto vincula la cuenta sin compartir esa contraseña; después exige TOTP y cambio inicial.
+- Las 193 cuentas restantes las crea TI desde la interfaz protegida con AAL2 y cambio inicial.
+- Las credenciales temporales se descargan una sola vez en esa interfaz, sin persistir texto plano y sin exponerlas al agente.
+
+## 6. Tareas y correo
+
+Las decisiones de calendario, zona y destinatarios están aprobadas. El backend no tiene `pg_cron` disponible en la lectura descriptiva de esta fase; por ello no se instaló una programación y `m2.expiry_review` permanece deshabilitada. TI puede ejecutar la revisión manual autorizada; el núcleo vuelve a comprobar la excepción activa o la evidencia empresarial.
+
+`email.sender` sigue aprobado como deshabilitado. La bandeja queda retenida y no se envía correo a direcciones sintéticas.
+
+## 7. Casos dirigidos pendientes — no ejecutados
+
+H1–H10 y AT-01 siguen pendientes de autorización y ejecución posterior:
+
 | # | Caso | Esperado |
 |---|---|---|
 | H1 | 4 fallos + acierto | Acceso; contador a 0 |
@@ -40,22 +83,11 @@
 | H4 | Intentos durante bloqueo | No extienden `locked_until` |
 | H5 | Tras 15 min | Acceso con contraseña correcta |
 | H6 | 10 intentos concurrentes | Exactamente 1 bloqueo, sin carrera |
-| H7 | Modo `app` | Hook no cuenta (sin doble contador) |
-| H8 | anon/authenticated ejecutan la función o leen tablas | Denegado |
+| H7 | Modo `app` | Hook no cuenta; sin doble contador |
+| H8 | anon/authenticated ejecutan función o leen tablas | Denegado |
 | H9 | Desbloqueo administrativo | Auditado, con motivo en acta |
-| H10 | Mensajes | Idénticos para usuario inexistente/bloqueado/clave errónea |
+| H10 | Mensajes | Idénticos para inexistente/bloqueado/clave errónea |
 
-## 6. Plan secuencial de activación
-1. Resolver plataforma (sección 4) y registrar hook de forma soportada → **autorización humana**.
-2. Aplicar SQL candidato en ese backend; cutover `app`→`hook` + cambio de `signIn` (autorizado).
-3. Ejecutar H1–H10 y AT-01 dirigido → **autorización humana**; guardar evidencia y su SHA-256.
-4. Aprobar `security.activation_evidence` con `value.seg02EvidenceSha256` y referencia de evidencia real → **decisión humana** (RRHH/TI).
-5. Bootstrap TI offline (`provision-accounts.ts manifest` / `check` / `bootstrap-ti`), entrega privada 0600, borrar tras entrega.
-6. TI: primer acceso, MFA TOTP y cambio inicial. Solo entonces `access_ready()` es verdadero para TI (sin círculo: la evidencia se aprueba antes del bootstrap y TI no se necesita para aprobarla).
-7. TI crea RRHH, Jefatura, Dirección y 190 empleados desde la app; cada uno MFA (privilegiados) y cambio inicial.
-8. Habilitar tarea 07:00 America/Bogotá (12:00 UTC) aprobada.
-9. Correo externo sigue deshabilitado.
-10. Pruebas integrales — **autorización humana**.
+## 8. Riesgo residual
 
-## 7. Riesgo residual actual
-Fuerza bruta contra Auth directo sin bloqueo por cuenta; impacto limitado (sin sesión de app no hay datos), pero un acierto revela la contraseña. No hay cuentas, por lo que el riesgo hoy es nulo en la práctica; reaparece al crear cuentas. **No etiquetar como resuelto.**
+La aceptación es temporal, revocable y limitada a datos ficticios. No elimina la posibilidad de fuerza bruta contra Auth directo ni convierte los límites por IP en bloqueo por cuenta. El riesgo reaparece al crear cuentas y se mantiene visible en login y workspace: **«Entorno académico — datos ficticios — SEG-02 pendiente»**.

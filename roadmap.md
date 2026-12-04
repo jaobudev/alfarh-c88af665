@@ -7,19 +7,19 @@
 - [x] Documentar arquitectura, trazabilidad HU/AC/AT/H y evidencia de fase 1.
 - [x] Fase 1B: DEC-09.01–07 registradas con historial; bloqueo, sesión servidor, MFA, cambio inicial, aprovisionamiento TI (28 API + 6 navegador).
 - [x] M1 escritura: crear/editar/importar RPC RRHH con validación e historial (positivo real espera activación).
-- [ ] Aprovisionar cuentas definitivas: espera security.activation_evidence aprobada.
-- [ ] Activar acceso laboral: espera resolución SEG-02 y security.activation_evidence; SEG-01 (mínimo 12 en Auth) ya verificado en fase histórica.
+- [ ] Aprovisionar cuentas empresariales: espera security.activation_evidence aprobada; las académicas quedan preparadas por separado.
+- [ ] Activar acceso empresarial: espera resolución SEG-02 y security.activation_evidence; la excepción académica no lo sustituye.
 - [x] DEC-01 registrada; M1 completo AC-01/02 (servidor, UI, integración DB 23/23, negativos 86/86).
 - [ ] M1 positivos con cuentas reales y navegador: esperan security.activation_evidence.
 - [x] DEC-01.04/.05: jefe obligatorio sin ciclos y fecha de retiro (35/35 DB, concurrencia real).
 - [x] m1.top_hierarchy_positions aprobada: GER-GRAL y DIRECTOR-SEDE (entorno académico).
 - [ ] SEG-02: abierto. Cloud no expone Auth Hooks; hook candidato, casos y plan en docs/SEG-02-ACTIVACION.md; espera plataforma soportada y autorización.
-- [x] Manifiesto de identidades (generado fuera del repo) y bootstrap TI con gate de evidencia + SHA-256 SEG-02 (docs/CUENTAS-INICIALES.md).
+- [x] Manifiesto de 194 identidades y bootstrap TI con doble gate: evidencia+SHA-256 empresarial o excepción académica activa (docs/CUENTAS-INICIALES.md).
 - [x] M2–M6 y transversal construidos (migraciones 0010–0012, servidor, pantallas, docs/FASE-2-M2-M6.md); parámetros académicos aprobados 04/12/2026; acceso laboral sigue bloqueado por seguridad.
 - [ ] Pruebas integrales finales (unitarias, API/RLS negativas y positivas, navegador, carga 50 concurrentes): por instrucción del usuario, tras construir todo.
 - [x] Registrar las 24 autorizaciones académicas del 04/12/2026 con historial (0014).
 - [x] Tarea de vencimientos M2 (idempotente, reintentos, pantalla TI) y bandeja de correo retenida (0013).
-- [ ] Activar tarea programada: calendario aprobado 12:00 UTC; espera security.activation_evidence.
+- [x] Evaluar tarea 07:00 Colombia: pg_cron no disponible; queda deshabilitada con ejecución manual protegida por excepción activa o evidencia empresarial.
 - [ ] Correo externo: deshabilitado por decisión expresa; espera dominio/proveedor verificados y nueva autorización.
 - [x] Diálogos accesibles, inicio por rol, formularios tipados de decisiones.
 - [x] Manual técnico, manual de usuario por rol y plan UAT (sin resultados).
@@ -48,3 +48,13 @@
 - [x] Recuentos descriptivos y documentación de esta fase; compilación OK, sin aceptación ni pruebas formales.
 
 - [x] Novedades: vínculo privado de soporte y distribución diaria explícita, con invalidación al corregir (0021–0022).
+
+## Activación académica controlada y excepción SEG-02 — 04/12/2026
+- [x] Registrar `security.academic_exception` con la autorización literal de Jair Otero; SEG-02 y `security.activation_evidence` permanecen abiertos/pendientes.
+- [x] Gate académico revocable y fail-closed en SQL, servidor y UI; solo datos e identidades sintéticas, aviso visible y bloqueo de modo empresarial.
+- [x] Conservar DEC-09, roles/alcance y creación exclusiva por TI; preparar manifiesto de 194 cuentas con dos identidades independientes para ALFA-176.
+- [x] Adaptar bootstrap y aprovisionamiento masivo TI+AAL2+cambio inicial; credenciales aleatorias, entrega privada de una sola vez y sin texto plano persistido.
+- [x] No crear TI sin entrega segura: alta manual del titular y bootstrap autovinculado, sin compartir contraseña; 0 cuentas creadas por el agente.
+- [x] Verificar descriptivamente 200 sintéticos/0 reales, 190 activos, 0 perfiles/roles/Auth y 14 subordinados de ALFA-176; sin pruebas formales.
+- [x] Evaluar tarea 07:00 Colombia con gate académico; pg_cron ausente, manual autorizada y correo externo deshabilitado.
+- [x] Actualizar documentación, manuales y UI; compilación OK y commit de cierre; no publicar.

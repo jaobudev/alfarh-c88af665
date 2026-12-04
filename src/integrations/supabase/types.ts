@@ -1781,7 +1781,7 @@ export type Database = {
           {
             foreignKeyName: "profiles_employee_id_fkey"
             columns: ["employee_id"]
-            isOneToOne: true
+            isOneToOne: false
             referencedRelation: "employees"
             referencedColumns: ["id"]
           },
@@ -2172,6 +2172,14 @@ export type Database = {
       [_ in never]: never
     }
     Functions: {
+      academic_data_ready: {
+        Args: Record<PropertyKey, never>
+        Returns: boolean
+      }
+      academic_exception_active: {
+        Args: Record<PropertyKey, never>
+        Returns: boolean
+      }
       academic_notifications_for_me: {
         Args: Record<PropertyKey, never>
         Returns: Json
@@ -2547,6 +2555,10 @@ export type Database = {
           _resource_id: string
         }
         Returns: undefined
+      }
+      security_revoke_academic: {
+        Args: { _actor: string; _reason: string }
+        Returns: boolean
       }
       security_status: { Args: Record<PropertyKey, never>; Returns: Json }
       tr_admin: { Args: { _action: string; _d: Json }; Returns: Json }

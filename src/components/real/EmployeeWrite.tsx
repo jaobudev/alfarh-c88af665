@@ -3,7 +3,7 @@ import { useQueryClient } from '@tanstack/react-query';
 import { useServerFn } from '@tanstack/react-start';
 import { saveEmployee,importEmployees,retireEmployee } from '@/lib/employees.functions';
 import { parseEmployeeCsv,IMPORT_COLUMNS,type ImportRow } from '@/domain/employee-import';
-import { EmployeeDraft,employeeInputSchema,ERROR_MESSAGES,CONTRACT_TYPES,IDENTIFICATION_TYPES } from '@/domain/employee';
+import { EmployeeDraft,employeeInputSchema,ERROR_MESSAGES,CONTRACT_TYPES } from '@/domain/employee';
 import type { Catalogs,EmployeeCard,ImportResult } from '@/domain/employee';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -14,7 +14,7 @@ const msg=(code?:string)=>ERROR_MESSAGES[code??'']??'Revisa los datos.';
 
 export function EmployeeForm({catalogs,id=null,initial,onDone}:{catalogs:Catalogs;id?:string|null;initial?:Initial;onDone:()=>void}){
   const save=useServerFn(saveEmployee); const client=useQueryClient();
-  const [v,setV]=useState<Record<string,string>>(()=>({code:initial?.code??'',documentType:IDENTIFICATION_TYPES.includes(initial?.document_type as never)?initial!.document_type:'',
+  const [v,setV]=useState<Record<string,string>>(()=>({code:initial?.code??'',documentType:initial?.document_type??'',
     documentNumber:initial&&!initial.document_number.includes('•')?initial.document_number:'',givenNames:initial?.given_names??'',familyNames:initial?.family_names??'',siteCode:initial?.site_code??'',areaCode:initial?.area_code??'',
     positionCode:initial?.position_code??'',contractType:CONTRACT_TYPES.includes(initial?.contract_code as never)?initial!.contract_code:'',hireDate:initial?.hire_date??'',status:initial?.status??'activo',terminationDate:initial?.termination_date??'',managerCode:initial?.manager_code??''}));
   const [error,setError]=useState(''); const [busy,setBusy]=useState(false);
@@ -29,6 +29,7 @@ export function EmployeeForm({catalogs,id=null,initial,onDone}:{catalogs:Catalog
   const sel=(k:string,label:string,opts:{code:string;label:string}[],required=true)=>field(k,label,<select id={`f-${k}`} className={selectCls} value={v[k]} onChange={set(k)} required={required}><option value="">Selecciona…</option>{opts.map(o=><option key={o.code} value={o.code}>{o.label}</option>)}</select>);
   const inp=(k:string,label:string,type='text',required=true,extra:Record<string,unknown>={})=>field(k,label,<Input id={`f-${k}`} type={type} value={v[k]} onChange={set(k)} required={required} {...extra}/>);
   return <form onSubmit={submit} className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3" noValidate>
+    <p className="border-l-4 border-warning bg-warning/10 p-3 text-sm sm:col-span-2 lg:col-span-3">Entorno académico: registra únicamente datos ficticios. El código debe comenzar por ALFA- o QA- y la identificación por FICTICIO-. El servidor vuelve a validar ambas marcas.</p>
     {inp('code','Código interno','text',true,{maxLength:20})}
     {sel('documentType','Tipo de identificación',catalogs.documentTypes??[])}
     {inp('documentNumber','Número de identificación','text',true,{maxLength:20,autoComplete:'off'})}
@@ -39,7 +40,7 @@ export function EmployeeForm({catalogs,id=null,initial,onDone}:{catalogs:Catalog
     {inp('hireDate','Fecha de ingreso','date')}
     {sel('status','Estado laboral',[{code:'activo',label:'Activo'},{code:'retirado',label:'Retirado'}])}
     {inp('terminationDate','Fecha de retiro (obligatoria si está retirado)','date',v['status']==='retirado',{disabled:v['status']==='activo'})}
-    {inp('managerCode','Código del jefe inmediato','text',true,{maxLength:20})}
+    {inp('managerCode','Código del jefe inmediato (obligatorio salvo máxima jerarquía)','text',false,{maxLength:20})}
     <div className="flex flex-wrap items-center gap-3 sm:col-span-2 lg:col-span-3"><Button type="submit" disabled={busy}>{id?'Guardar cambios':'Crear ficha'}</Button><Button type="button" variant="ghost" onClick={onDone}>Cancelar</Button>
       {error&&<p role="alert" className="text-sm text-destructive">{error}</p>}</div>
   </form>;
@@ -70,6 +71,7 @@ export function EmployeeImport(){
   async function onFile(f:File|undefined){if(!f)return;if(f.size>200_000){setNote('Archivo demasiado grande (máx. 200 KB).');return;}setText(await f.text());}
   return <div className="space-y-3"><form onSubmit={preview} className="space-y-3">
     <p className="text-sm text-muted-foreground">CSV de 1 a 100 filas, separado por coma o punto y coma, columnas en cualquier orden: {IMPORT_COLUMNS.join(', ')}. Se admiten también nombres en español (código, nombres, apellidos, sede, área, cargo, contrato, fecha ingreso, estado, fecha retiro, jefe). El jefe puede ser una fila anterior del mismo lote.</p>
+    <p className="border-l-4 border-warning bg-warning/10 p-3 text-sm">Solo filas ficticias: cada código debe comenzar por ALFA- o QA- y cada identificación por FICTICIO-. La importación conserva vista previa, rechazos e idempotencia.</p>
     <label htmlFor="csv-file" className="block text-sm">Archivo CSV</label><input id="csv-file" type="file" accept=".csv,text/csv" onChange={e=>onFile(e.target.files?.[0])} className="text-sm"/>
     <label htmlFor="csv" className="block text-sm">Contenido</label><textarea id="csv" className="h-36 w-full rounded-md border bg-background p-2 font-mono text-xs" value={text} onChange={e=>{setText(e.target.value);setRows(null);setResult(null);}}/>
     <Button type="submit" disabled={busy||!text.trim()}>Vista previa</Button></form>

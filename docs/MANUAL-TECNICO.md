@@ -9,7 +9,8 @@ Navegador (React) ──► Server functions (Zod, sesión de aplicación) ─�
                                     └──► Storage privado alfarh-private (solo tras RPC autorizadora)
 ```
 - `src/domain` reglas puras y esquemas; `src/application` casos de uso y contratos; `src/infrastructure/*.server.ts` adaptadores Cloud; `src/lib/*.functions.ts` lista blanca de operaciones; `src/components` presentación.
-- Seguridad: login solo por `signIn` (bloqueo 5 fallos/15 min por hash de identificador), sesión en `app_sessions` (15 min inactividad, 8 h absoluta), MFA TOTP para TI/RRHH/Jefatura/Dirección, cambio inicial obligatorio. Acceso laboral cerrado mientras `security.activation_evidence` esté pendiente.
+- Seguridad: login solo por `signIn` (bloqueo 5 fallos/15 min por hash de identificador), sesión en `app_sessions` (15 min inactividad, 8 h absoluta), MFA TOTP para TI/RRHH/Jefatura/Dirección y cambio inicial obligatorio. El acceso exige evidencia empresarial aprobada o la excepción académica íntegra, activa y no revocada; SEG-02 permanece abierto en ambos casos hasta su resolución real.
+- Excepción académica: `security.academic_exception` registra la autorización de Jair Otero y su historial. Los gates SQL/servidor exigen datos e identidades sintéticas, bloquean activación empresarial simultánea y permiten revocar acceso/sesiones/tareas. Ver `docs/EXCEPCION-ACADEMICA.md` y `docs/SEG-02-ACTIVACION.md`.
 
 ## 2. Modelo de datos (resumen)
 | Dominio | Tablas |
@@ -41,13 +42,13 @@ Todas con RLS activo y denegación por defecto; acceso solo vía funciones con `
 
 ## 4. Instalación y configuración
 1. Las migraciones de `drizzle/migrations` se aplican con la herramienta de migraciones de Lovable (no a mano).
-2. Aprovisionamiento de cuentas: `scripts/provision-accounts.ts` por operador TI de confianza, fuera de la app, con credenciales temporales entregadas por canal privado (bloqueado hasta `security.activation_evidence`).
+2. Aprovisionamiento de cuentas: bootstrap TI único mediante `scripts/provision-accounts.ts` o alta manual del titular y vinculación administrativa sin compartir contraseña. Las 193 cuentas restantes se crean desde Usuarios por TI con AAL2 y cambio inicial; el manifiesto no contiene secretos y la descarga de credenciales es de una sola vez, sin persistencia de texto plano. Ver `docs/CUENTAS-INICIALES.md`.
 3. Parámetros empresariales: pantalla **Decisiones** (formularios tipados, evidencia obligatoria, historial). Ver `docs/PARAMETROS-PENDIENTES.md`.
 
 ## 5. Tarea programada de vencimientos (HU-M2-02)
-- Registro `scheduled_jobs('m2.expiry_review')`, **deshabilitada**. Habilitar exige las decisiones aprobadas y `security.activation_evidence` acreditada. Horario autorizado: 07:00 Colombia / 12:00 UTC; no hay cron activo.
+- Registro `scheduled_jobs('m2.expiry_review')`, **deshabilitada**. El núcleo exige las decisiones aprobadas y evidencia empresarial o excepción académica activa. Horario autorizado: 07:00 Colombia / 12:00 UTC; la lectura descriptiva confirmó que `pg_cron` no está disponible, por lo que no hay cron activo.
 - `job_run_expiry_core` es idempotente por día local (`UNIQUE(job_code,run_key)`); reintenta solo ejecuciones fallidas/bloqueadas hasta `max_attempts`. La recuperación de días omitidos es implícita: el núcleo genera todo hito 30/15/7 cuya ventana ya comenzó, y `UNIQUE(version_id,milestone)` impide duplicados.
-- Programación automática: **no instalada**. Tras aprobar el calendario, TI la crea con el programador de Lovable Cloud usando exactamente la expresión aprobada, invocando `job_run_expiry_core(NULL,'programado')`. Mientras tanto TI puede usar "Ejecutar ahora" (también bloqueado sin decisiones).
+- Programación automática: **no instalada porque el mecanismo no está disponible**. TI puede usar "Ejecutar ahora" con su sesión autorizada; la revocación académica bloquea también esa ejecución en el núcleo.
 
 ## 6. Correo (configurable)
 - Cada notificación interna encola un mensaje en `email_outbox` (deduplicado por notificación). Estado `retenido`: `email.sender` está aprobado explícitamente como deshabilitado (`enabled=false`, dominio/proveedor nulos). Aprobar una decisión no implica activar el envío.
@@ -86,4 +87,4 @@ No se siembran firmas, salarios, perfiles ni cuentas; no se ejecuta proceso de c
 - Pesos: formulario de filas estructuradas; debe coincidir con los 5 pesos aprobados para activar un ciclo.
 
 ## 10. Limitaciones
-SEG-02 (bloqueo en endpoint directo de Auth) no cumplido; sin cuentas definitivas; sin pruebas integrales, carga, respaldo medido ni UAT.
+SEG-02 (bloqueo en endpoint directo de Auth) sigue abierto y su riesgo solo fue aceptado temporalmente para datos ficticios. La excepción no aprueba seguridad empresarial ni `security.activation_evidence`. No se crearon cuentas en esta fase por no existir un canal seguro para entregar la contraseña inicial del agente; el alta manual del titular queda preparada. Sin pruebas integrales, carga, respaldo medido ni UAT. Las previews compartidas no se consideran privadas; no se publica.
