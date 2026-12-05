@@ -1,10 +1,12 @@
 # AlfaRH · Construcción real fase 1
 ## Intervención de producto utilizable — 05/12/2026
+- [x] Corregir vinculación de cuentas: 42703 confirmado en registros; 0031 separa campo de evaluador por tabla, cinco comprobaciones temporales correctas y errores/reversión veraces; sin tocar cuentas ni credenciales.
 - [x] Usuarios: consulta paginada con estados reales, alta individual, edición atómica, sesiones y recuperación de otras cuentas; selector mínimo TI y asignaciones (implementados; aceptación autenticada pendiente).
 - [x] Asistente de cuentas iniciales/lotes con selección, conciliación, progreso por cuenta y entrega privada de credenciales (implementado; no ejecutado por el agente).
 - [x] Navegación lateral, aviso discreto, indicadores y selección de ficha; lectura académica autorizada sin fabricar actores.
 - [x] Recuentos preservados y cambios anteriores guardados en 379953d; comprobaciones de identidad y acceso sin sesión documentadas, sin pruebas integrales.
-- [ ] Verificar Usuarios y creación desde TI autenticado: requiere acción del titular; no usar su cuenta, crear otra TI ni simular MFA. Compatibilidad de .invalid no confirmada.
+- [x] Titular confirmó que la tabla Usuarios muestra su cuenta TI.
+- [ ] Verificar creación desde TI autenticado: reintento del titular después de corregir la vinculación; no usar su cuenta, crear otra TI ni simular MFA.
 - [x] Normalizar PostgreSQL, datos sintéticos y decisiones nulas; aplicar migraciones.
 - [x] Roles administrados, acceso por registro, campos separados y storage privado cerrado.
 - [x] Login/sesión/logout reales y sustituir superficies demo por rutas protegidas.

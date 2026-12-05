@@ -101,7 +101,7 @@ export const provisionAccount=createServerFn({method:'POST'}).middleware([requir
   const created=await db.auth.admin.createUser({email:data.email.toLowerCase(),password,email_confirm:true});
   if(created.error||!created.data.user)return {ok:false as const,error:accountCreationError(created.error?.code)};
   const linked=await db.rpc('provision_identity',{_user_id:created.data.user.id,_role:data.role,_employee_id:employeeId as unknown as string,_display_name:data.displayName});
-  if(linked.error){await db.auth.admin.deleteUser(created.data.user.id);return {ok:false as const,error:'No se pudo vincular la cuenta.'};}
+  if(linked.error){console.warn('[identity.provision] stage=link code=%s',linked.error.code);const reverted=await db.auth.admin.deleteUser(created.data.user.id);return {ok:false as const,error:reverted.error?'No se pudo vincular la cuenta ni confirmar su eliminación. Revisa Usuarios antes de reintentar.':'No se pudo vincular la cuenta; se confirmó la eliminación de la nueva identidad.'};}
   await db.rpc('record_audit',{_actor:context.userId,_action:'identity.provision',_resource:'profiles',_resource_id:created.data.user.id,_outcome:'changed'});
   if(data.role==='jefe')await context.supabase.rpc('ti_manage_account',{_action:'assignment_sync',_d:{userId:created.data.user.id}});
   return {ok:true as const,temporaryPassword:password};
@@ -155,14 +155,15 @@ export const provisionAccountsBatch=createServerFn({method:'POST'}).middleware([
   const policy=await approvedPasswordPolicy();
   const created:Array<{email:string;role:AccountEntry['role'];employeeCode:string|null;temporaryPassword:string}>=[];
   const createdIds:string[]=[];
+  const revertNew=async()=>{const results=await Promise.all(createdIds.map(id=>db.auth.admin.deleteUser(id)));return results.every(result=>!result.error);};
   for(const e of pending){
     const password=temporaryPassword(policy.minimumLength);
     const user=await db.auth.admin.createUser({email:e.email.toLowerCase(),password,email_confirm:true});
-    if(user.error||!user.data.user){for(const id of createdIds)await db.auth.admin.deleteUser(id);return {ok:false as const,error:accountCreationError(user.error?.code)+' Las cuentas nuevas de este grupo se intentaron revertir; vuelve a conciliar antes de reintentar.'};}
+    if(user.error||!user.data.user){const reverted=await revertNew();return {ok:false as const,error:accountCreationError(user.error?.code)+(reverted?' Se confirmó la reversión de las cuentas nuevas de este grupo.':' No se pudo confirmar toda la reversión; revisa Usuarios antes de reintentar.')};}
     createdIds.push(user.data.user.id);
     const employeeId=e.employeeCode?employeeMap.get(e.employeeCode)?.id??null:null;
     const linked=await db.rpc('provision_identity',{_user_id:user.data.user.id,_role:e.role,_employee_id:employeeId as unknown as string,_display_name:e.displayName});
-    if(linked.error){await db.auth.admin.deleteUser(user.data.user.id);for(const id of createdIds.slice(0,-1))await db.auth.admin.deleteUser(id);return {ok:false as const,error:'No se pudo vincular el lote; sus cuentas nuevas fueron revertidas.'};}
+    if(linked.error){console.warn('[identity.provision_batch] stage=link code=%s',linked.error.code);const reverted=await revertNew();return {ok:false as const,error:reverted?'No se pudo vincular el lote; se confirmó la eliminación de sus cuentas nuevas.':'No se pudo vincular el lote ni confirmar toda su reversión. Revisa Usuarios antes de reintentar.'};}
     await db.rpc('record_audit',{_actor:context.userId,_action:'identity.provision_batch',_resource:'profiles',_resource_id:user.data.user.id,_outcome:'changed'});
     if(e.role==='jefe')await context.supabase.rpc('ti_manage_account',{_action:'assignment_sync',_d:{userId:user.data.user.id}});
     created.push({email:e.email.toLowerCase(),role:e.role,employeeCode:e.employeeCode,temporaryPassword:password});

@@ -218,6 +218,13 @@
       "when": 1796429391912,
       "tag": "0030_usable_scoped_module_views",
       "breakpoints": true
+    },
+    {
+      "idx": 31,
+      "version": "7",
+      "when": 1796430626212,
+      "tag": "0031_fix_related_employee_guard_for_account_links",
+      "breakpoints": true
     }
   ]
 }
