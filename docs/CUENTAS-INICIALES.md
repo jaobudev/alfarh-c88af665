@@ -2,7 +2,7 @@
 
 > **Corrección 04/12/2026 21:16 UTC.** Cloud Users rechazó `admin.ti@alfarh.invalid`. Por autorización literal del titular (registrada en el historial protegido de `security.academic_exception`), la única cuenta TI inicial usa su correo institucional exacto. Solo puede vincularse una vez y solo al rol TI; no se acepta el dominio institucional completo ni subdominios. Las otras 193 cuentas siguen siendo `@alfarh.invalid` y se crean por el lote TI; si la API administrativa también rechaza `.invalid`, quedarán pendientes de una alternativa autorizada (no se inventan correos ajenos). Si la cuenta TI cambia de correo, pierde acceso.
 
-**Estado: 194 identidades preparadas; 0 cuentas creadas.** La excepción académica está activa, SEG-02 sigue abierto y `security.activation_evidence` permanece `pending/null`. No se creó la cuenta TI porque no existe un canal verificado para que el agente entregue una contraseña inicial de forma privada.
+**Estado actualizado: 1 cuenta TI existente; 193 identidades restantes preparadas, no creadas.** El titular completó su primer acceso. La excepción académica está activa, SEG-02 sigue abierto y `security.activation_evidence` permanece `pending/null`. No repetir el bootstrap ni modificar la cuenta TI.
 
 ## Manifiesto previsto
 
@@ -44,10 +44,10 @@ link-ti <ruta-privada/manifest.json> <auth-user-id> -
 
 Después del primer ingreso de TI con AAL2 y cambio inicial:
 
-1. Entra en **Usuarios → Aprovisionamiento académico de 193 cuentas**.
-2. Selecciona **Preparar manifiesto**. El servidor comprueba 190 activos sintéticos, ALFA-176 y sus 14 subordinados. Puede descargar el manifiesto JSON sin contraseñas.
-3. Importa ese manifiesto y confirma **Crear o conciliar**. La interfaz lo procesa en grupos de hasta 25; las cuentas ya existentes solo se omiten si correo, rol y ficha coinciden exactamente. Nunca se les asigna otra contraseña.
-4. Si un grupo falla, sus cuentas nuevas se revierten. Las credenciales de grupos anteriores permanecen únicamente en memoria para que TI pueda descargarlas antes de reintentar.
+1. Entra en **Usuarios**. La tabla permite buscar, filtrar y consultar el estado de las cuentas; los errores se muestran con opción de reintento, no como una lista vacía.
+2. Selecciona **Crear cuentas iniciales** para RRHH, Jefatura, Dirección y el empleado ALFA-176, o **Crear usuarios en lote** para seleccionar entre las 193 identidades. El servidor comprueba los activos sintéticos y el vínculo de ALFA-176. El JSON queda como opción avanzada, no es necesario importarlo para empezar.
+3. Revisa la selección y confirma **Crear o conciliar**. La interfaz procesa una cuenta por llamada con progreso confirmado; las existentes solo se omiten si correo, rol y ficha coinciden exactamente. Nunca se les asigna otra contraseña.
+4. Si una cuenta falla, el asistente se detiene sin revertir las cuentas anteriores completadas. Sus credenciales permanecen únicamente en memoria para descargarlas. Un rechazo de `.invalid` no autoriza usar otra dirección. Si hay un fallo de comunicación, consulta y concilia antes de reintentar; no se presume que la cuenta fallida se creó ni se eliminó.
 5. Al terminar, selecciona **Descargar una sola vez**. Se genera un JSON privado en el navegador de TI y las contraseñas se eliminan del estado de la pantalla. No se persisten en la base, Storage, registros, repositorio ni correo.
 6. Entrega el archivo a los usuarios por un canal privado aprobado y elimínalo después. Cada persona completa su cambio inicial y, cuando corresponda, su propio MFA.
 
@@ -55,7 +55,7 @@ El agente no ejecuta este lote ni recibe las contraseñas. La acción requiere l
 
 ## Revocación
 
-En la misma pantalla, TI puede revocar la excepción con motivo y doble confirmación. La operación deshabilita perfiles, revoca sesiones de aplicación, deshabilita trabajos y retiene correo. Conserva datos y cuentas para trazabilidad. Reactivar exige una nueva autorización humana.
+En **Seguridad y acceso**, TI puede revocar la excepción con motivo y confirmación. La operación deshabilita perfiles, revoca sesiones de aplicación, deshabilita trabajos y retiene correo. Conserva datos y cuentas para trazabilidad. Reactivar exige una nueva autorización humana.
 
 ## Recuento descriptivo al registrar la excepción
 

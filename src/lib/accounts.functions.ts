@@ -39,8 +39,10 @@ export const resetOtherAccount=createServerFn({method:'POST'}).middleware([requi
   await authorize(context);
   if(!canManageOtherAccount(context.userId,{id:data.userId,role:null}))return {ok:false as const,error:'No puedes restablecer tu propia contraseña desde esta pantalla.'};
   const check=await context.supabase.rpc('ti_manage_account',{_action:'reset_check',_d:data});
-  const allowed=z.object({ok:z.boolean(),error:z.string().optional()}).parse(check.data);
-  if(check.error||!allowed.ok)return {ok:false as const,error:allowed.error??'La cuenta está protegida.'};
+  if(check.error)return {ok:false as const,error:'No se pudo verificar la cuenta. No se cambió la contraseña; reintenta con una sesión válida.'};
+  const allowed=z.object({ok:z.boolean(),error:z.string().optional()}).safeParse(check.data);
+  if(!allowed.success)return {ok:false as const,error:'No se pudo verificar la autorización. No se cambió la contraseña.'};
+  if(!allowed.data.ok)return {ok:false as const,error:allowed.data.error??'La cuenta está protegida.'};
   const {admin,approvedPasswordPolicy,temporaryPassword}=await import('./security.server');
   const password=temporaryPassword((await approvedPasswordPolicy()).minimumLength);
   const db=await admin();const result=await db.auth.admin.updateUserById(data.userId,{password});

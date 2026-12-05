@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect,useState } from 'react';
 import { useQuery,useQueryClient } from '@tanstack/react-query';
 import { useServerFn } from '@tanstack/react-start';
 import { Plus,Search,Pencil,KeyRound,ShieldCheck,Power,RefreshCw,ChevronLeft,ChevronRight,Download,Users } from 'lucide-react';
@@ -19,6 +19,7 @@ export function UsersAdmin(){
   const [q,setQ]=useState('');const [filters,setFilters]=useState<{search:string;role:AccountRow['role']|'';state:''|'enabled'|'disabled';page:number;pageSize:10|25|50}>({search:'',role:'',state:'',page:1,pageSize:10});
   const [modal,setModal]=useState<'new'|AccountRow|null>(null);const [assignment,setAssignment]=useState<AccountRow|null>(null);const [busy,setBusy]=useState(false);const [message,setMessage]=useState<{ok:boolean;text:string}|null>(null);
   const [secret,setSecret]=useState<{email:string;temporaryPassword:string}|null>(null);
+  useEffect(()=>{if(!secret&&!busy)return;const warn=(event:BeforeUnloadEvent)=>{event.preventDefault();event.returnValue='';};window.addEventListener('beforeunload',warn);return()=>window.removeEventListener('beforeunload',warn);},[secret,busy]);
   const users=useQuery({queryKey:['accounts','list',filters],queryFn:()=>fetch({data:{...filters,role:filters.role??''}}),enabled:me.roles.includes('ti'),retry:false});
   async function refresh(){await client.invalidateQueries({queryKey:['accounts']});await client.invalidateQueries({queryKey:['mod','users']});}
   async function submit(value:AccountFormValue){

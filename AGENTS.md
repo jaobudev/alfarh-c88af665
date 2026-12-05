@@ -48,3 +48,4 @@
 - Academic identities resolve through the SQL predicate academic_identity_allowed (service_role only); the TI bootstrap email is stored only as a SHA-256 hash so it never reaches other users.
 - Account management uses typed TI-only RPCs and atomic role replacement; protect self/TI targets before Auth admin calls to prevent escalation.
 - Academic paginated reads preserve provenance and evaluator scope; do not fabricate Auth actors when linking identities.
+- Provisioning UI sends one account per call to preserve completed credentials after a failure.

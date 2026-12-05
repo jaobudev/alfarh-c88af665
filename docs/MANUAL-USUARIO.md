@@ -32,7 +32,8 @@ Las acciones irreversibles muestran una ventana de confirmación (teclado: Tab p
 - **Reportes** y **Desempeño** solo con datos agregados. Puede solicitar excepciones justificadas que aprueba otra persona.
 
 ## TI
-- **Usuarios**: prepara e importa el manifiesto de 193 cuentas después de tu primer ingreso con MFA y cambio inicial. Descarga las credenciales una sola vez y entrégalas por canal privado; no se guardan en la aplicación. Cada cuenta tiene un solo rol. También puedes revocar la excepción académica con motivo y confirmación.
+- **Usuarios**: consulta cuentas con búsqueda, filtros y páginas. **Nuevo usuario** permite crear una cuenta individual; **Crear cuentas iniciales** y **Crear usuarios en lote** presentan una selección previa, sin exigir JSON. Descarga las credenciales una sola vez y entrégalas por canal privado. Puedes editar y gestionar otras cuentas, nunca tu propia cuenta ni la TI protegida; los cambios de rol son atómicos, y el restablecimiento conserva MFA y exige cambio inicial. Cada cuenta tiene un solo rol.
+- **Seguridad y acceso**: consulta SEG-02 y la excepción académica; su revocación requiere motivo y confirmación.
 - **Auditoría**: eventos técnicos y defectos.
 - **Tareas y correo**: ejecuta manualmente la revisión de vencimientos y revisa ejecuciones y bandeja. El programador no está disponible en este backend; correo externo deshabilitado.
 - **Decisiones**: registra parámetros transversales (p. ej. remitente de correo). Nunca accede al contenido laboral.
@@ -49,7 +50,7 @@ Las 24 decisiones ya están registradas; no volver a registrarlas como si faltar
 - TI: horario de revisión aprobado 07:00 Colombia, pero sin programador disponible; ejecución manual autorizada. Correo explícitamente deshabilitado, bandeja conservada.
 - RRHH: las fichas e importaciones nuevas usan código ALFA-/QA- e identificación FICTICIO-. Los documentos nuevos se guardan con nombre FICTICIO- y solo se vinculan a fichas sintéticas. No uses información real.
 
-Las 194 identidades están preparadas, pero no se crearon cuentas en esta fase porque la primera requiere alta manual segura del titular. No existen firmas ni salarios sembrados. Las pantallas no están aceptadas mediante pruebas en esta fase.
+La cuenta TI ya existe y completó el primer acceso; las otras 193 identidades están preparadas, no creadas. Su alta requiere una acción de TI con MFA y cambio inicial completados. No existen firmas ni salarios sembrados. La verificación autenticada de Usuarios y la compatibilidad del dominio ficticio siguen pendientes; las lecturas descriptivas no acreditan esos flujos.
 
 RRHH: en Novedades puedes vincular una versión privada cargada con propósito Soporte de novedad. Para periodos multidiarios registra las horas reales por fecha; deben coincidir con el total. Si corriges fechas u horas, registra nuevamente la distribución antes de usar indicadores.
 

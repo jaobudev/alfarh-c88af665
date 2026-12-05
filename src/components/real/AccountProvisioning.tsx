@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect,useState } from 'react';
 import { useQueryClient } from '@tanstack/react-query';
 import { useServerFn } from '@tanstack/react-start';
 import { Download,Users,UserPlus,ChevronRight } from 'lucide-react';
@@ -16,6 +16,7 @@ type Credential={email:string;role:Entry['role'];employeeCode:string|null;tempor
 export function AccountProvisioning(){
  const manifestFn=useServerFn(academicAccountManifest);const batchFn=useServerFn(provisionAccountsBatch);const client=useQueryClient();
  const [manifest,setManifest]=useState<Entry[]>([]);const [selected,setSelected]=useState<Set<string>>(new Set());const [credentials,setCredentials]=useState<Credential[]>([]);const [message,setMessage]=useState<{ok:boolean;text:string}|null>(null);const [busy,setBusy]=useState(false);const [processed,setProcessed]=useState(0);const [query,setQuery]=useState('');
+ useEffect(()=>{if(!busy&&!credentials.length)return;const warn=(event:BeforeUnloadEvent)=>{event.preventDefault();event.returnValue='';};window.addEventListener('beforeunload',warn);return()=>window.removeEventListener('beforeunload',warn);},[busy,credentials.length]);
  async function prepare(initial:boolean){
   setBusy(true);setMessage(null);try{const result=await manifestFn();if(!result.ok){setMessage({ok:false,text:result.error});return;}setManifest(result.entries);setSelected(new Set(result.entries.filter(e=>!initial||e.role!=='empleado'||e.employeeCode==='ALFA-176').map(e=>e.email)));setProcessed(0);}catch(e){setMessage({ok:false,text:e instanceof Error?e.message:'No se pudo preparar la lista.'});}finally{setBusy(false);}
  }
@@ -26,8 +27,8 @@ export function AccountProvisioning(){
   const entries=manifest.filter(e=>selected.has(e.email));if(!entries.length)return;
   if(!await confirmAsk(`¿Crear o conciliar ${entries.length} cuentas?`,'Las contraseñas nuevas estarán disponibles una sola vez. Conserva esta página abierta hasta descargarlas.','Crear cuentas'))return;
   setBusy(true);setMessage(null);setProcessed(0);const collected:Credential[]=[];let skipped=0;
-  try{for(let i=0;i<entries.length;i+=25){const group=entries.slice(i,i+25);const result=await batchFn({data:{entries:group}});if(!result.ok)throw new Error(result.error);collected.push(...result.created);skipped+=result.skipped.length;setCredentials([...collected]);setProcessed(i+group.length);}setMessage({ok:true,text:`${collected.length} cuentas creadas y ${skipped} existentes conciliadas. ${collected.length?'Descarga sus credenciales ahora.':''}`});}
-  catch(e){setMessage({ok:false,text:`${e instanceof Error?e.message:'No se pudo completar el lote.'}${collected.length?` Conserva las ${collected.length} credenciales de grupos completados.`:''}`});}
+  try{for(const entry of entries){const result=await batchFn({data:{entries:[entry]}});if(!result.ok)throw new Error(result.error);collected.push(...result.created);skipped+=result.skipped.length;setCredentials([...collected]);setProcessed(collected.length+skipped);}setMessage({ok:true,text:`${collected.length} cuentas creadas y ${skipped} existentes conciliadas. ${collected.length?'Descarga sus credenciales ahora.':''}`});}
+  catch(e){setMessage({ok:false,text:`${e instanceof Error?e.message:'No se pudo completar el lote.'} ${collected.length} creadas y ${skipped} existentes conciliadas antes de detenerse.${collected.length?' Descarga las credenciales conservadas antes de salir.':''}`});}
   finally{setBusy(false);await client.invalidateQueries({queryKey:['accounts']});await client.invalidateQueries({queryKey:['mod','users']});}
  }
  const visible=manifest.filter(e=>`${e.displayName} ${e.email} ${e.employeeCode??''}`.toLowerCase().includes(query.toLowerCase()));const count=manifest.filter(e=>selected.has(e.email)).length;

@@ -1,9 +1,10 @@
 # AlfaRH · Construcción real fase 1
 ## Intervención de producto utilizable — 05/12/2026
-- [ ] Usuarios: consulta paginada con estados reales, alta individual, edición atómica, sesiones y recuperación de otras cuentas; selector mínimo TI y asignaciones.
-- [ ] Asistente de cuentas iniciales/lotes con selección, conciliación y entrega privada de credenciales.
-- [ ] Navegación lateral, aviso discreto, indicadores y selección de ficha; lectura académica autorizada sin fabricar actores.
-- [ ] Verificación dirigida viable, recuentos preservados y commit; sin pruebas integrales ni credenciales del titular.
+- [x] Usuarios: consulta paginada con estados reales, alta individual, edición atómica, sesiones y recuperación de otras cuentas; selector mínimo TI y asignaciones (implementados; aceptación autenticada pendiente).
+- [x] Asistente de cuentas iniciales/lotes con selección, conciliación, progreso por cuenta y entrega privada de credenciales (implementado; no ejecutado por el agente).
+- [x] Navegación lateral, aviso discreto, indicadores y selección de ficha; lectura académica autorizada sin fabricar actores.
+- [x] Recuentos preservados y cambios anteriores guardados en 379953d; comprobaciones de identidad y acceso sin sesión documentadas, sin pruebas integrales.
+- [ ] Verificar Usuarios y creación desde TI autenticado: requiere acción del titular; no usar su cuenta, crear otra TI ni simular MFA. Compatibilidad de .invalid no confirmada.
 - [x] Normalizar PostgreSQL, datos sintéticos y decisiones nulas; aplicar migraciones.
 - [x] Roles administrados, acceso por registro, campos separados y storage privado cerrado.
 - [x] Login/sesión/logout reales y sustituir superficies demo por rutas protegidas.
@@ -64,5 +65,5 @@
 - [x] Evaluar tarea 07:00 Colombia con gate académico; pg_cron ausente, manual autorizada y correo externo deshabilitado.
 - [x] Actualizar documentación, manuales y UI; compilación OK y commit de cierre; no publicar.
 - [x] Bootstrap TI con correo institucional autorizado exclusivo (huella protegida, solo rol TI, uso único).
-- [ ] Titular: crear la cuenta TI en Cloud Users, vincularla, TOTP y cambio inicial.
+- [x] Titular: crear la cuenta TI en Cloud Users, vincularla, TOTP y cambio inicial (completados; no repetir).
 - [ ] TI: crear las 193 cuentas ficticias por lote (pendiente si la API rechaza `.invalid`).
