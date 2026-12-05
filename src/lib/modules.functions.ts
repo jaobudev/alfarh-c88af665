@@ -11,6 +11,9 @@ const id=z.string().uuid(), day=z.string().regex(/^\d{4}-\d{2}-\d{2}$/), idem=z.
 const optId=id.nullable();
 /** Whitelisted operations: each maps to one authorized database use case. The browser never chooses an RPC name. */
 const op=z.discriminatedUnion('op',[
+  z.object({op:z.literal('workspace.counts')}),
+  z.object({op:z.literal('eval.evaluators'),employeeId:id}),
+  z.object({op:z.literal('nov.search'),employeeId:optId,search:z.string().trim().max(160),state:z.enum(['','radicada','en_aprobacion','aprobada','rechazada','cancelada']),page:z.number().int().min(1)}),
   z.object({op:z.literal('docs.list'),employeeId:id}),
   z.object({op:z.literal('docs.retire'),documentId:id}),
   z.object({op:z.literal('docs.alerts')}),
@@ -35,6 +38,7 @@ const op=z.discriminatedUnion('op',[
   z.object({op:z.literal('nov.dailyHours'),noveltyId:id,days:z.array(z.object({day,hours:z.number().min(0).max(24)})).min(1).max(366),reason:z.string().trim().min(10).max(500)}),
   z.object({op:z.literal('eval.overview')}),
   z.object({op:z.literal('eval.academic')}),
+  z.object({op:z.literal('eval.academicSearch'),search:z.string().trim().max(160),cycleId:optId,state:z.enum(['','borrador','activo','cerrado']),page:z.number().int().min(1)}),
   z.object({op:z.literal('eval.admin'),action:z.enum(['competency','cycle','weights','assign','activate','close','reopen','publish']),payload:z.record(z.string(),z.unknown())}),
   z.object({op:z.literal('eval.score'),evaluationId:id,scores:z.record(id,z.number())}),
   z.object({op:z.literal('rep.filters')}),
@@ -48,6 +52,9 @@ const op=z.discriminatedUnion('op',[
 type Op=z.infer<typeof op>;
 function toRpc(o:Op):[string,Record<string,unknown>]{
   switch(o.op){
+    case 'workspace.counts': return ['workspace_counts',{}];
+    case 'eval.evaluators': return ['m5_evaluator_choices',{_employee:o.employeeId}];
+    case 'nov.search': return ['m4_list_page',{_employee:o.employeeId,_search:o.search,_state:o.state,_page:o.page}];
     case 'docs.list': return ['m2_list_documents',{_employee:o.employeeId}];
     case 'docs.retire': return ['m2_retire_document',{_document:o.documentId}];
     case 'docs.alerts': return ['m2_list_alerts',{}];
@@ -72,6 +79,7 @@ function toRpc(o:Op):[string,Record<string,unknown>]{
     case 'nov.dailyHours': return ['m4_set_daily_hours',{_novelty:o.noveltyId,_days:o.days,_reason:o.reason}];
     case 'eval.overview': return ['m5_overview',{}];
     case 'eval.academic': return ['m5_academic_overview',{}];
+    case 'eval.academicSearch': return ['m5_academic_search',{_d:{search:o.search,cycleId:o.cycleId,state:o.state,page:o.page}}];
     case 'eval.admin': return ['m5_admin',{_action:o.action,_d:o.payload}];
     case 'eval.score': return ['m5_score',{_evaluation:o.evaluationId,_scores:o.scores}];
     case 'rep.filters': return ['m6_filters',{}];

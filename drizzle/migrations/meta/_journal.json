@@ -197,6 +197,27 @@
       "when": 1796420333956,
       "tag": "0027_fix_initial_password_finalizer",
       "breakpoints": true
+    },
+    {
+      "idx": 28,
+      "version": "7",
+      "when": 1796429009807,
+      "tag": "0028_usable_ti_account_management",
+      "breakpoints": true
+    },
+    {
+      "idx": 29,
+      "version": "7",
+      "when": 1796429265545,
+      "tag": "0029_scoped_academic_evaluation_search",
+      "breakpoints": true
+    },
+    {
+      "idx": 30,
+      "version": "7",
+      "when": 1796429391912,
+      "tag": "0030_usable_scoped_module_views",
+      "breakpoints": true
     }
   ]
 }

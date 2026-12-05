@@ -6,6 +6,7 @@ import { useState, type ReactNode } from 'react';
 import { workspaceQuery } from '@/lib/workspace-query';
 import { markNotification } from '@/lib/alfarh.functions';
 import { Button } from '@/components/ui/button';
+import { DashboardFacts } from './DashboardFacts';
 
 const EVENTS:Record<string,string>={'account.security_pending':'Cuenta creada: habilitación de seguridad pendiente','account.academic_pending':'Cuenta académica creada: completa MFA y cambio inicial','document.expiry_30':'Un documento vence en 30 días','document.expiry_15':'Un documento vence en 15 días','document.expiry_7':'Un documento vence en 7 días','vacation.submitted':'Nueva solicitud de vacaciones por revisar','vacation.aprobada':'Tus vacaciones fueron aprobadas','vacation.rechazada':'Tu solicitud de vacaciones fue rechazada','vacation.cancelada':'Una solicitud de vacaciones fue cancelada','vacation.disfrutada':'Vacaciones registradas como disfrutadas','novelty.aprobada':'Tu novedad fue aprobada','novelty.rechazada':'Tu novedad fue rechazada','novelty.cancelada':'Una novedad fue cancelada','evaluation.published':'Tu resultado de evaluación fue publicado'};
 type Tile={to:string;title:string;text:string;icon:ReactNode};
@@ -24,17 +25,13 @@ export function RoleDashboard(){
   return <>
     <p className="font-mono text-xs text-muted-foreground">ALFA S.A.S.</p>
     <h1 className="mt-2 font-display text-3xl font-semibold text-institutional">Hola, {data.identity.displayName}</h1>
-    <div className="my-6 grid gap-4 sm:grid-cols-3">
-      <Stat label="Estado de acceso" value={data.identity.enabled?'Habilitado':'Pendiente'} tone={data.identity.enabled?'text-success':'text-warning-foreground'}/>
-      <Stat label="Notificaciones sin leer" value={String(unread)}/>
-      {(roles.includes('rrhh')||roles.includes('ti'))&&<Stat label="Parámetros pendientes" value={String(pending)} tone={pending?'text-warning-foreground':'text-success'}/>}
-    </div>
+    <DashboardFacts/>
     {!data.identity.enabled&&<p className="mb-6 max-w-3xl border-l-4 border-warning bg-warning/10 p-4 text-sm">Los datos laborales se abrirán cuando se complete la habilitación de seguridad y el cambio inicial de contraseña.</p>}
-    {tiles.length>0&&<section className="mb-8"><h2 className="mb-3 font-display text-xl">Accesos de tu rol</h2><div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">{tiles.map(t=><Link key={t.to} to={t.to} className="group grid grid-cols-[auto_minmax(0,1fr)] items-start gap-3 rounded-md border bg-card p-4 transition-colors hover:border-primary focus-visible:outline-2 focus-visible:outline-ring"><span className="text-primary [&>svg]:h-5 [&>svg]:w-5">{t.icon}</span><span className="min-w-0"><span className="block font-medium group-hover:text-primary">{t.title}</span><span className="block text-sm text-muted-foreground">{t.text}</span></span></Link>)}</div></section>}
+    {tiles.length>0&&<section className="mb-8"><h2 className="mb-3 font-display text-xl">Tu espacio de trabajo</h2><div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">{tiles.map(t=><Link key={t.to} to={t.to} className="group grid grid-cols-[auto_minmax(0,1fr)] items-start gap-3 rounded-md border bg-card p-4 transition-colors hover:border-primary focus-visible:outline-2 focus-visible:outline-ring"><span className="text-primary [&>svg]:h-5 [&>svg]:w-5">{t.icon}</span><span className="min-w-0"><span className="block font-medium group-hover:text-primary">{t.title}</span><span className="block text-sm text-muted-foreground">{t.text}</span></span></Link>)}</div></section>}
     <section><h2 className="mb-3 flex items-center gap-2 font-display text-xl"><Bell className="h-5 w-5"/>Notificaciones</h2>{error&&<p role="alert" className="text-destructive">{error}</p>}
       {data.notifications.length===0?<p className="text-sm text-muted-foreground">No tienes notificaciones.</p>:<ul>{data.notifications.map(n=><li key={n.id} className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-4 border-b py-3"><div className="min-w-0"><p className={'text-sm '+(n.read_at?'text-muted-foreground':'font-medium')}>{EVENTS[n.event_code]??n.event_code}</p><time className="font-mono text-xs text-muted-foreground">{n.created_at.slice(0,16).replace('T',' ')}</time></div>
         <Button variant="ghost" size="icon" disabled={Boolean(n.read_at)} aria-label={n.read_at?'Leída':'Marcar como leída'} title={n.read_at?'Leída':'Marcar como leída'} onClick={async()=>{try{const ok=await mark({data:{id:n.id}});if(!ok)throw new Error();await client.invalidateQueries({queryKey:workspaceQuery.queryKey});}catch{setError('No se pudo actualizar la notificación.');}}}><Check/></Button></li>)}</ul>}</section>
-    {data.academicNotifications.length>0&&<section className="mt-6"><h2 className="mb-3 font-display text-xl">Avisos académicos · sin validez</h2><ul className="divide-y border-y text-sm">{data.academicNotifications.map(n=><li key={n.id} className="py-3">{n.event==='academic.document'?'Documento sintético de referencia':'Escenario sintético de trámite'} · {n.createdAt.slice(0,10)}</li>)}</ul></section>}
+    {data.academicNotifications.length>0&&<section className="mt-6"><h2 className="mb-3 font-display text-xl">Avisos de demostración</h2><ul className="divide-y border-y text-sm">{data.academicNotifications.map(n=><li key={n.id} className="py-3">{n.event==='academic.document'?'Documento de demostración':'Trámite de demostración'} · {n.createdAt.slice(0,10)}</li>)}</ul></section>}
   </>;
 }
 function Stat({label,value,tone=''}:{label:string;value:string;tone?:string}){ return <div className="border-l-2 border-primary pl-4"><p className="text-xs text-muted-foreground">{label}</p><p className={'font-display text-2xl '+tone}>{value}</p></div>; }

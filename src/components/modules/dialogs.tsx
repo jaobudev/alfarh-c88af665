@@ -4,7 +4,7 @@ import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Textarea } from '@/components/ui/textarea';
 
-export type AskField={id:string;label:string;kind?:'text'|'number'|'textarea';minLength?:number;min?:number};
+export type AskField={id:string;label:string;kind?:'text'|'number'|'textarea'|'date';minLength?:number;min?:number};
 type Req={title:string;description?:string|undefined;confirmLabel?:string;destructive?:boolean;fields?:AskField[];resolve:(v:Record<string,string>|null)=>void};
 let push:((r:Req)=>void)|null=null;
 
@@ -28,7 +28,7 @@ export function DialogHost(){
       {req.fields?.length?<form id="ask-form" className="grid gap-3" onSubmit={e=>{e.preventDefault(); if(!errors.length) close(Object.fromEntries((req.fields??[]).map(f=>[f.id,(vals[f.id]??'').trim()])));}}>
         {req.fields.map((f,i)=><div key={f.id} className="grid gap-1.5"><Label htmlFor={'ask-'+f.id}>{f.label}</Label>
           {f.kind==='textarea'?<Textarea id={'ask-'+f.id} ref={i===0?first:undefined} rows={3} value={vals[f.id]??''} onChange={e=>setVals(v=>({...v,[f.id]:e.target.value}))}/>
-          :<Input id={'ask-'+f.id} ref={i===0?first:undefined} type={f.kind==='number'?'number':'text'} inputMode={f.kind==='number'?'decimal':undefined} value={vals[f.id]??''} onChange={e=>setVals(v=>({...v,[f.id]:e.target.value}))}/>}</div>)}
+          :<Input id={'ask-'+f.id} ref={i===0?first:undefined} type={f.kind==='number'?'number':f.kind==='date'?'date':'text'} inputMode={f.kind==='number'?'decimal':undefined} value={vals[f.id]??''} onChange={e=>setVals(v=>({...v,[f.id]:e.target.value}))}/>}</div>)}
         {errors.length>0&&<p className="text-xs text-muted-foreground" aria-live="polite">{errors[0]}</p>}
       </form>:null}
       <AlertDialogFooter><AlertDialogCancel>Cancelar</AlertDialogCancel>

@@ -8,20 +8,8 @@ import { PageTitle, Section, Field, Msg, selectCls, useAction, useDecisions, use
 import { DecisionForm } from './Configurators';
 import { ask, confirmAsk } from './dialogs';
 import { AccessDenied } from '@/components/real/Workspace';
-import { AccountProvisioning } from '@/components/real/AccountProvisioning';
-
-const ROLES=['ti','rrhh','jefe','empleado','direccion'] as const;
-export function UsersAdmin(){
-  const me=useIdentity(); const users=useOpQuery(['users'],{op:'tr.admin',action:'users',payload:{}},me.roles.includes('ti')); const {act,msg,busy}=useAction(); const [asg,setAsg]=useState({userId:'',employeeCode:''});
-  if(!me.roles.includes('ti')) return <AccessDenied message="La administración de cuentas es exclusiva de TI."/>;
-  const items=(users.data?.ok?users.data['items']:[]) as Array<{id:string;name:string;enabled:boolean;mustChange:boolean;linked:boolean;roles:string[]}>;
-  return <><PageTitle code="HU-TR-02 · AT-02" title="Usuarios, roles y alcance">TI administra cuentas, roles y asignaciones sin acceso al contenido laboral. Nadie puede modificar sus propios roles. La creación de cuentas sigue el aprovisionamiento seguro de TI.</PageTitle>
-    {users.data&&!users.data.ok&&<p role="alert" className="text-destructive">{users.data.error}</p>}
-    <AccountProvisioning/>
-    <Section title="Cuentas"><p className="mb-3 text-sm text-muted-foreground">En el entorno académico cada cuenta tiene exactamente un rol. ALFA-176 usa dos cuentas independientes para Jefatura y Empleado.</p><Msg m={msg}/>{items.length===0?<p className="text-sm text-muted-foreground">Sin cuentas visibles.</p>:<ul className="divide-y border-y">{items.map(u=><li key={u.id} className="grid gap-2 py-3 text-sm lg:grid-cols-[minmax(0,1fr)_auto]"><div className="min-w-0"><p className="font-medium">{u.name}</p><p className="font-mono text-xs text-muted-foreground">{u.id}</p><p className="text-xs text-muted-foreground">{u.enabled?'Acceso habilitado':'Acceso pendiente'} · {u.mustChange?'cambio inicial pendiente':'contraseña cambiada'} · {u.linked?'vinculada a ficha':'sin ficha'}</p></div>
-      <div className="flex flex-wrap gap-1">{ROLES.map(r=>{const has=u.roles.includes(r);return <Button key={r} size="sm" variant={has?'default':'outline'} disabled={busy||u.id===me.id||(!has&&u.roles.length>0)} onClick={async()=>{if(await confirmAsk(`¿${has?'Quitar':'Otorgar'} el rol ${r}?`,'El cambio queda registrado en la auditoría técnica.',has?'Quitar rol':'Otorgar rol',has))void act({op:'tr.admin',action:has?'revoke':'grant',payload:{userId:u.id,role:r}},'Rol actualizado.');}}>{r}</Button>;})}</div></li>)}</ul>}</Section>
-    <Section title="Asignar empleado a jefatura"><form className="flex flex-wrap gap-2" onSubmit={e=>{e.preventDefault();void act({op:'tr.admin',action:'assign',payload:asg},'Asignación registrada.');}}><select aria-label="Cuenta de jefatura" className={selectCls} value={asg.userId} onChange={e=>setAsg({...asg,userId:e.target.value})}><option value="">— Cuenta Jefatura —</option>{items.filter(u=>u.roles.includes('jefe')).map(u=><option key={u.id} value={u.id}>{u.name}</option>)}</select><Input aria-label="Código del empleado" placeholder="Código del empleado" value={asg.employeeCode} onChange={e=>setAsg({...asg,employeeCode:e.target.value})} className="w-48"/><Button variant="outline" disabled={busy}>Asignar</Button></form></Section></>;
-}
+import { AcademicSecurityPanel } from '@/components/real/AcademicNotice';
+export { UsersAdmin } from '@/components/real/UserManagement';
 export function AuditPanel(){
   const me=useIdentity(); const isTI=me.roles.includes('ti');
   const audit=useOpQuery(['audit'],{op:'tr.admin',action:'audit',payload:{limit:200}},isTI); const sum=useOpQuery(['secsum'],{op:'tr.admin',action:'security_summary',payload:{}},isTI); const defects=useOpQuery(['defects'],{op:'tr.admin',action:'defects',payload:{}},isTI);
@@ -66,7 +54,7 @@ export function PermissionsMatrix(){
     ['Cuentas y roles','Administración técnica','—','—','—','—'],
     ['Auditoría técnica','Lectura','—','—','—','—'],
   ];
-  return <><PageTitle code="HU-TR-02 · AT-02" title="Matriz de permisos">Denegación por defecto. Cada acción se valida en el servidor por identidad, rol, recurso y alcance; esta tabla describe lo que el servidor aplica.</PageTitle>
+  return <><PageTitle code="HU-TR-02 · AT-02" title="Seguridad y acceso"/><AcademicSecurityPanel/>
     <div className="overflow-x-auto"><table className="w-full text-left text-sm"><thead><tr className="border-b"><th className="p-2">Recurso</th><th className="p-2">TI</th><th className="p-2">RRHH</th><th className="p-2">Jefatura</th><th className="p-2">Empleado</th><th className="p-2">Dirección</th></tr></thead><tbody>{rows.map(r=><tr key={r[0]} className="border-b">{r.map((c,i)=><td key={i} className={'p-2 '+(i===0?'font-medium':'')}>{c}</td>)}</tr>)}</tbody></table></div></>;
 }
 export function CatalogsPanel(){

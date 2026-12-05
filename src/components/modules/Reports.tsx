@@ -6,7 +6,7 @@ import { displayIndicator, type Indicator } from '@/domain/modules';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { WorkScheduleForm } from './AcademicConfiguration';
-import { PageTitle, Section, DecisionBlockers, Field, Msg, selectCls, useIdentity, useOpQuery, download } from './kit';
+import { PageTitle, QueryFeedback, Section, DecisionBlockers, Field, Msg, selectCls, useIdentity, useOpQuery, download } from './kit';
 
 const today=new Date().toISOString().slice(0,10); const yearStart=today.slice(0,4)+'-01-01';
 export function ReportsPage(){
@@ -29,6 +29,7 @@ export function ReportsPage(){
       <Field id="rarea" label="Área"><select id="rarea" className={selectCls} value={f.area} onChange={e=>setF({...f,area:e.target.value})}><option value="">Todas</option>{(fo.areas??[]).map(s=><option key={s.id} value={s.id}>{s.name}</option>)}</select></Field>
       <Field id="rcon" label="Contrato"><select id="rcon" className={selectCls} value={f.contract} onChange={e=>setF({...f,contract:e.target.value})}><option value="">Todos</option>{(fo.contracts??[]).map(s=><option key={s.id} value={s.id}>{s.name}</option>)}</select></Field>
       <div className="sm:col-span-3 lg:col-span-6"><Button>Aplicar</Button></div></form></Section>
+    <QueryFeedback query={q}/><QueryFeedback query={filters}/>
     {q.data&&!q.data.ok&&<p role="alert" className="text-destructive">{q.data.error}</p>}
     {d&&<Section title={`Resultados a corte ${applied.cutoff}`} aside={<div className="flex flex-wrap gap-2"><Button variant="outline" onClick={()=>doExport('csv',false)}><Download/>CSV</Button><Button variant="outline" onClick={()=>doExport('xlsx',false)}><Download/>XLSX</Button>{isHR&&<Button variant="outline" onClick={()=>doExport('xlsx',true)}><Download/>Detalle RRHH</Button>}</div>}>
       <Msg m={msg}/>

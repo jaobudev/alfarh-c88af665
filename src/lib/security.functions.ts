@@ -99,10 +99,11 @@ export const provisionAccount=createServerFn({method:'POST'}).middleware([requir
   if(data.employeeCode){const e=await db.from('employees').select('id,status,synthetic').eq('code',data.employeeCode).single();if(e.error||e.data.status!=='activo'||(mode==='academic'&&!e.data.synthetic))return {ok:false as const,error:'Empleado activo sintético no encontrado.'};employeeId=e.data.id;}
   const password=temporaryPassword(policy.minimumLength);
   const created=await db.auth.admin.createUser({email:data.email.toLowerCase(),password,email_confirm:true});
-  if(created.error||!created.data.user)return {ok:false as const,error:'No se pudo crear la cuenta.'};
+  if(created.error||!created.data.user)return {ok:false as const,error:accountCreationError(created.error?.code)};
   const linked=await db.rpc('provision_identity',{_user_id:created.data.user.id,_role:data.role,_employee_id:employeeId as unknown as string,_display_name:data.displayName});
   if(linked.error){await db.auth.admin.deleteUser(created.data.user.id);return {ok:false as const,error:'No se pudo vincular la cuenta.'};}
   await db.rpc('record_audit',{_actor:context.userId,_action:'identity.provision',_resource:'profiles',_resource_id:created.data.user.id,_outcome:'changed'});
+  if(data.role==='jefe')await context.supabase.rpc('ti_manage_account',{_action:'assignment_sync',_d:{userId:created.data.user.id}});
   return {ok:true as const,temporaryPassword:password};
 });
 
@@ -157,16 +158,23 @@ export const provisionAccountsBatch=createServerFn({method:'POST'}).middleware([
   for(const e of pending){
     const password=temporaryPassword(policy.minimumLength);
     const user=await db.auth.admin.createUser({email:e.email.toLowerCase(),password,email_confirm:true});
-    if(user.error||!user.data.user){for(const id of createdIds)await db.auth.admin.deleteUser(id);return {ok:false as const,error:'No se pudo completar el lote; sus cuentas nuevas fueron revertidas.'};}
+    if(user.error||!user.data.user){for(const id of createdIds)await db.auth.admin.deleteUser(id);return {ok:false as const,error:accountCreationError(user.error?.code)+' Las cuentas nuevas de este grupo se intentaron revertir; vuelve a conciliar antes de reintentar.'};}
     createdIds.push(user.data.user.id);
     const employeeId=e.employeeCode?employeeMap.get(e.employeeCode)?.id??null:null;
     const linked=await db.rpc('provision_identity',{_user_id:user.data.user.id,_role:e.role,_employee_id:employeeId as unknown as string,_display_name:e.displayName});
     if(linked.error){await db.auth.admin.deleteUser(user.data.user.id);for(const id of createdIds.slice(0,-1))await db.auth.admin.deleteUser(id);return {ok:false as const,error:'No se pudo vincular el lote; sus cuentas nuevas fueron revertidas.'};}
     await db.rpc('record_audit',{_actor:context.userId,_action:'identity.provision_batch',_resource:'profiles',_resource_id:user.data.user.id,_outcome:'changed'});
+    if(e.role==='jefe')await context.supabase.rpc('ti_manage_account',{_action:'assignment_sync',_d:{userId:user.data.user.id}});
     created.push({email:e.email.toLowerCase(),role:e.role,employeeCode:e.employeeCode,temporaryPassword:password});
   }
   return {ok:true as const,created,skipped};
 });
+
+function accountCreationError(code:string|undefined){
+  if(code==='email_address_invalid'||code==='email_address_not_authorized')return 'El sistema de cuentas no admite este dominio ficticio. No se creó la cuenta; no sustituyas el correo por una dirección ajena.';
+  if(code==='email_exists'||code==='user_already_exists')return 'Ya existe una identidad con ese correo. Usa la conciliación del asistente.';
+  return 'El sistema de cuentas rechazó el alta. Puede tratarse de un dominio ficticio no admitido; no se confirma la creación. Revisa Usuarios antes de reintentar.';
+}
 
 /** Immediate academic revocation: TI+AAL2 only. The RPC closes sessions and jobs without deleting data. */
 export const revokeAcademicException=createServerFn({method:'POST'}).middleware([requireSupabaseAuth]).inputValidator((d:unknown)=>z.object({reason:z.string().trim().min(10).max(500)}).parse(d)).handler(async({data,context})=>{

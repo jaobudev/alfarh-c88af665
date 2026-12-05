@@ -1,4 +1,9 @@
 # AlfaRH · Construcción real fase 1
+## Intervención de producto utilizable — 05/12/2026
+- [ ] Usuarios: consulta paginada con estados reales, alta individual, edición atómica, sesiones y recuperación de otras cuentas; selector mínimo TI y asignaciones.
+- [ ] Asistente de cuentas iniciales/lotes con selección, conciliación y entrega privada de credenciales.
+- [ ] Navegación lateral, aviso discreto, indicadores y selección de ficha; lectura académica autorizada sin fabricar actores.
+- [ ] Verificación dirigida viable, recuentos preservados y commit; sin pruebas integrales ni credenciales del titular.
 - [x] Normalizar PostgreSQL, datos sintéticos y decisiones nulas; aplicar migraciones.
 - [x] Roles administrados, acceso por registro, campos separados y storage privado cerrado.
 - [x] Login/sesión/logout reales y sustituir superficies demo por rutas protegidas.

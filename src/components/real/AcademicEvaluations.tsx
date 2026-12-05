@@ -1,0 +1,19 @@
+import { useState } from 'react';
+import { Button } from '@/components/ui/button';
+import { Input } from '@/components/ui/input';
+import { Section,QueryFeedback,useOpQuery,selectCls } from '@/components/modules/kit';
+
+type Row={id:string;cycle:string;employee:string;code:string;state:string;result:number|null};
+export function AcademicEvaluations(){
+  const [q,setQ]=useState('');const [filters,setFilters]=useState({search:'',cycleId:null as string|null,state:'',page:1});
+  const result=useOpQuery(['academic-evaluation-search',filters],{op:'eval.academicSearch',...filters});
+  const rows=(result.data?.ok?result.data['items']:[]) as Row[];const cycles=(result.data?.ok?result.data['cycles']:[]) as Array<{id:string;name:string}>;const aggregates=(result.data?.ok?result.data['aggregates']:[]) as Array<{id:string;name:string;evaluated:number;average:number|null}>;const total=result.data?.ok?Number(result.data['total']):null;
+  return <Section title="Resultados de demostración">
+    <form className="mb-4 flex flex-wrap gap-2" onSubmit={e=>{e.preventDefault();setFilters({...filters,search:q,page:1});}}><Input className="max-w-sm" aria-label="Buscar resultado de demostración" placeholder="Nombre, código o ciclo" value={q} onChange={e=>setQ(e.target.value)}/><select aria-label="Filtrar ciclo" className={selectCls} value={filters.cycleId??''} onChange={e=>setFilters({...filters,cycleId:e.target.value||null,page:1})}><option value="">Todos los ciclos</option>{cycles.map(c=><option key={c.id} value={c.id}>{c.name}</option>)}</select><select aria-label="Filtrar estado del ciclo" className={selectCls} value={filters.state} onChange={e=>setFilters({...filters,state:e.target.value,page:1})}><option value="">Todos los estados</option><option value="activo">Activo</option><option value="cerrado">Cerrado</option><option value="borrador">Borrador</option></select><Button variant="outline">Buscar</Button></form>
+    <QueryFeedback query={result}/>
+    {aggregates.length>0&&<div className="mb-4 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">{aggregates.map(c=><div key={c.id} className="border-l-2 border-primary pl-3"><p className="text-xs text-muted-foreground">{c.name}</p><p className="font-display text-2xl">{c.average??'No calculable'}</p><p className="text-xs text-muted-foreground">{c.evaluated} resultados publicados</p></div>)}</div>}
+    {rows.length>0&&<><div className="overflow-auto border-y"><table className="w-full text-left text-sm"><thead className="bg-muted/50"><tr>{['Empleado','Ciclo','Estado','Resultado'].map(h=><th key={h} className="p-3 font-medium">{h}</th>)}</tr></thead><tbody>{rows.map(e=><tr key={e.id} className="border-t"><td className="p-3">{e.code} · {e.employee}</td><td className="p-3">{e.cycle}</td><td className="p-3">{e.state==='cerrado'?'Cerrado':e.state==='activo'?'Activo':'Borrador'}</td><td className="p-3 font-medium">{e.result??'Pendiente'}</td></tr>)}</tbody></table></div><div className="mt-3 flex items-center justify-between gap-3 text-sm"><span>{total} resultados · Página {filters.page}</span><div className="flex gap-2"><Button variant="outline" size="sm" disabled={filters.page===1} onClick={()=>setFilters({...filters,page:filters.page-1})}>Anterior</Button><Button variant="outline" size="sm" disabled={filters.page*25>=(total??0)} onClick={()=>setFilters({...filters,page:filters.page+1})}>Siguiente</Button></div></div></>}
+    {result.data?.ok&&rows.length===0&&aggregates.length===0&&<p className="text-sm text-muted-foreground">No hay resultados visibles en tu alcance para estos filtros.</p>}
+    <details className="mt-3 text-xs text-muted-foreground"><summary className="cursor-pointer">Procedencia de los resultados</summary><p className="mt-2">Registros sintéticos de referencia, conservados por ficha y ciclo. No representan evaluaciones realizadas por cuentas de usuario; no se convierten en registros operativos ni se duplican al crear una identidad.</p></details>
+  </Section>;
+}

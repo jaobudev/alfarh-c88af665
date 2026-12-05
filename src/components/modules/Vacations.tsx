@@ -5,7 +5,7 @@ import { generatePdf } from '@/lib/modules.functions';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Textarea } from '@/components/ui/textarea';
-import { PageTitle, Section, DecisionBlockers, EmployeePicker, Field, Msg, selectCls, useAction, useIdentity, useOpQuery, newKey, download, stateLabel } from './kit';
+import { PageTitle, QueryFeedback, Section, DecisionBlockers, EmployeePicker, Field, Msg, selectCls, useAction, useIdentity, useOpQuery, newKey, download, stateLabel } from './kit';
 import { confirmAsk } from './dialogs';
 
 type Req={id:string;startsOn:string;endsOn:string;days:number|null;state:string;reason:string|null;decisionReason:string|null;letter:boolean;signed:boolean;verified:boolean;history:Array<{from:string|null;to:string;at:string;reason:string|null}>};
@@ -23,6 +23,7 @@ export function VacationsPage(){
     {isHR&&<Section title="Ampliación anual de festivos"><form className="flex flex-wrap items-end gap-3" onSubmit={e=>{e.preventDefault();const year=Number(new FormData(e.currentTarget).get('year'));void act({op:'vac.extendHolidays',year},'Festivos nacionales del año cargados.');}}><Field id="holiday-year" label="Año"><Input id="holiday-year" name="year" type="number" min="1900" max="2200" required/></Field><Button disabled={busy}>Cargar festivos de Colombia</Button></form></Section>}
     <DecisionBlockers keys={['m3.calendar','m3.holidays','m3.accrual','m3.advances','m3.cancellation','m3.letter_template','m3.permissions_discount']}/>
     <Section title="Consulta de saldo"><EmployeePicker value={emp} onChange={(i,l)=>{setEmp(i);setLabel(l);}}/>
+      {emp&&<QueryFeedback query={ov}/>}
       {emp&&ov.data&&!ov.data.ok&&<p role="alert" className="mt-3 text-sm text-destructive">{ov.data.error}</p>}
       {bal&&<><p className="mt-4 text-sm font-medium">{label}</p><dl className="mt-3 grid grid-cols-2 gap-px border bg-border sm:grid-cols-6">{([['Reconocidos',bal.reconocidos],['Ajustes',bal.ajustes],['Disfrutados',bal.disfrutados],['Compensados',bal.compensados],['Reservados',bal.reservados],['Saldo disponible',bal.saldo]] as const).map(([k,v])=><div key={k} className="bg-card p-3"><dt className="text-xs text-muted-foreground">{k}</dt><dd className="font-display text-2xl">{Number(v).toFixed(2)}</dd></div>)}</dl></>}
     </Section>
@@ -48,7 +49,7 @@ export function VacationsPage(){
         <p className="mt-1 text-xs text-muted-foreground">Carta: {r.letter?'generada':'pendiente'} · Firmada: {r.signed?'cargada':'pendiente'} · Verificación RRHH: {r.verified?'sí':'pendiente'}</p>
         <ol className="mt-2 border-l pl-3 text-xs text-muted-foreground">{r.history.map((h,i)=><li key={i}>{h.at.slice(0,16).replace('T',' ')} · {h.from?stateLabel(h.from)+' → ':''}{stateLabel(h.to)}{h.reason?` · ${h.reason}`:''}</li>)}</ol>
       </li>)}</ul></Section>}
-    {canDecide&&<Section title="Bandeja de aprobación">{queue.data?.ok?((queue.data['items'] as Array<{id:string;employee:string;code:string;startsOn:string;endsOn:string;days:number;state:string}>).filter(q=>q.state!=='aprobada').length===0?<p className="text-sm text-muted-foreground">Sin solicitudes pendientes en tu alcance.</p>:
+    {canDecide&&<Section title="Bandeja de aprobación"><QueryFeedback query={queue}/>{queue.data?.ok?((queue.data['items'] as Array<{id:string;employee:string;code:string;startsOn:string;endsOn:string;days:number;state:string}>).filter(q=>q.state!=='aprobada').length===0?<p className="text-sm text-muted-foreground">Sin solicitudes pendientes en tu alcance.</p>:
       <ul className="divide-y border-y">{(queue.data['items'] as Array<{id:string;employee:string;code:string;startsOn:string;endsOn:string;days:number;state:string}>).filter(q=>q.state!=='aprobada').map(q=><li key={q.id} className="grid gap-2 py-3 text-sm sm:grid-cols-[minmax(0,1fr)_16rem_auto]"><p className="min-w-0">{q.code} · {q.employee}<br/><span className="text-muted-foreground">{q.startsOn} → {q.endsOn} · {q.days} días · {stateLabel(q.state)}</span></p>
         <Textarea aria-label="Motivo de la decisión" placeholder="Motivo (obligatorio)" rows={1} value={decision[q.id]??''} onChange={e=>setDecision({...decision,[q.id]:e.target.value})}/>
         <div className="flex gap-1"><Button size="sm" disabled={busy} onClick={async()=>{if(await confirmAsk('¿Aprobar y reservar los días?','La reserva descuenta del saldo disponible.','Aprobar'))void act({op:'vac.transition',requestId:q.id,action:'aprobar',reason:decision[q.id]??''},'Solicitud aprobada y días reservados.');}}>Aprobar</Button><Button size="sm" variant="outline" disabled={busy} onClick={()=>act({op:'vac.transition',requestId:q.id,action:'rechazar',reason:decision[q.id]??''},'Solicitud rechazada.')}>Rechazar</Button></div></li>)}</ul>):<p className="text-sm text-muted-foreground">{queue.data?.error}</p>}<Msg m={msg}/></Section>}
@@ -67,5 +68,5 @@ function Movement({employeeId}:{employeeId:string}){
 function Holidays(){
   const {act,msg,busy}=useAction(); const [d,setD]=useState(''); const [l,setL]=useState(''); const [items,setItems]=useState<Array<{day:string;label:string}>>([]);
   return <Section title="Calendario de festivos (RRHH)"><form className="flex flex-wrap gap-2" onSubmit={async e=>{e.preventDefault();const r=await act({op:'vac.holiday',day:d,label:l,remove:false},'Festivo guardado.');if(r?.ok)setItems(r['items'] as typeof items);}}><Input type="date" aria-label="Fecha" value={d} onChange={e=>setD(e.target.value)} className="w-44"/><Input aria-label="Descripción" placeholder="Descripción" value={l} onChange={e=>setL(e.target.value)} className="w-64"/><Button variant="outline" disabled={busy||!d||!l}>Agregar</Button></form><Msg m={msg}/>
-    {items.length>0&&<ul className="mt-3 text-sm">{items.map(i=><li key={i.day}>{i.day} · {i.label}</li>)}</ul>}<p className="mt-2 text-xs text-muted-foreground">El cálculo de días hábiles usa estos festivos solo cuando se apruebe la fuente oficial (m3.holidays).</p></Section>;
+    {items.length>0&&<ul className="mt-3 text-sm">{items.map(i=><li key={i.day}>{i.day} · {i.label}</li>)}</ul>}<p className="mt-2 text-xs text-muted-foreground">Festivos nacionales de Colombia registrados en el calendario autorizado.</p></Section>;
 }

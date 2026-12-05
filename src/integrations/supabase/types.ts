@@ -2438,6 +2438,15 @@ export type Database = {
         Returns: Json
       }
       m4_list: { Args: { _employee: string }; Returns: Json }
+      m4_list_page: {
+        Args: {
+          _employee: string
+          _page: number
+          _search: string
+          _state: string
+        }
+        Returns: Json
+      }
       m4_save_type: { Args: { _d: Json; _id: string }; Returns: Json }
       m4_set_daily_hours: {
         Args: { _days: Json; _novelty: string; _reason: string }
@@ -2463,7 +2472,9 @@ export type Database = {
       }
       m4_types: { Args: Record<PropertyKey, never>; Returns: Json }
       m5_academic_overview: { Args: Record<PropertyKey, never>; Returns: Json }
+      m5_academic_search: { Args: { _d?: Json }; Returns: Json }
       m5_admin: { Args: { _action: string; _d: Json }; Returns: Json }
+      m5_evaluator_choices: { Args: { _employee: string }; Returns: Json }
       m5_overview: { Args: Record<PropertyKey, never>; Returns: Json }
       m5_score: { Args: { _evaluation: string; _scores: Json }; Returns: Json }
       m6_daily_hours: {
@@ -2573,6 +2584,13 @@ export type Database = {
         Returns: boolean
       }
       security_status: { Args: Record<PropertyKey, never>; Returns: Json }
+      ti_assignments: { Args: { _user: string }; Returns: Json }
+      ti_employee_choices: {
+        Args: { _page?: number; _search?: string }
+        Returns: Json
+      }
+      ti_manage_account: { Args: { _action: string; _d: Json }; Returns: Json }
+      ti_users: { Args: { _d?: Json }; Returns: Json }
       tr_admin: { Args: { _action: string; _d: Json }; Returns: Json }
       tr_exceptions: { Args: { _action: string; _d: Json }; Returns: Json }
       tr_jobs: { Args: { _action: string; _d: Json }; Returns: Json }
@@ -2580,6 +2598,7 @@ export type Database = {
         Args: { _evidence: string; _key: string; _value: Json }
         Returns: Json
       }
+      workspace_counts: { Args: Record<PropertyKey, never>; Returns: Json }
     }
     Enums: {
       alfarh_role: "ti" | "rrhh" | "jefe" | "empleado" | "direccion"
