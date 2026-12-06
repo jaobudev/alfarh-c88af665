@@ -84,7 +84,7 @@ BEGIN
  RETURN jsonb_build_object('ok',true,'path',d.storage_path,'name',d.original_name);
 END $$;
 CREATE FUNCTION public.beta_submission_review(_id uuid,_accept boolean,_reason text) RETURNS jsonb LANGUAGE plpgsql SECURITY DEFINER SET search_path='' AS $$
-DECLARE d public.document_submissions; cat uuid; doc uuid; ver uuid; r jsonb; purpose text:='expediente'; code text;
+DECLARE d public.document_submissions; cat uuid; doc uuid; ver uuid; r jsonb; purpose text:='expediente'; catalog_code text;
 BEGIN
  IF NOT public.acts_as('rrhh') THEN RETURN public.denied(auth.uid(),'document.submit.review','document_submissions',_id);END IF;
  IF length(btrim(coalesce(_reason,''))) NOT BETWEEN 10 AND 500 OR _accept IS NULL THEN RETURN jsonb_build_object('ok',false,'error','Escribe el motivo de revisión.');END IF;
@@ -98,11 +98,12 @@ BEGIN
    PERFORM 1 FROM public.novelties WHERE id=d.resource_id AND employee_id=d.employee_id AND state IN ('radicada','en_aprobacion') AND support_version_id IS NULL FOR UPDATE;
    IF NOT FOUND THEN RETURN jsonb_build_object('ok',false,'error','La novedad ya no admite soporte.');END IF;purpose:='soporte_novedad';
   ELSIF d.kind='desprendible' THEN purpose:='desprendible';END IF;
-  code:=CASE d.kind WHEN 'identificacion' THEN 'IDENTIFICACION' WHEN 'contrato' THEN 'CONTRATO' WHEN 'eps' THEN 'EPS' WHEN 'arl' THEN 'ARL' WHEN 'pension' THEN 'PENSION' WHEN 'hoja_vida' THEN 'HOJA_VIDA' WHEN 'desprendible' THEN 'DESPRENDIBLE' WHEN 'otro' THEN 'OTROS_DOCUMENTOS' ELSE 'SOPORTE' END;
-  SELECT id INTO cat FROM public.catalogs c WHERE c.kind='expediente_type' AND c.code=code AND c.active ORDER BY effective_from DESC LIMIT 1;
+  catalog_code:=CASE d.kind WHEN 'identificacion' THEN 'IDENTIFICACION' WHEN 'contrato' THEN 'CONTRATO' WHEN 'eps' THEN 'EPS' WHEN 'arl' THEN 'ARL' WHEN 'pension' THEN 'PENSION' WHEN 'hoja_vida' THEN 'HOJA_VIDA' WHEN 'desprendible' THEN 'DESPRENDIBLE' WHEN 'otro' THEN 'OTROS_DOCUMENTOS' ELSE 'SOPORTE' END;
+  SELECT id INTO cat FROM public.catalogs c WHERE c.kind='expediente_type' AND c.code=catalog_code AND c.active ORDER BY effective_from DESC LIMIT 1;
   IF cat IS NULL THEN RETURN jsonb_build_object('ok',false,'error','Tipo documental no configurado.');END IF;
   INSERT INTO public.document_records(employee_id,catalog_id,title,classification,purpose,created_by) VALUES(d.employee_id,cat,d.original_name,'restringido',purpose,auth.uid()) RETURNING id INTO doc;
   INSERT INTO public.document_versions(document_id,version,storage_path,uploaded_by,original_name,mime_type,size_bytes,sha256,upload_state,observations) VALUES(doc,1,d.storage_path,d.owner_id,d.original_name,'application/pdf',d.size_bytes,d.sha256,'cargado',nullif(d.observations,'')) RETURNING id INTO ver;
+  UPDATE public.document_submissions SET version_id=ver WHERE id=_id;
   IF d.kind='carta_vacaciones' THEN
    r:=public.m3_signed(d.resource_id,ver,false);
    IF NOT coalesce((r->>'ok')::boolean,false) THEN RAISE EXCEPTION 'No se pudo vincular carta' USING ERRCODE='23514';END IF;

@@ -95,7 +95,7 @@ export function RealEmployeeDetail({id}:{id:string}){
     :<dl className="my-6 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">{facts.map(([k,v])=><div key={k} className="min-w-0"><dt className="text-xs font-medium text-muted-foreground">{k}</dt><dd className="truncate">{v}</dd></div>)}</dl>}
     <Compensation employeeId={id}/>
     {data.canWrite&&<WorkScheduleForm employeeId={id}/>}
-    <h2 className="flex items-center gap-2 border-t pt-6 font-display text-xl"><History className="size-5"/>Historial laboral</h2>
+    <h2 className="flex items-center gap-2 border-t pt-6 font-display text-xl"><History className="size-5"/>Historial laboral</h2><p className="mt-2 text-xs text-muted-foreground">Las referencias de catálogos se muestran con su denominación actual; los valores históricos permanecen conservados.</p>
     {data.history?.length?<ol className="mt-4 border-l pl-5">{data.history.map(m=><li key={m.id} className="relative pb-5"><span aria-hidden className="absolute -left-[25px] top-1.5 size-2 rounded-full bg-primary"/>
       <p className="font-mono text-xs text-muted-foreground"><time dateTime={m.recorded_at}>{new Date(m.recorded_at).toLocaleString('es-CO')}</time> · {m.actor}</p>
       <p className="text-sm"><strong>{FIELD_LABELS[m.field]??m.field}:</strong> {m.previous_value||'Sin valor'} → {m.next_value||'Sin valor'}</p></li>)}</ol>

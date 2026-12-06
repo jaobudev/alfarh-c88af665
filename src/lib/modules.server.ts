@@ -62,7 +62,7 @@ export async function renderPdf(template:{title:string;body:string;signatory:str
 export async function buildExport(format:'csv'|'xlsx', header:Record<string,string>, rows:Array<Record<string,unknown>>){
   const meta=Object.entries(header).map(([k,v])=>[k,v]);
   if(format==='csv'){
-    const esc=(v:unknown)=>{ const s=v===null||v===undefined?'':String(v); return /[",;\n]/.test(s)||/^[=+\-@]/.test(s)?'"'+s.replace(/^([=+\-@])/,"'$1").replace(/"/g,'""')+'"':s; };
+    const esc=(v:unknown)=>{ let s=v===null||v===undefined?'':String(v); if(typeof v==='string'&&/^[\s\u0000-\u001f]*[=+\-@]/.test(s))s="'"+s;return '"'+s.replace(/"/g,'""')+'"'; };
     const cols=rows[0]?Object.keys(rows[0]):[];
     const lines=[...meta.map(r=>r.map(esc).join(',')),'',cols.join(','),...rows.map(r=>cols.map(c=>esc(r[c])).join(','))];
     return Buffer.from('\uFEFF'+lines.join('\n'),'utf8').toString('base64');

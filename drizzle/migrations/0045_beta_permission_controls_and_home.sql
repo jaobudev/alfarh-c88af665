@@ -9,8 +9,7 @@ CREATE TABLE public.beta_permission_options(
 ALTER TABLE public.beta_permission_options ENABLE ROW LEVEL SECURITY;
 REVOKE ALL ON public.beta_permission_options FROM PUBLIC,anon,authenticated;
 GRANT SELECT ON public.beta_permission_options TO service_role;
-CREATE TEMP TABLE beta_permission_seed(role text,resource text,action text,scope text,label text) ON COMMIT DROP;
-INSERT INTO beta_permission_seed VALUES
+WITH seed(role,resource,action,scope,label) AS (VALUES 
 ('rrhh','employees','manage','all','Crear, editar, retirar e importar empleados'),
 ('rrhh','compensation','read','all','Consultar remuneración e historial'),
 ('empleado','compensation','read','own','Consultar remuneración propia'),
@@ -20,11 +19,22 @@ INSERT INTO beta_permission_seed VALUES
 ('rrhh','certificates','salary','all','Generar certificado con salario'),
 ('rrhh','reports','read','aggregate','Consultar reportes agregados'),
 ('direccion','reports','read','aggregate','Consultar reportes agregados'),
-('rrhh','reports','detail','all','Exportar detalle individual de empleados');
+('rrhh','reports','detail','all','Exportar detalle individual de empleados'))
 INSERT INTO public.permissions(resource,action,data_scope,purpose)
- SELECT DISTINCT resource,action,scope,label FROM beta_permission_seed ON CONFLICT(resource,action,data_scope) DO NOTHING;
+ SELECT DISTINCT resource,action,scope,label FROM seed ON CONFLICT(resource,action,data_scope) DO NOTHING;
+WITH seed(role,resource,action,scope,label) AS (VALUES 
+('rrhh','employees','manage','all','Crear, editar, retirar e importar empleados'),
+('rrhh','compensation','read','all','Consultar remuneración e historial'),
+('empleado','compensation','read','own','Consultar remuneración propia'),
+('rrhh','compensation','write','all','Registrar vigencias de remuneración'),
+('rrhh','certificates','generate','all','Generar documentos a partir de datos laborales'),
+('empleado','certificates','generate','own','Generar certificación propia sin salario'),
+('rrhh','certificates','salary','all','Generar certificado con salario'),
+('rrhh','reports','read','aggregate','Consultar reportes agregados'),
+('direccion','reports','read','aggregate','Consultar reportes agregados'),
+('rrhh','reports','detail','all','Exportar detalle individual de empleados'))
 INSERT INTO public.beta_permission_options(role,permission_id,label)
- SELECT s.role::public.alfarh_role,p.id,s.label FROM beta_permission_seed s JOIN public.permissions p ON p.resource=s.resource AND p.action=s.action AND p.data_scope=s.scope;
+ SELECT s.role::public.alfarh_role,p.id,s.label FROM seed s JOIN public.permissions p ON p.resource=s.resource AND p.action=s.action AND p.data_scope=s.scope;
 INSERT INTO public.role_permissions(role,permission_id)
  SELECT role,permission_id FROM public.beta_permission_options ON CONFLICT DO NOTHING;
 CREATE TABLE public.beta_permission_history(
@@ -189,7 +199,7 @@ CREATE OR REPLACE FUNCTION public.m6_detail_rows(_cutoff date, _site uuid, _area
  SET search_path TO 'public'
 AS $function$
 BEGIN
- IF NOT public.beta_capability_allowed('reports','detail') THEN RETURN public.denied(auth.uid(),'permission.denied','reports',NULL); END IF;
+ IF NOT public.beta_capability_allowed('reports','detail') OR NOT public.beta_capability_allowed('reports','read') THEN RETURN public.denied(auth.uid(),'permission.denied','reports',NULL); END IF;
 
  IF NOT public.acts_as('rrhh') THEN RETURN public.denied(auth.uid(),'report.export_detail','employees',NULL); END IF;
  PERFORM public.record_audit(auth.uid(),'report.export_detail','employees',NULL,'allowed');
@@ -261,7 +271,7 @@ CREATE OR REPLACE FUNCTION public.beta_m6_detail_rows(_cutoff date, _site uuid, 
  SET search_path TO 'public'
 AS $function$
 BEGIN
- IF NOT public.beta_capability_allowed('reports','detail') THEN RETURN public.denied(auth.uid(),'permission.denied','reports',NULL); END IF;
+ IF NOT public.beta_capability_allowed('reports','detail') OR NOT public.beta_capability_allowed('reports','read') THEN RETURN public.denied(auth.uid(),'permission.denied','reports',NULL); END IF;
 
  IF NOT public.acts_as('rrhh') THEN RETURN public.denied(auth.uid(),'report.export_detail','employees',NULL); END IF;
  PERFORM public.record_audit(auth.uid(),'report.export_detail','employees',NULL,'allowed');

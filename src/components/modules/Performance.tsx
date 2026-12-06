@@ -13,7 +13,7 @@ export function PerformancePage(){
   const me=useIdentity(); const isHR=me.roles.includes('rrhh');
   const ov=useOpQuery(['eval'],{op:'eval.overview'}); const {act,msg,busy}=useAction();
   const cycles=(ov.data?.ok?ov.data['cycles']:[]) as Cycle[]; const evs=(ov.data?.ok?ov.data['evaluations']:[]) as Ev[]; const comps=(ov.data?.ok?ov.data['competencies']:null) as Array<{id:string;code:string;label:string}>|null;
-  const [cycleFilter,setCycleFilter]=useState('');const [statusFilter,setStatusFilter]=useState<EvaluationStatus|''>('');const [search,setSearch]=useState('');
+  const [showAgenda,setShowAgenda]=useState(false);const [cycleFilter,setCycleFilter]=useState('');const [statusFilter,setStatusFilter]=useState<EvaluationStatus|''>('');const [search,setSearch]=useState('');
   const today=new Intl.DateTimeFormat('sv-SE',{timeZone:'America/Bogota',year:'numeric',month:'2-digit',day:'2-digit'}).format(new Date());
   const progress=(e:Ev,c:Cycle)=>new EvaluationProgress(e,c,today).status;
   const filtered=evs.filter(e=>{const c=cycles.find(x=>x.id===e.cycleId);return !!c&&(!cycleFilter||e.cycleId===cycleFilter)&&(!statusFilter||progress(e,c)===statusFilter)&&(!search||(`${e.code} ${e.employee}`).toLowerCase().includes(search.trim().toLowerCase()));});
@@ -33,6 +33,8 @@ export function PerformancePage(){
         <select aria-label="Filtrar por ciclo" className={selectCls} value={cycleFilter} onChange={e=>setCycleFilter(e.target.value)}><option value="">Todos los ciclos</option>{cycles.map(c=><option key={c.id} value={c.id}>{c.name}</option>)}</select>
         <select aria-label="Filtrar por estado" className={selectCls} value={statusFilter} onChange={e=>setStatusFilter(e.target.value as EvaluationStatus|'')}><option value="">Todos los estados</option>{Object.entries(evaluationStatusLabels).map(([k,v])=><option key={k} value={k}>{v}</option>)}</select>
       </div>
+      <Button type="button" variant="outline" className="mb-3" onClick={()=>setShowAgenda(v=>!v)}>{showAgenda?'Ocultar agenda':'Ver agenda de evaluaciones'}</Button>
+      {showAgenda&&<div className="mb-4 max-h-96 overflow-auto rounded border p-3"><h3 className="font-medium">Agenda por fecha programada</h3>{[...new Set(filtered.flatMap(e=>e.scheduledOn?[e.scheduledOn]:[]))].sort().map(day=><div key={day} className="mt-3 border-t pt-2"><p className="text-sm font-medium">{day}</p><ul className="mt-1 space-y-1 text-sm">{filtered.filter(e=>e.scheduledOn===day).map(e=><li key={e.id}>{e.employee} · {cycles.find(c=>c.id===e.cycleId)?.name} · límite {e.dueOn??'—'}</li>)}</ul></div>)}{!filtered.some(e=>e.scheduledOn)&&<p className="text-sm text-muted-foreground">Sin fechas programadas para esta selección.</p>}</div>}
       <p className="mb-3 text-xs text-muted-foreground">{filtered.length} evaluaciones visibles. {isHR?'La revisión de vencimientos es manual.':''}</p>
       {ov.data?.ok&&(!filtered.length?<p className="text-sm text-muted-foreground">No hay evaluaciones para esta selección.</p>:<ul className="divide-y border-y">{filtered.map(e=>{const c=cycles.find(x=>x.id===e.cycleId)!;return <li key={e.id} className="py-4 text-sm">
         <p className="font-medium">{e.code} · {e.employee} · {c.name}</p><p className="text-muted-foreground">{evaluationStatusLabels[progress(e,c)]}{e.mine?' · Mi evaluación':''}</p>

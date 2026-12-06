@@ -1,4 +1,5 @@
 import {useState} from 'react';
+import {fillTemplate} from '@/domain/modules';
 import {useQuery,useQueryClient} from '@tanstack/react-query';
 import {useServerFn} from '@tanstack/react-start';
 import {listTemplates,saveTemplate} from '@/lib/document-templates.functions';
@@ -25,6 +26,6 @@ function TemplateEditor({kind,current}:{kind:TemplateKind;current?:TemplateVersi
  <p className="text-xs text-muted-foreground">Variables disponibles: {DocumentTemplatePolicy.variables(kind).map(v=>'{'+v+'}').join(' · ')}</p>
  <Field id="tpl-signatory" label="Nombre o cargo del firmante"><Input id="tpl-signatory" required maxLength={160} value={signatory} onChange={e=>setSignatory(e.target.value)}/></Field>
  <p className="text-xs text-muted-foreground">{current?'Versión vigente: '+current.revision:'Sin versión personalizada. Los certificados y vacaciones conservan su plantilla anterior; los documentos nuevos requieren configuración.'}</p>
- <Button disabled={busy}>Guardar nueva versión</Button><Msg m={msg}/>
+ <details className="rounded border p-4"><summary className="cursor-pointer font-medium">Vista previa con datos ficticios</summary><div className="mt-3 rounded border bg-card p-6 text-sm"><p className="text-xs font-medium text-muted-foreground">VISTA PREVIA · SIN VALIDEZ</p><h3 className="my-4 text-center font-display text-xl">{title}</h3><p className="whitespace-pre-wrap">{fillTemplate(body,{empresa:'Empresa de demostración',nit:'NIT de ejemplo',direccion:'Dirección de ejemplo',ciudad:'Bogotá',nombre:'Persona de demostración',documento:'0000000000',tipo_documento:'CC',cargo:'Cargo de ejemplo',fecha_ingreso:'2025-01-01',fecha_retiro:'2026-12-01',contrato:'Término indefinido',estado:'Retirado',fecha_expedicion:'2026-12-06',salario:'3.000.000,00',moneda:'COP',tipo_remuneracion:'Salario mensual',desde:'2026-12-01',hasta:'2026-12-05',dias:5,aprobada:'2026-11-25'})}</p><p className="mt-8 border-t pt-2">{signatory}</p></div></details><Button disabled={busy}>Guardar nueva versión</Button><Msg m={msg}/>
  </form>;
 }
