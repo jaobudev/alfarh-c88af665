@@ -1,5 +1,15 @@
 # Autorización individual — Jair Otero, 04/12/2026
 
+## Complemento Beta — recibido 06/12/2026, 04:01 UTC
+
+Autorización literal del titular: «Conservar la funcionalidad, trasladar las reglas generales a Configurar Empresa y aplicar automáticamente según el tipo de vinculación, permitiendo excepciones justificadas por RRHH».
+
+TI administra reglas generales por vínculo sin consultar fichas. RRHH registra excepciones individuales con motivo, evidencia, responsable y vigencia, sin autorizar incumplimientos legales. Se distinguen obligatorio, opcional, no aplica y pendiente; los condicionales no definidos siguen pendientes. La excepción vigente prevalece sobre la regla; se preservan antecedentes y cortes anteriores. Esta autorización no aprueba nuevas obligaciones particulares ni la evidencia de seguridad empresarial.
+
+Estado aplicado: migraciones 0038–0039, 25 reglas iniciales para los cinco vínculos existentes. Identificación y contrato conservan obligatoriedad; EPS, ARL y pensión conservan condiciones pendientes y determinaciones individuales anteriores. Una regla nueva que declare pendiente sustituye el antecedente, sin inferir cumplimiento. Las excepciones registradas prevalecen durante su vigencia; al vencer se retorna a la regla, sin reactivar una excepción anterior. Se conserva responsable, motivo, evidencia y revisión de obligaciones. La creación de versiones y excepciones comienza el día siguiente en Colombia o una fecha posterior, preservando cortes ya transcurridos. No se alteran documentos, estados de solicitudes ni credenciales.
+
+Verificación dirigida: siete comprobaciones TS sobre estados, evidencia, revisión, vigencia y transmisión del corte; cuatro comprobaciones SQL sobre resolución histórica, requisitos aprobados, condiciones pendientes y permisos, sin identidades ficticias de prueba ni afirmaciones MFA fabricadas. Compilación automática correcta. 200 empleados, 194 perfiles, 981 versiones, 351 vacaciones, 501 novedades, 600 evaluaciones y 500 avisos académicos conservados; cero excepciones individuales nuevas. Los formularios autenticados TI/RRHH quedan pendientes de comprobación con sesión QA válida. No se ejecutaron suites integrales ni se publicó; SEG-02 sigue abierto y evidencia empresarial pendiente.
+
 AlfaRH copia, entorno académico. Fuente: instrucción expresa del usuario a las 18:36 UTC del 04/12/2026, conservada en el historial de conversación del proyecto. No es una firma ni un acta fabricada.
 
 Se aprueban exclusivamente las 24 claves siguientes; se conservan decisiones anteriores. En esa autorización de las 18:36 UTC no se aprobó `security.activation_evidence` ni se aceptó el riesgo SEG-02. Una autorización posterior e independiente de las 20:42 UTC registró la excepción académica temporal y revocable documentada en [EXCEPCION-ACADEMICA.md](EXCEPCION-ACADEMICA.md), sin cerrar SEG-02 ni aprobar evidencia empresarial. Publicación, correo externo y contratación siguen desautorizados. No se ejecutan pruebas formales, navegador, carga, UAT ni restauración en esta fase.

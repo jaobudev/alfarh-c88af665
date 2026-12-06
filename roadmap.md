@@ -1,5 +1,7 @@
 # AlfaRH · Construcción real fase 1
 ## Ampliación Beta autorizada — 05/12/2026
+- [x] Decisión adicional: 0038–0039 registran autorización, 25 reglas versionadas por vínculo en Configurar Empresa (TI), resolución única fechada y excepciones contextuales RRHH con evidencia/revisión/vigencia; expediente/alertas/M6 comparten criterio y conservan antecedentes. Siete comprobaciones puntuales TS y cuatro SQL correctas; compilación automática OK, datos/cuentas preservados.
+- [ ] Comprobar desde sesiones TI/RRHH válidas la edición de reglas y excepción contextual: no se usó la cuenta titular ni se fabricó MFA; la verificación autenticada requiere acceso QA AAL2 autorizado.
 - [x] A/B base: configuración empresarial versionada (0032), CRUD de catálogos/relaciones, logo/favicon raster privado, tres paletas, marca en login/header/metadatos y nuevas inscripciones TOTP; contactos/dominios futuros sin alterar gates. UI autenticada pendiente de comprobación con cuenta QA AAL2.
 - [ ] A/B: permisos dinámicos efectivos, delegación restringida y recuperación con proveedor verificado (sin habilitar correo externo).
 - [x] C base: exportación CSV/JSON de listado sin credenciales y filtros SQL por sede/ciudad/área/proyecto/fechas (0037); sin cambios de cuentas.

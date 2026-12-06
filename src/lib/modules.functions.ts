@@ -20,7 +20,6 @@ const op=z.discriminatedUnion('op',[
   z.object({op:z.literal('docs.types')}),
   z.object({op:z.literal('docs.saveType'),code:z.string().regex(/^[A-Z0-9_-]{2,30}$/),label:z.string().trim().min(3).max(120)}),
   z.object({op:z.literal('docs.runAlerts')}),
-  z.object({op:z.literal('docs.applicability'),employeeId:id,code:z.enum(['EPS','ARL','PENSION']),applicable:z.boolean(),evidence:z.string().trim().min(10).max(500)}),
   z.object({op:z.literal('docs.salaryAuthorization'),employeeId:id,amount:z.number().positive(),currency:z.string().regex(/^[A-Z]{3}$/),until:day,evidence:z.string().trim().min(10).max(500)}),
   z.object({op:z.literal('vac.overview'),employeeId:id}),
   z.object({op:z.literal('vac.queue')}),
@@ -61,7 +60,6 @@ function toRpc(o:Op):[string,Record<string,unknown>]{
     case 'docs.types': return ['m2_document_types',{}];
     case 'docs.saveType': return ['m2_save_document_type',{_code:o.code,_label:o.label}];
     case 'docs.runAlerts': return ['m2_generate_alerts',{}];
-    case 'docs.applicability': return ['m2_applicability',{_employee:o.employeeId,_code:o.code,_applicable:o.applicable,_evidence:o.evidence}];
     case 'docs.salaryAuthorization': return ['m2_salary_authorization',{_employee:o.employeeId,_amount:o.amount,_currency:o.currency,_until:o.until,_evidence:o.evidence}];
     case 'vac.overview': return ['m3_overview',{_employee:o.employeeId}];
     case 'vac.queue': return ['m3_pending_approvals',{}];

@@ -11,15 +11,17 @@ import { companyQuery,brandQuery } from '@/lib/company-query';
 import { saveCompany,saveCompanyCatalog,saveCompanyRelation,uploadBrandAsset } from '@/lib/company.functions';
 import { companyProfileSchema,catalogSchema,type CompanyProfile,type CompanyView,type CatalogKind,type CatalogItem,type CatalogInput } from '@/domain/company';
 import { Field,Section,Msg,selectCls } from '@/components/modules/kit';
+import { CompanyDocumentRules } from './DocumentRules';
 
 const names:Record<CatalogKind,string>={sites:'Sedes',projects:'Proyectos',areas:'Áreas y dependencias',groups:'Grupos de cargos',positions:'Cargos',contracts:'Tipos de contrato',identifications:'Identificación'};
 const kinds=Object.keys(names) as CatalogKind[];
 export function CompanySettings(){
   const {data}=useSuspenseQuery(companyQuery);
   return <><header className="mb-6"><p className="mb-1 text-sm text-muted-foreground">Administración</p><h1 className="font-display text-3xl font-semibold text-institutional">Configurar empresa</h1></header>
-    <Tabs defaultValue="profile"><TabsList className="mb-6 flex h-auto flex-wrap justify-start gap-1"><TabsTrigger value="profile"><Building2 className="mr-2 size-4"/>Empresa</TabsTrigger><TabsTrigger value="organization"><Network className="mr-2 size-4"/>Organización</TabsTrigger><TabsTrigger value="branding"><Palette className="mr-2 size-4"/>Identidad visual</TabsTrigger><TabsTrigger value="access"><ShieldCheck className="mr-2 size-4"/>Acceso y contacto</TabsTrigger></TabsList>
+    <Tabs defaultValue="profile"><TabsList className="mb-6 flex h-auto flex-wrap justify-start gap-1"><TabsTrigger value="profile"><Building2 className="mr-2 size-4"/>Empresa</TabsTrigger><TabsTrigger value="organization"><Network className="mr-2 size-4"/>Organización</TabsTrigger><TabsTrigger value="documents">Reglas documentales</TabsTrigger><TabsTrigger value="branding"><Palette className="mr-2 size-4"/>Identidad visual</TabsTrigger><TabsTrigger value="access"><ShieldCheck className="mr-2 size-4"/>Acceso y contacto</TabsTrigger></TabsList>
     <TabsContent value="profile"><CompanyProfileForm key={data.settings.revision} profile={data.settings} mode="profile"/></TabsContent>
     <TabsContent value="organization"><Organization data={data}/></TabsContent>
+    <TabsContent value="documents"><CompanyDocumentRules/></TabsContent>
     <TabsContent value="branding"><Branding profile={data.settings}/></TabsContent>
     <TabsContent value="access"><CompanyProfileForm key={data.settings.revision} profile={data.settings} mode="access"/><CoreSecurity data={data}/></TabsContent></Tabs>
     <details className="mt-6 border-t pt-4"><summary className="cursor-pointer text-sm text-muted-foreground">Historial de configuración</summary><ul className="mt-3 divide-y text-sm">{data.history.map(h=><li key={h.revision+'-'+h.resource} className="flex flex-wrap justify-between gap-2 py-2"><span>Versión {h.revision} · {names[h.resource as CatalogKind]??(h.resource==='company'?'Empresa':h.resource==='branding'?'Identidad visual':'Relaciones')}</span><time>{new Date(h.recorded_at).toLocaleString('es-CO')}</time></li>)}</ul></details>

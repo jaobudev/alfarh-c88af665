@@ -2,16 +2,7 @@ import { useState } from 'react';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Checkbox } from '@/components/ui/checkbox';
-import { Field, Msg, Section, EmployeePicker, selectCls, useAction } from './kit';
-
-export function DocumentApplicability({employeeId}:{employeeId:string}){
-  const {act,msg,busy}=useAction();const [code,setCode]=useState<'EPS'|'ARL'|'PENSION'>('PENSION');const [applies,setApplies]=useState(false);const [evidence,setEvidence]=useState('');
-  return <form className="mt-5 grid gap-3 border-t pt-4 sm:grid-cols-3" onSubmit={e=>{e.preventDefault();void act({op:'docs.applicability',employeeId,code,applicable:applies,evidence},'Aplicabilidad registrada con evidencia.');}}>
-    <Field id="app-code" label="Aplicabilidad por vínculo"><select id="app-code" className={selectCls} value={code} onChange={e=>setCode(e.target.value as typeof code)}>{['PENSION','EPS','ARL'].map(c=><option key={c}>{c}</option>)}</select></Field>
-    <label className="flex items-center gap-2 text-sm"><Checkbox checked={applies} onCheckedChange={v=>setApplies(v===true)}/>Aplica a esta ficha</label>
-    <Field id="app-evidence" label="Fundamento individual"><Input id="app-evidence" required minLength={10} value={evidence} onChange={e=>setEvidence(e.target.value)}/></Field><Button disabled={busy||evidence.length<10}>Registrar aplicabilidad</Button><Msg m={msg}/>
-  </form>;
-}
+import { Field, Msg, Section, EmployeePicker, useAction } from './kit';
 
 export function SalaryAuthorization({employeeId}:{employeeId:string}){
   const {act,msg,busy}=useAction();const [f,setF]=useState({amount:'',currency:'',until:'',evidence:''});

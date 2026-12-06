@@ -1,0 +1,23 @@
+ALTER TABLE public.document_rule_exceptions ADD COLUMN legal_review_confirmed boolean NOT NULL DEFAULT false;
+DO $$ DECLARE s text;BEGIN
+ s:=pg_get_functiondef('public.document_requirement_resolution(uuid,date)'::regprocedure);
+ s:=replace(s,'r.state rule_state,x.id','r.state rule_state,r.revision rule_revision,x.id');
+ s:=replace(s,'WHEN rule_state IS NOT NULL AND rule_state<>''pendiente'' THEN rule_state','WHEN rule_state IS NOT NULL AND (rule_state<>''pendiente'' OR rule_revision>1) THEN rule_state');
+ s:=replace(s,'WHEN rule_state IS NOT NULL AND rule_state<>''pendiente'' THEN ''regla''','WHEN rule_state IS NOT NULL AND (rule_state<>''pendiente'' OR rule_revision>1) THEN ''regla''');EXECUTE s;
+ s:=pg_get_functiondef('public.document_rule_save(jsonb)'::regprocedure);s:=replace(s,'CURRENT_DATE','(now() AT TIME ZONE ''America/Bogota'')::date');EXECUTE s;
+ s:=pg_get_functiondef('public.document_exception_save(uuid,jsonb)'::regprocedure);s:=replace(s,'CURRENT_DATE','(now() AT TIME ZONE ''America/Bogota'')::date');s:=replace(s,'created_by,supersedes) VALUES','created_by,supersedes,legal_review_confirmed) VALUES');s:=replace(s,'auth.uid(),prev) RETURNING','auth.uid(),prev,true) RETURNING');EXECUTE s;
+ s:=pg_get_functiondef('public.document_requirements_view(uuid,date)'::regprocedure);s:=replace(s,'RETURN jsonb_build_object(''ok'',true','IF public.academic_exception_active() AND NOT EXISTS(SELECT 1 FROM public.employees WHERE id=_employee AND synthetic) THEN RETURN public.denied(auth.uid(),''document.requirements.read'',''employees'',_employee);END IF; RETURN jsonb_build_object(''ok'',true');EXECUTE s;
+ s:=pg_get_functiondef('public.m2_list_alerts()'::regprocedure);IF position('JOIN public.employees e ON e.id=d.employee_id' IN s)=0 THEN RAISE EXCEPTION 'Expected alert list predicate missing';END IF;
+ s:=replace(s,'JOIN public.employees e ON e.id=d.employee_id','JOIN public.employees e ON e.id=d.employee_id WHERE NOT EXISTS(SELECT 1 FROM public.document_requirement_resolution(d.employee_id,(now() AT TIME ZONE ''America/Bogota'')::date) req JOIN public.catalogs cat ON cat.code=req.code AND cat.id=d.catalog_id WHERE req.state IN (''no_aplica'',''pendiente''))');EXECUTE s;
+END $$;
+CREATE OR REPLACE FUNCTION public.m2_document_requirements(_employee uuid) RETURNS TABLE(code text,applicable boolean) LANGUAGE sql STABLE SECURITY DEFINER SET search_path='' AS $$ SELECT * FROM public.m2_document_requirements_at(_employee,(now() AT TIME ZONE 'America/Bogota')::date) $$;
+CREATE OR REPLACE FUNCTION public.m2_applicability(_employee uuid,_code text,_applicable boolean,_evidence text) RETURNS jsonb LANGUAGE sql SECURITY DEFINER SET search_path='' AS $$ SELECT jsonb_build_object('ok',false,'error','La configuración individual ordinaria fue sustituida por reglas generales y excepciones justificadas.') $$;
+COMMENT ON FUNCTION public.m2_applicability(uuid,text,boolean,text) IS 'DEPRECATED: read-only rejection; use document_exception_save. Historical document_applicability remains immutable through application operations.';
+-- Directed, read-only checks of the applied resolver. No test identities, MFA claims, documents or exceptions are fabricated.
+DO $$ DECLARE n integer;BEGIN
+ IF EXISTS(SELECT 1 FROM public.employees e CROSS JOIN LATERAL public.document_requirement_resolution(e.id,'2026-12-04')r LEFT JOIN public.document_applicability a ON a.employee_id=e.id AND a.catalog_code=r.code WHERE r.state IS DISTINCT FROM CASE WHEN r.code IN ('EPS','ARL','PENSION') THEN CASE WHEN a.applicable IS NULL THEN 'pendiente' WHEN a.applicable THEN 'obligatorio' ELSE 'no_aplica' END ELSE 'obligatorio' END) THEN RAISE EXCEPTION 'Historical requirements changed';END IF;
+ SELECT count(*) INTO n FROM public.contract_document_rules WHERE state='obligatorio' AND catalog_code IN ('IDENTIFICACION','CONTRATO');IF n<>10 THEN RAISE EXCEPTION 'Expected two approved unconditional requirements per five contracts';END IF;
+ IF EXISTS(SELECT 1 FROM public.contract_document_rules WHERE catalog_code IN ('EPS','ARL','PENSION') AND state<>'pendiente') THEN RAISE EXCEPTION 'Unapproved conditional obligations introduced';END IF;
+ IF has_function_privilege('authenticated','public.m2_applicability(uuid,text,boolean,text)','execute') OR has_function_privilege('anon','public.document_exception_save(uuid,jsonb)','execute') THEN RAISE EXCEPTION 'Unexpected documentary privilege';END IF;
+ RAISE NOTICE 'Four directed database checks passed: historical resolution, approved requirements, unresolved conditions and restricted access.';
+END $$;

@@ -735,6 +735,54 @@ export type Database = {
           },
         ]
       }
+      contract_document_rules: {
+        Row: {
+          catalog_code: string
+          contract_id: string
+          created_by: string | null
+          effective_on: string
+          evidence_reference: string
+          id: string
+          reason: string
+          recorded_at: string
+          revision: number
+          state: string
+        }
+        ComputedFields: never
+        Insert: {
+          catalog_code: string
+          contract_id: string
+          created_by?: string | null
+          effective_on: string
+          evidence_reference: string
+          id?: string
+          reason: string
+          recorded_at?: string
+          revision: number
+          state: string
+        }
+        Update: {
+          catalog_code?: string
+          contract_id?: string
+          created_by?: string | null
+          effective_on?: string
+          evidence_reference?: string
+          id?: string
+          reason?: string
+          recorded_at?: string
+          revision?: number
+          state?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "contract_document_rules_contract_id_fkey"
+            columns: ["contract_id"]
+            isOneToOne: false
+            referencedRelation: "catalogs"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       cycle_competencies: {
         Row: {
           competency_id: string
@@ -1019,6 +1067,74 @@ export type Database = {
             columns: ["seed_batch_id"]
             isOneToOne: false
             referencedRelation: "seed_batches"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      document_rule_exceptions: {
+        Row: {
+          catalog_code: string
+          created_by: string
+          effective_on: string
+          employee_id: string
+          evidence_reference: string
+          expires_on: string | null
+          id: string
+          legal_review_confirmed: boolean
+          reason: string
+          recorded_at: string
+          state: string
+          supersedes: string | null
+        }
+        ComputedFields: never
+        Insert: {
+          catalog_code: string
+          created_by: string
+          effective_on: string
+          employee_id: string
+          evidence_reference: string
+          expires_on?: string | null
+          id?: string
+          legal_review_confirmed?: boolean
+          reason: string
+          recorded_at?: string
+          state: string
+          supersedes?: string | null
+        }
+        Update: {
+          catalog_code?: string
+          created_by?: string
+          effective_on?: string
+          employee_id?: string
+          evidence_reference?: string
+          expires_on?: string | null
+          id?: string
+          legal_review_confirmed?: boolean
+          reason?: string
+          recorded_at?: string
+          state?: string
+          supersedes?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "document_rule_exceptions_created_by_fkey"
+            columns: ["created_by"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "document_rule_exceptions_employee_id_fkey"
+            columns: ["employee_id"]
+            isOneToOne: false
+            referencedRelation: "employees"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "document_rule_exceptions_supersedes_fkey"
+            columns: ["supersedes"]
+            isOneToOne: false
+            referencedRelation: "document_rule_exceptions"
             referencedColumns: ["id"]
           },
         ]
@@ -2957,6 +3073,26 @@ export type Database = {
         }
         Returns: Json
       }
+      document_exception_save: {
+        Args: { _d: Json; _employee: string }
+        Returns: Json
+      }
+      document_requirement_resolution: {
+        Args: { _cutoff: string; _employee: string }
+        Returns: {
+          code: string
+          exception_id: string
+          rule_id: string
+          source: string
+          state: string
+        }[]
+      }
+      document_requirements_view: {
+        Args: { _cutoff: string; _employee: string }
+        Returns: Json
+      }
+      document_rule_save: { Args: { _d: Json }; Returns: Json }
+      document_rules_admin: { Args: Record<PropertyKey, never>; Returns: Json }
       email_claim_batch: {
         Args: { _limit: number }
         Returns: {
@@ -3057,6 +3193,13 @@ export type Database = {
       m2_certificate_data: { Args: { _employee: string }; Returns: Json }
       m2_document_requirements: {
         Args: { _employee: string }
+        Returns: {
+          applicable: boolean
+          code: string
+        }[]
+      }
+      m2_document_requirements_at: {
+        Args: { _cutoff: string; _employee: string }
         Returns: {
           applicable: boolean
           code: string
