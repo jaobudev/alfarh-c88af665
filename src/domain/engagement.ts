@@ -17,7 +17,7 @@ export const eventLabel=(event:string)=>({
   'novelty.submitted':'Nueva novedad por revisar','novelty.aprobada':'Novedad aprobada','novelty.rechazada':'Novedad rechazada','novelty.cancelada':'Novedad cancelada',
   'evaluation.published':'Resultado de desempeño publicado','evaluation.scheduled':'Evaluación programada','evaluation.completed':'Evaluación completada','evaluation.due':'Evaluación pendiente en fecha límite',
   'document.expiry_30':'Documento próximo a vencer: 30 días','document.expiry_15':'Documento próximo a vencer: 15 días','document.expiry_7':'Documento próximo a vencer: 7 días',
-  'support.created':'Nueva solicitud de soporte','support.updated':'Actualización de tu solicitud de soporte',
+  'document.submitted':'Documento recibido para revisión','document.accepted':'Documento aceptado por RRHH','document.rejected':'Documento rechazado por RRHH','support.created':'Nueva solicitud de soporte','support.updated':'Actualización de tu solicitud de soporte',
   'academic.document':'Aviso documental','academic.workflow':'Aviso de trámite',
 } as Record<string,string>)[event]??'Actualización disponible';
 /** Only existing, role-authorized pages are linked; destination revalidates permissions. */

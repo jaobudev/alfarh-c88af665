@@ -6,6 +6,7 @@ import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Textarea } from '@/components/ui/textarea';
 import { PageTitle, QueryFeedback, Section, DecisionBlockers, EmployeePicker, Field, Msg, selectCls, useAction, useIdentity, useOpQuery, newKey, download, stateLabel } from './kit';
+import { SubmissionForm } from '@/components/real/DocumentSubmissions';
 import { confirmAsk } from './dialogs';
 
 type Req={id:string;startsOn:string;endsOn:string;days:number|null;state:string;reason:string|null;decisionReason:string|null;letter:boolean;signed:boolean;verified:boolean;history:Array<{from:string|null;to:string;at:string;reason:string|null}>};
@@ -41,11 +42,12 @@ export function VacationsPage(){
         <div className="flex flex-wrap justify-end gap-1">
           {r.state==='borrador'&&<Button size="sm" variant="outline" disabled={busy} onClick={()=>act({op:'vac.transition',requestId:r.id,action:'radicar',reason:null},'Solicitud radicada.')}>Radicar</Button>}
           {!['rechazada','cancelada','disfrutada'].includes(r.state)&&<Button size="sm" variant="ghost" disabled={busy} onClick={async()=>{if(await confirmAsk('¿Cancelar la solicitud?','Los días reservados se liberan según la política aprobada.','Cancelar solicitud',true))void act({op:'vac.transition',requestId:r.id,action:'cancelar',reason:'Cancelada por solicitante o RRHH'},'Solicitud cancelada.');}}>Cancelar</Button>}
-          {['aprobada','disfrutada'].includes(r.state)&&<Button size="sm" variant="outline" onClick={async()=>{const x=await pdf({data:{kind:'vacation_letter',requestId:r.id}});if(x.ok)download(x.name,x.base64,'application/pdf');setPmsg({ok:x.ok,text:x.ok?'Carta generada: descárgala, fírmala manualmente y RRHH cargará el PDF firmado.':x.error});}}><FileText/>Carta PDF</Button>}
+          {['aprobada','disfrutada'].includes(r.state)&&<Button size="sm" variant="outline" onClick={async()=>{const x=await pdf({data:{kind:'vacation_letter',requestId:r.id}});if(x.ok)download(x.name,x.base64,'application/pdf');setPmsg({ok:x.ok,text:x.ok?'Carta generada: descárgala, fírmala manualmente y adjúntala desde esta solicitud.':x.error});}}><FileText/>Carta PDF</Button>}
           {isHR&&r.state==='aprobada'&&<Button size="sm" variant="outline" disabled={busy} onClick={()=>act({op:'vac.transition',requestId:r.id,action:'disfrutar',reason:'Disfrute registrado'},'Disfrute registrado.')}>Registrar disfrute</Button>}
-          {isHR&&r.letter&&!r.signed&&<Button size="sm" variant="outline" disabled={busy} onClick={()=>act({op:'vac.signed',requestId:r.id,versionId:null,verify:false},'Carta firmada vinculada.')}>Vincular carta firmada</Button>}
+          {isHR&&r.letter&&!r.signed&&<span className="text-xs text-muted-foreground">Revisa los documentos recibidos en Gestión documental.</span>}
           {isHR&&r.signed&&!r.verified&&<Button size="sm" disabled={busy} onClick={()=>act({op:'vac.signed',requestId:r.id,versionId:null,verify:true},'Firma verificada por RRHH.')}>Verificar firma</Button>}
         </div></div>
+        {me.roles.includes('empleado')&&r.letter&&!r.signed&&['aprobada','disfrutada'].includes(r.state)&&<details className="mt-3"><summary className="cursor-pointer font-medium">Adjuntar carta firmada</summary><SubmissionForm fixedKind="carta_vacaciones" resourceId={r.id}/></details>}
         <p className="mt-1 text-xs text-muted-foreground">Carta: {r.letter?'generada':'pendiente'} · Firmada: {r.signed?'cargada':'pendiente'} · Verificación RRHH: {r.verified?'sí':'pendiente'}</p>
         <ol className="mt-2 border-l pl-3 text-xs text-muted-foreground">{r.history.map((h,i)=><li key={i}>{h.at.slice(0,16).replace('T',' ')} · {h.from?stateLabel(h.from)+' → ':''}{stateLabel(h.to)}{h.reason?` · ${h.reason}`:''}</li>)}</ol>
       </li>)}</ul></Section>}

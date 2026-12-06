@@ -6,6 +6,7 @@ import { uploadDocument, downloadDocument, generatePdf } from '@/lib/modules.fun
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Checkbox } from '@/components/ui/checkbox';
+import { SubmissionsPanel } from '@/components/real/DocumentSubmissions';
 import { EmployeeDocumentRequirements } from '@/components/real/DocumentRules';
 import { PageTitle, QueryFeedback, Section, DecisionBlockers, EmployeePicker, Field, Msg, selectCls, useAction, useIdentity, useOpQuery, download } from './kit';
 
@@ -30,6 +31,7 @@ export function DocumentsPage(){
         <EmployeeDocumentRequirements key={emp} employeeId={emp} canExcept={isHR}/>
       </div>}
     </Section>
+    {(isHR||me.roles.includes('empleado'))&&<SubmissionsPanel isHR={isHR}/>}
     {isHR&&<DocTypes/>}
     {isHR&&<Section title="Alertas de vencimiento" aside={<Button variant="outline" disabled={busy} onClick={()=>act({op:'docs.runAlerts'},'Revisión de vencimientos ejecutada.')}><BellRing/>Ejecutar revisión</Button>}>
       <Msg m={msg}/><QueryFeedback query={alerts}/>
