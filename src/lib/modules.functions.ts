@@ -99,12 +99,12 @@ export const runModule=createServerFn({method:'POST'}).middleware([requireSupaba
 
 const MAX_UPLOAD=25*1024*1024; // transport ceiling only; the approved m2.max_file_size is enforced in the database use case
 export const uploadDocument=createServerFn({method:'POST'}).middleware([requireSupabaseAuth])
-  .inputValidator((d:unknown)=>z.object({employeeId:id,documentId:optId,catalogId:optId,title:z.string().trim().min(3).max(160),classification:z.enum(['interno','confidencial','restringido']),purpose:z.enum(['expediente','certificado','soporte_administrativo','desprendible','carta_vacaciones','soporte_novedad']),expiresOn:day.nullable(),fileName:z.string().min(3).max(200),mime:z.string().min(3).max(120),base64:z.string().max(Math.ceil(MAX_UPLOAD*4/3)+8)}).parse(d))
+  .inputValidator((d:unknown)=>z.object({employeeId:id,documentId:optId,catalogId:optId,title:z.string().trim().min(3).max(160),classification:z.enum(['interno','confidencial','restringido']),purpose:z.enum(['expediente','certificado','soporte_administrativo','desprendible','carta_vacaciones','soporte_novedad']),expiresOn:day.nullable(),fileName:z.string().min(3).max(200),mime:z.string().min(3).max(120),base64:z.string().max(Math.ceil(MAX_UPLOAD*4/3)+8),observations:z.string().trim().max(500).nullable().optional()}).parse(d))
   .handler(async({data,context})=>{
     const {moduleService,privateStore}=await import('./modules.server');
     const {createHash}=await import('node:crypto');
     const bytes=Buffer.from(data.base64,'base64'); const svc=await moduleService(context.supabase);
-    const prep=await svc.run('m2_prepare_version',{_employee:data.employeeId,_document:data.documentId,_catalog:data.catalogId,_title:data.title,_classification:data.classification,_purpose:data.purpose,_name:data.fileName,_mime:data.mime,_size:bytes.length,_expires:data.expiresOn});
+    const prep=await svc.run('beta_prepare_version',{_employee:data.employeeId,_document:data.documentId,_catalog:data.catalogId,_title:data.title,_classification:data.classification,_purpose:data.purpose,_name:data.fileName,_mime:data.mime,_size:bytes.length,_expires:data.expiresOn,_observations:data.observations??null});
     if(!prep.ok) return plain(prep);
     const ok=await (await privateStore()).put(String(prep['path']),new Uint8Array(bytes),data.mime);
     const fin=await svc.run('m2_finish_version',{_version:prep['versionId'],_sha:createHash('sha256').update(bytes).digest('hex'),_success:ok});
@@ -120,14 +120,14 @@ export const downloadDocument=createServerFn({method:'POST'}).middleware([requir
     return bytes?{ok:true as const,name:String(auth['name']),mime:String(auth['mime']),base64:Buffer.from(bytes).toString('base64')}:{ok:false as const,error:'Archivo no disponible.'};
   });
 export const generatePdf=createServerFn({method:'POST'}).middleware([requireSupabaseAuth])
-  .inputValidator((d:unknown)=>z.discriminatedUnion('kind',[z.object({kind:z.literal('certificate'),employeeId:id,salary:z.boolean().optional()}),z.object({kind:z.literal('vacation_letter'),requestId:id})]).parse(d))
+  .inputValidator((d:unknown)=>z.discriminatedUnion('kind',[z.object({kind:z.literal('certificate'),employeeId:id,salary:z.boolean().optional()}),z.object({kind:z.literal('vacation_letter'),requestId:id}),z.object({kind:z.literal('digital_card'),employeeId:id}),z.object({kind:z.literal('termination_letter'),employeeId:id}),z.object({kind:z.literal('exit_exam_letter'),employeeId:id})]).parse(d))
   .handler(async({data,context})=>{
     const {moduleService,renderPdf}=await import('./modules.server');
     const svc=await moduleService(context.supabase);
-    const r=data.kind==='certificate'?await svc.run(data.salary?'m2_salary_certificate_data':'m2_certificate_data',{_employee:data.employeeId}):await svc.run('m3_letter_data',{_id:data.requestId});
+    const r=await svc.run('beta_document_data',{_kind:data.kind==='certificate'?(data.salary?'certificate_salary':'certificate'):data.kind,_resource:data.kind==='vacation_letter'?data.requestId:data.employeeId});
     if(!r.ok) return {ok:false as const,error:r.error??'No autorizado.'};
     const tpl=z.object({title:z.string(),body:z.string(),signatory:z.string()}).parse(r['template']);
-    return {ok:true as const,name:(data.kind==='certificate'?'certificado-laboral':'carta-vacaciones')+'.pdf',base64:await renderPdf(tpl,r['data'] as Record<string,unknown>)};
+    return {ok:true as const,name:({certificate:'certificado-laboral',vacation_letter:'carta-vacaciones',digital_card:'carnet-digital',termination_letter:'carta-terminacion',exit_exam_letter:'carta-examen-egreso'}[data.kind])+'.pdf',base64:await renderPdf(tpl,r['data'] as Record<string,unknown>)};
   });
 export const exportReport=createServerFn({method:'POST'}).middleware([requireSupabaseAuth])
   .inputValidator((d:unknown)=>z.object({format:z.enum(['csv','xlsx']),detail:z.boolean(),from:day,to:day,cutoff:day,site:optId,area:optId,contract:optId}).parse(d))
