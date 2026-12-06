@@ -43,7 +43,7 @@ export function JobsPanel(){
   const d=q.data; type Job={code:string;label:string;enabled:boolean;missing:string[];requires:string[];maxAttempts:number}; type Run={job:string;runKey:string;trigger:string;status:string;attempts:number;created:number|null;error:string|null;startedAt:string};
   const jobs=(d?.ok?d['jobs']:[]) as Job[], runs=(d?.ok?d['runs']:[]) as Run[], outbox=(d?.ok?d['outbox']:{}) as Record<string,number>, errs=(d?.ok?d['outboxErrors']:[]) as Array<{event:string;status:string;attempts:number;error:string;at:string}>;
   return <>
-    <PageTitle code="HU-M2-02 · HU-TR-06" title="Tareas programadas y correo">Revisión diaria aprobada a las 07:00 de Colombia. Este backend no ofrece el programador requerido: se mantiene la ejecución manual autorizada. Correo externo deshabilitado.</PageTitle>
+    <PageTitle code="HU-M2-02 · HU-TR-06" title="Tareas programadas y correo">Revisión diaria aprobada a las 07:00 de Colombia. El punto de ejecución programada se prepara para integración; no hay programador activo. Se mantiene la ejecución manual autorizada. Correo externo deshabilitado.</PageTitle>
     {q.isLoading&&<p role="status" className="text-sm text-muted-foreground">Cargando estado…</p>}
     {q.isError||(d&&!d.ok)?<p role="alert" className="text-sm text-destructive">{d?.error??'No se pudo cargar el estado.'}</p>:null}
     <Section title="Tareas">{jobs.map(j=><div key={j.code} className="grid gap-3 border-y py-4 sm:grid-cols-[minmax(0,1fr)_auto]"><div className="min-w-0"><p className="font-medium">{j.label}</p><p className="font-mono text-xs text-muted-foreground">{j.code} · máx. {j.maxAttempts} intentos por día</p>

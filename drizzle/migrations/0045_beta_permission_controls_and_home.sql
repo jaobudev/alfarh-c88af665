@@ -147,6 +147,7 @@ DECLARE r jsonb; s public.employee_compensation; label text;BEGIN
  IF NOT public.acts_as('rrhh') THEN RETURN public.denied(auth.uid(),'certificate.compensation','compensation',_employee); END IF;
  SELECT * INTO s FROM public.employee_compensation WHERE employee_id=_employee AND starts_on<=CURRENT_DATE AND (ends_on IS NULL OR ends_on>=CURRENT_DATE) ORDER BY starts_on DESC LIMIT 1;
  IF s.id IS NULL THEN RETURN jsonb_build_object('ok',false,'error','No hay remuneración vigente válida para esta fecha.'); END IF;
+ IF NOT EXISTS(SELECT 1 FROM public.salary_certificate_authorizations a WHERE a.employee_id=_employee AND a.amount=s.amount AND a.currency=s.currency AND a.valid_until>=(now() AT TIME ZONE 'America/Bogota')::date) THEN RETURN jsonb_build_object('ok',false,'error','Registra una autorización individual vigente que coincida con la remuneración actual.');END IF;
  r:=public.m2_certificate_data(_employee);IF NOT coalesce((r->>'ok')::boolean,false) THEN RETURN r; END IF;
  label:=CASE s.kind WHEN 'honorarios' THEN 'Honorarios mensuales de referencia' WHEN 'apoyo_aprendizaje' THEN 'Apoyo mensual de aprendizaje' ELSE 'Salario mensual' END;
  r:=jsonb_set(r,'{data}',r->'data'||jsonb_build_object('salario',s.amount::text,'moneda','COP','tipo_remuneracion',label));r:=jsonb_set(r,'{template,body}',to_jsonb((r->'template'->>'body')||E'\n{tipo_remuneracion}: {salario} {moneda}.'));

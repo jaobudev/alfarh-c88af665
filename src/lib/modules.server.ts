@@ -13,7 +13,7 @@ export async function moduleService(client:SupabaseClient<Database>){
 export async function privateStore(){ const {CloudPrivateStore}=await import('@/infrastructure/module-gateway.server'); return new CloudPrivateStore(); }
 
 /** Renders an approved template to a real PDF. Synthetic records are watermarked as test data. */
-export async function renderPdf(template:{title:string;body:string;signatory:string}, data:Record<string,unknown>){
+export async function renderPdf(template:{title:string;body:string;signatory:string}, data:Record<string,unknown>,kind?:string){
   const {supabaseAdmin}=await import('@/integrations/supabase/client.server');
   const brand=await supabaseAdmin.rpc('company_public_brand');
   const configured=brand.data as {legalName?:string;logoPath?:string;logoMime?:string}|null;
@@ -38,6 +38,30 @@ export async function renderPdf(template:{title:string;body:string;signatory:str
       }
       result.push(line);
     }return result;
+  }
+  // Compact graphic credential; no photo, QR verification or automatic signature is invented.
+  if(kind==='digital_card'){
+    const page=pdf.addPage([340,215]);const ink=rgb(.08,.18,.31);const muted=rgb(.28,.38,.49);
+    page.drawRectangle({x:0,y:0,width:340,height:215,color:rgb(1,1,1)});
+    page.drawRectangle({x:0,y:170,width:340,height:45,color:ink});
+    let hy=196;for(const line of lines(company,logo?235:304,12,bold).slice(0,2)){page.drawText(line,{x:18,y:hy,size:12,font:bold,color:rgb(1,1,1)});hy-=14;}
+    if(logo){const ratio=Math.min(60/logo.width,29/logo.height);page.drawImage(logo,{x:264,y:178,width:logo.width*ratio,height:logo.height*ratio});}
+    page.drawRectangle({x:18,y:148,width:304,height:2,color:rgb(.1,.48,.57)});
+    page.drawText('CREDENCIAL DE VINCULACION',{x:18,y:157,size:8,font:bold,color:muted});
+    let y=130;for(const line of lines(String(data.nombre??''),304,15,bold).slice(0,2)){page.drawText(line,{x:18,y,size:15,font:bold,color:ink});y-=17;}
+    for(const value of [String(data.cargo??''),String(data.tipo_documento??'')+' '+String(data.documento??'')]){
+      for(const line of lines(value,304,10).slice(0,2)){page.drawText(line,{x:18,y,size:10,font,color:muted});y-=12;}
+    }
+    page.drawText('Expedida: '+String(data.fecha_expedicion),{x:18,y:39,size:8,font,color:muted});
+    page.drawRectangle({x:0,y:0,width:340,height:25,color:ink});
+    page.drawText(data.sintetico?'DEMOSTRACION - SIN VALIDEZ':'Identificacion interna · No es documento oficial',{x:18,y:9,size:8,font:bold,color:rgb(1,1,1)});
+    // Preserve configured content on a second page, not cramped onto the card.
+    const body=fillTemplate(template.body,data);
+    if(body.trim()){let page2=pdf.addPage([612,792]);let yy=720;page2.drawText('Informacion complementaria de la credencial',{x:56,y:yy,size:14,font:bold,color:ink});yy-=32;
+     for(const line of lines(body,500,11)){if(yy<70){page2=pdf.addPage([612,792]);yy=730;}page2.drawText(line,{x:56,y:yy,size:11,font});yy-=16;}
+     if(data.sintetico)for(const pg of pdf.getPages().slice(1))pg.drawText('DEMOSTRACION - SIN VALIDEZ',{x:56,y:36,size:10,font:bold,color:rgb(.7,.2,.2)});
+    }
+    return Buffer.from(await pdf.save()).toString('base64');
   }
   function addPage(){
     const page=pdf.addPage([612,792]);

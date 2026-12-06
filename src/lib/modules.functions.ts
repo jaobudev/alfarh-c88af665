@@ -109,7 +109,10 @@ export const uploadDocument=createServerFn({method:'POST'}).middleware([requireS
   .handler(async({data,context})=>{
     const {moduleService,privateStore}=await import('./modules.server');
     const {createHash}=await import('node:crypto');
-    const bytes=Buffer.from(data.base64,'base64'); const svc=await moduleService(context.supabase);
+    const bytes=Buffer.from(data.base64,'base64');
+    const {DocumentFilePolicy}=await import('@/domain/document-file-policy');
+    if(!DocumentFilePolicy.valid(data.fileName,data.mime,bytes))return plain({ok:false,error:'El contenido, extensión o tamaño del archivo no coincide con los formatos autorizados.'});
+    const svc=await moduleService(context.supabase);
     const prep=await svc.run('beta_prepare_version',{_employee:data.employeeId,_document:data.documentId,_catalog:data.catalogId,_title:data.title,_classification:data.classification,_purpose:data.purpose,_name:data.fileName,_mime:data.mime,_size:bytes.length,_expires:data.expiresOn,_observations:data.observations??null});
     if(!prep.ok) return plain(prep);
     const ok=await (await privateStore()).put(String(prep['path']),new Uint8Array(bytes),data.mime);
@@ -133,7 +136,7 @@ export const generatePdf=createServerFn({method:'POST'}).middleware([requireSupa
     const r=await svc.run('beta_document_data',{_kind:data.kind==='certificate'?(data.salary?'certificate_salary':'certificate'):data.kind,_resource:data.kind==='vacation_letter'?data.requestId:data.employeeId});
     if(!r.ok) return {ok:false as const,error:r.error??'No autorizado.'};
     const tpl=z.object({title:z.string(),body:z.string(),signatory:z.string()}).parse(r['template']);
-    return {ok:true as const,name:({certificate:'certificado-laboral',vacation_letter:'carta-vacaciones',digital_card:'carnet-digital',termination_letter:'carta-terminacion',exit_exam_letter:'carta-examen-egreso'}[data.kind])+'.pdf',base64:await renderPdf(tpl,r['data'] as Record<string,unknown>)};
+    return {ok:true as const,name:({certificate:'certificado-laboral',vacation_letter:'carta-vacaciones',digital_card:'carnet-digital',termination_letter:'carta-terminacion',exit_exam_letter:'carta-examen-egreso'}[data.kind])+'.pdf',base64:await renderPdf(tpl,r['data'] as Record<string,unknown>,data.kind)};
   });
 export const exportReport=createServerFn({method:'POST'}).middleware([requireSupabaseAuth])
   .inputValidator((d:unknown)=>z.object({format:z.enum(['csv','xlsx']),detail:z.boolean(),from:day,to:day,cutoff:day,site:optId,area:optId,contract:optId,...reportExtras}).parse(d))
