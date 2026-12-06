@@ -1,4 +1,11 @@
 # AlfaRH · Construcción real fase 1
+## Integración Beta 0041–0047 — 06/12/2026
+- [x] Recuperar candidato corregido 6113242f, validar 48/48 archivos del manifiesto, alcance público, dependencias, recuentos y ausencia de cambios Auth/Storage/cron.
+- [x] Conservar 16 definiciones previas y preparar reversión versionada con 7 guardas en docs/BETA-ROLLBACK-0041-0047-NO-APLICADO.sql; no reabrir acceso directo a puntajes.
+- [x] Integrar main por avance directo 44e41b7 → 6113242f, sin fuerza; PR #1 fusionado y workspace sincronizado.
+- [x] Aplicar 0041–0047 mediante el mecanismo versionado; 0048 verifica objetos/columnas/funciones/RLS y programador deshabilitado. Tipos regenerados. Postflight: 72/72 tablas con RLS, 194 perfiles, 200 empleados, 980 documentos, 351 vacaciones, 501 novedades y 981 objetos privados; 23 funciones nuevas sin ejecución anónima y seis internas sin acceso authenticated.
+- [x] Compilación del preview OK y cinco archivos/13 pruebas dirigidas aprobadas; sin suite integral/UAT/AT. SEG-02 sigue abierto, evidencia empresarial pendiente, excepción académica activa, correo y programador deshabilitados. Historial final pendiente de inspección tras guardar archivos.
+
 ## Ampliación Beta autorizada — 05/12/2026
 - [x] Decisión adicional: 0038–0039 registran autorización, 25 reglas versionadas por vínculo en Configurar Empresa (TI), resolución única fechada y excepciones contextuales RRHH con evidencia/revisión/vigencia; expediente/alertas/M6 comparten criterio y conservan antecedentes. Siete comprobaciones puntuales TS y cuatro SQL correctas; compilación automática OK, datos/cuentas preservados.
 - [ ] Comprobar desde sesiones TI/RRHH válidas la edición de reglas y excepción contextual: no se usó la cuenta titular ni se fabricó MFA; la verificación autenticada requiere acceso QA AAL2 autorizado.

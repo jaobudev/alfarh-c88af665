@@ -398,6 +398,121 @@ export type Database = {
         }
         Relationships: []
       }
+      beta_home_layouts: {
+        Row: {
+          columns_count: number
+          revision: number
+          role: Database["public"]["Enums"]["alfarh_role"]
+          show_facts: boolean
+          show_notices: boolean
+          show_shortcuts: boolean
+          updated_at: string
+          updated_by: string | null
+        }
+        ComputedFields: never
+        Insert: {
+          columns_count?: number
+          revision?: number
+          role: Database["public"]["Enums"]["alfarh_role"]
+          show_facts?: boolean
+          show_notices?: boolean
+          show_shortcuts?: boolean
+          updated_at?: string
+          updated_by?: string | null
+        }
+        Update: {
+          columns_count?: number
+          revision?: number
+          role?: Database["public"]["Enums"]["alfarh_role"]
+          show_facts?: boolean
+          show_notices?: boolean
+          show_shortcuts?: boolean
+          updated_at?: string
+          updated_by?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "beta_home_layouts_updated_by_fkey"
+            columns: ["updated_by"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      beta_permission_history: {
+        Row: {
+          actor_id: string
+          enabled: boolean
+          id: string
+          permission_id: string
+          reason: string
+          recorded_at: string
+          role: Database["public"]["Enums"]["alfarh_role"]
+        }
+        ComputedFields: never
+        Insert: {
+          actor_id: string
+          enabled: boolean
+          id?: string
+          permission_id: string
+          reason: string
+          recorded_at?: string
+          role: Database["public"]["Enums"]["alfarh_role"]
+        }
+        Update: {
+          actor_id?: string
+          enabled?: boolean
+          id?: string
+          permission_id?: string
+          reason?: string
+          recorded_at?: string
+          role?: Database["public"]["Enums"]["alfarh_role"]
+        }
+        Relationships: [
+          {
+            foreignKeyName: "beta_permission_history_actor_id_fkey"
+            columns: ["actor_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "beta_permission_history_permission_id_fkey"
+            columns: ["permission_id"]
+            isOneToOne: false
+            referencedRelation: "permissions"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      beta_permission_options: {
+        Row: {
+          label: string
+          permission_id: string
+          role: Database["public"]["Enums"]["alfarh_role"]
+        }
+        ComputedFields: never
+        Insert: {
+          label: string
+          permission_id: string
+          role: Database["public"]["Enums"]["alfarh_role"]
+        }
+        Update: {
+          label?: string
+          permission_id?: string
+          role?: Database["public"]["Enums"]["alfarh_role"]
+        }
+        Relationships: [
+          {
+            foreignKeyName: "beta_permission_options_permission_id_fkey"
+            columns: ["permission_id"]
+            isOneToOne: false
+            referencedRelation: "permissions"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       business_decisions: {
         Row: {
           approved_at: string | null
@@ -1139,6 +1254,135 @@ export type Database = {
           },
         ]
       }
+      document_submissions: {
+        Row: {
+          created_at: string
+          employee_id: string
+          id: string
+          kind: string
+          observations: string
+          original_name: string
+          owner_id: string
+          request_key: string
+          resource_id: string | null
+          review_reason: string | null
+          reviewed_at: string | null
+          reviewed_by: string | null
+          sha256: string
+          size_bytes: number
+          state: string
+          storage_path: string
+          version_id: string | null
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          employee_id: string
+          id?: string
+          kind: string
+          observations?: string
+          original_name: string
+          owner_id: string
+          request_key: string
+          resource_id?: string | null
+          review_reason?: string | null
+          reviewed_at?: string | null
+          reviewed_by?: string | null
+          sha256: string
+          size_bytes: number
+          state?: string
+          storage_path: string
+          version_id?: string | null
+        }
+        Update: {
+          created_at?: string
+          employee_id?: string
+          id?: string
+          kind?: string
+          observations?: string
+          original_name?: string
+          owner_id?: string
+          request_key?: string
+          resource_id?: string | null
+          review_reason?: string | null
+          reviewed_at?: string | null
+          reviewed_by?: string | null
+          sha256?: string
+          size_bytes?: number
+          state?: string
+          storage_path?: string
+          version_id?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "document_submissions_employee_id_fkey"
+            columns: ["employee_id"]
+            isOneToOne: false
+            referencedRelation: "employees"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "document_submissions_owner_id_fkey"
+            columns: ["owner_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "document_submissions_reviewed_by_fkey"
+            columns: ["reviewed_by"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "document_submissions_version_id_fkey"
+            columns: ["version_id"]
+            isOneToOne: true
+            referencedRelation: "document_versions"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      document_template_versions: {
+        Row: {
+          body: string
+          created_at: string
+          created_by: string
+          kind: string
+          revision: number
+          signatory: string
+          title: string
+        }
+        ComputedFields: never
+        Insert: {
+          body: string
+          created_at?: string
+          created_by: string
+          kind: string
+          revision: number
+          signatory: string
+          title: string
+        }
+        Update: {
+          body?: string
+          created_at?: string
+          created_by?: string
+          kind?: string
+          revision?: number
+          signatory?: string
+          title?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "document_template_versions_created_by_fkey"
+            columns: ["created_by"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       document_versions: {
         Row: {
           created_at: string
@@ -1146,6 +1390,7 @@ export type Database = {
           expires_on: string | null
           id: string
           mime_type: string | null
+          observations: string | null
           original_name: string | null
           seed_batch_id: string | null
           sha256: string | null
@@ -1162,6 +1407,7 @@ export type Database = {
           expires_on?: string | null
           id?: string
           mime_type?: string | null
+          observations?: string | null
           original_name?: string | null
           seed_batch_id?: string | null
           sha256?: string | null
@@ -1177,6 +1423,7 @@ export type Database = {
           expires_on?: string | null
           id?: string
           mime_type?: string | null
+          observations?: string | null
           original_name?: string | null
           seed_batch_id?: string | null
           sha256?: string | null
@@ -1655,30 +1902,39 @@ export type Database = {
       evaluations: {
         Row: {
           cycle_id: string
+          due_on: string | null
           employee_id: string
           evaluator_id: string
           id: string
+          observations: string | null
           published_at: string | null
           result: number | null
+          scheduled_on: string | null
           submitted_at: string | null
         }
         ComputedFields: never
         Insert: {
           cycle_id: string
+          due_on?: string | null
           employee_id: string
           evaluator_id: string
           id?: string
+          observations?: string | null
           published_at?: string | null
           result?: number | null
+          scheduled_on?: string | null
           submitted_at?: string | null
         }
         Update: {
           cycle_id?: string
+          due_on?: string | null
           employee_id?: string
           evaluator_id?: string
           id?: string
+          observations?: string | null
           published_at?: string | null
           result?: number | null
+          scheduled_on?: string | null
           submitted_at?: string | null
         }
         Relationships: [
@@ -2985,7 +3241,101 @@ export type Database = {
         }
         Returns: undefined
       }
+      beta_capability_allowed: {
+        Args: { _action: string; _resource: string }
+        Returns: boolean
+      }
+      beta_document_data: {
+        Args: { _kind: string; _resource: string }
+        Returns: Json
+      }
+      beta_evaluation_reminders: {
+        Args: Record<PropertyKey, never>
+        Returns: Json
+      }
+      beta_evaluation_score: {
+        Args: { _evaluation: string; _observations: string; _scores: Json }
+        Returns: Json
+      }
+      beta_evaluator_allowed: {
+        Args: { _employee: string; _evaluator: string }
+        Returns: boolean
+      }
+      beta_history_label: {
+        Args: { _field: string; _value: string }
+        Returns: string
+      }
+      beta_home_layout: {
+        Args: { _role?: Database["public"]["Enums"]["alfarh_role"] }
+        Returns: Json
+      }
+      beta_home_save: { Args: { _d: Json }; Returns: Json }
       beta_log_rows: { Args: { _d: Json }; Returns: Json }
+      beta_m6_detail_rows: {
+        Args: {
+          _area: string
+          _city: string
+          _contract: string
+          _cutoff: string
+          _position: string
+          _project: string
+          _site: string
+        }
+        Returns: Json
+      }
+      beta_m6_filters: { Args: Record<PropertyKey, never>; Returns: Json }
+      beta_m6_indicators: {
+        Args: {
+          _area: string
+          _city: string
+          _contract: string
+          _cutoff: string
+          _from: string
+          _position: string
+          _project: string
+          _site: string
+          _to: string
+        }
+        Returns: Json
+      }
+      beta_m6_population: {
+        Args: {
+          _area: string
+          _city: string
+          _contract: string
+          _cutoff: string
+          _position: string
+          _project: string
+          _site: string
+        }
+        Returns: {
+          area_id: string
+          code: string
+          contract_type_id: string
+          created_at: string
+          display_name: string
+          document_number: string
+          document_type: string
+          family_names: string
+          given_names: string
+          hire_date: string
+          id: string
+          manager_employee_id: string | null
+          position_id: string
+          qa_hierarchy_root: boolean
+          site_id: string
+          status: string
+          synthetic: boolean
+          termination_date: string | null
+          updated_at: string
+        }[]
+        SetofOptions: {
+          from: "*"
+          to: "employees"
+          isOneToOne: false
+          isSetofReturn: true
+        }
+      }
       beta_notification_mark: {
         Args: { _id: string; _read: boolean; _source: string }
         Returns: Json
@@ -3014,6 +3364,36 @@ export type Database = {
         }
         Returns: undefined
       }
+      beta_permission_matrix: {
+        Args: Record<PropertyKey, never>
+        Returns: Json
+      }
+      beta_permission_set: {
+        Args: {
+          _enabled: boolean
+          _expected: boolean
+          _permission: string
+          _reason: string
+          _role: Database["public"]["Enums"]["alfarh_role"]
+        }
+        Returns: Json
+      }
+      beta_prepare_version: {
+        Args: {
+          _catalog: string
+          _classification: string
+          _document: string
+          _employee: string
+          _expires: string
+          _mime: string
+          _name: string
+          _observations: string
+          _purpose: string
+          _size: number
+          _title: string
+        }
+        Returns: Json
+      }
       beta_record_error: {
         Args: { _code: string; _correlation: string; _operation: string }
         Returns: undefined
@@ -3022,6 +3402,43 @@ export type Database = {
         Args: Record<PropertyKey, never>
         Returns: Json
       }
+      beta_scheduled_expiry_tick: {
+        Args: Record<PropertyKey, never>
+        Returns: Json
+      }
+      beta_submission_download: { Args: { _id: string }; Returns: Json }
+      beta_submission_finish: {
+        Args: {
+          _actor: string
+          _id: string
+          _session: string
+          _sha: string
+          _success: boolean
+        }
+        Returns: Json
+      }
+      beta_submission_list: {
+        Args: { _page: number; _state: string }
+        Returns: Json
+      }
+      beta_submission_prepare: {
+        Args: {
+          _key: string
+          _kind: string
+          _name: string
+          _observations: string
+          _resource: string
+          _sha: string
+          _size: number
+        }
+        Returns: Json
+      }
+      beta_submission_review: {
+        Args: { _accept: boolean; _id: string; _reason: string }
+        Returns: Json
+      }
+      beta_template_list: { Args: Record<PropertyKey, never>; Returns: Json }
+      beta_template_save: { Args: { _d: Json }; Returns: Json }
       blocked: { Args: { _key: string }; Returns: Json }
       can_read_employee: { Args: { _employee_id: string }; Returns: boolean }
       colombia_holidays: {
