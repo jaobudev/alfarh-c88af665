@@ -1,18 +1,24 @@
 import { useState } from 'react';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
+import { Textarea } from '@/components/ui/textarea';
+import { EvaluationSchedule,EvaluationProgress,evaluationScheduleSchema,evaluationStatusLabels,type EvaluationStatus } from '@/domain/evaluation-schedule';
 import { PageTitle, QueryFeedback, Section, DecisionBlockers, EmployeePicker, Field, Msg, selectCls, useAction, useIdentity, useOpQuery, stateLabel } from './kit';
 import { AcademicEvaluations } from '@/components/real/AcademicEvaluations';
 import { ask, confirmAsk } from './dialogs';
 
-type Cycle={id:string;name:string;startsOn:string;endsOn:string;state:string;publishedAt:string|null;weights:Array<{competencyId:string;label:string;weight:number}>;aggregate:{evaluated:number;average:number|null}|null;history:Array<{action:string;reason:string|null;at:string}>|null};
-type Ev={id:string;cycleId:string;employee:string;code:string;result:number|null;submittedAt:string|null;mine:boolean;evaluator:boolean;scores:Record<string,number>|null};
+type Cycle={id:string;name:string;startsOn:string;endsOn:string;state:string;publishedAt:string|null;scale?:{min:number;max:number;descriptors?:string[]}|null;weights:Array<{competencyId:string;label:string;weight:number}>;aggregate:{evaluated:number;average:number|null}|null;history:Array<{action:string;reason:string|null;at:string}>|null};
+type Ev={id:string;cycleId:string;employee:string;code:string;result:number|null;submittedAt:string|null;mine:boolean;evaluator:boolean;scores:Record<string,number>|null;scheduledOn?:string|null;dueOn?:string|null;observations?:string|null};
 export function PerformancePage(){
   const me=useIdentity(); const isHR=me.roles.includes('rrhh');
   const ov=useOpQuery(['eval'],{op:'eval.overview'}); const {act,msg,busy}=useAction();
   const cycles=(ov.data?.ok?ov.data['cycles']:[]) as Cycle[]; const evs=(ov.data?.ok?ov.data['evaluations']:[]) as Ev[]; const comps=(ov.data?.ok?ov.data['competencies']:null) as Array<{id:string;code:string;label:string}>|null;
+  const [cycleFilter,setCycleFilter]=useState('');const [statusFilter,setStatusFilter]=useState<EvaluationStatus|''>('');const [search,setSearch]=useState('');
+  const today=new Intl.DateTimeFormat('sv-SE',{timeZone:'America/Bogota',year:'numeric',month:'2-digit',day:'2-digit'}).format(new Date());
+  const progress=(e:Ev,c:Cycle)=>new EvaluationProgress(e,c,today).status;
+  const filtered=evs.filter(e=>{const c=cycles.find(x=>x.id===e.cycleId);return !!c&&(!cycleFilter||e.cycleId===cycleFilter)&&(!statusFilter||progress(e,c)===statusFilter)&&(!search||(`${e.code} ${e.employee}`).toLowerCase().includes(search.trim().toLowerCase()));});
   return <>
-    <PageTitle code="M5 · HU-M5-01/02/03 · AC-09/10" title="Evaluación de desempeño">Ciclos, competencias y ponderaciones al 100 %, cálculo ponderado con tolerancia 0,01, cierre y reapertura formal auditados, y publicación separada. Cada empleado consulta solo su resultado publicado.</PageTitle>
+    <PageTitle code="M5 · HU-M5-01/02/03 · AC-09/10" title="Evaluación de desempeño">Consulta las evaluaciones programadas, registra calificaciones y revisa los resultados publicados según tu perfil.</PageTitle>
     <DecisionBlockers keys={['m5.scale','m5.weights']}/>
     {ov.data&&!ov.data.ok&&<p role="alert" className="text-destructive">{ov.data.error}</p>}
     <QueryFeedback query={ov}/>
@@ -21,18 +27,35 @@ export function PerformancePage(){
       {c.weights.length>0&&<p className="mt-1 text-xs text-muted-foreground">{c.weights.map(w=>`${w.label} ${w.weight} %`).join(' · ')}</p>}
       {c.history&&c.history.length>0&&<ol className="mt-1 border-l pl-3 text-xs text-muted-foreground">{c.history.map((h,i)=><li key={i}>{h.at.slice(0,16).replace('T',' ')} · {h.action}{h.reason?` · ${h.reason}`:''}</li>)}</ol>}</li>)}</ul>}</Section>
     <AcademicEvaluations/>
-    <Section title="Evaluaciones asignadas o propias">{evs.length===0?<p className="text-sm text-muted-foreground">No hay evaluaciones operativas asignadas.</p>:<ul className="divide-y border-y">{evs.map(e=>{const c=cycles.find(x=>x.id===e.cycleId);return <li key={e.id} className="py-3 text-sm"><p>{e.code} · {e.employee} · {c?.name} · resultado: <span className="font-medium">{e.result??'—'}</span>{e.mine?' (propio)':''}</p>{e.evaluator&&c?.state==='activo'&&<ScoreForm ev={e} cycle={c}/>}</li>;})}</ul>}</Section>
+    <Section title="Evaluaciones asignadas o propias" aside={isHR?<Button variant="outline" disabled={busy} onClick={()=>void act({op:'eval.reminders'},'Revisión de vencimientos realizada. Se conservaron los avisos existentes.')}>Revisar vencimientos</Button>:undefined}>
+      <div className="mb-4 grid gap-2 sm:grid-cols-3">
+        <Input aria-label="Buscar evaluación" placeholder="Nombre o código" value={search} onChange={e=>setSearch(e.target.value)}/>
+        <select aria-label="Filtrar por ciclo" className={selectCls} value={cycleFilter} onChange={e=>setCycleFilter(e.target.value)}><option value="">Todos los ciclos</option>{cycles.map(c=><option key={c.id} value={c.id}>{c.name}</option>)}</select>
+        <select aria-label="Filtrar por estado" className={selectCls} value={statusFilter} onChange={e=>setStatusFilter(e.target.value as EvaluationStatus|'')}><option value="">Todos los estados</option>{Object.entries(evaluationStatusLabels).map(([k,v])=><option key={k} value={k}>{v}</option>)}</select>
+      </div>
+      <p className="mb-3 text-xs text-muted-foreground">{filtered.length} evaluaciones visibles. {isHR?'La revisión de vencimientos es manual.':''}</p>
+      {ov.data?.ok&&(!filtered.length?<p className="text-sm text-muted-foreground">No hay evaluaciones para esta selección.</p>:<ul className="divide-y border-y">{filtered.map(e=>{const c=cycles.find(x=>x.id===e.cycleId)!;return <li key={e.id} className="py-4 text-sm">
+        <p className="font-medium">{e.code} · {e.employee} · {c.name}</p><p className="text-muted-foreground">{evaluationStatusLabels[progress(e,c)]}{e.mine?' · Mi evaluación':''}</p>
+        <p className="mt-1">Programada: {e.scheduledOn??'Sin fecha'} · Límite: {e.dueOn??'Sin fecha'}</p>
+        <p>Resultado: <span className="font-medium">{e.result??'Aún no disponible'}</span></p>
+        {e.observations&&<p className="mt-2 whitespace-pre-wrap">Observaciones: {e.observations}</p>}
+        {e.evaluator&&c.state==='activo'&&!c.publishedAt&&<ScoreForm key={e.id+':'+(e.submittedAt??'pending')} ev={e} cycle={c}/>}
+      </li>;})}</ul>)}
+    </Section>
     {isHR&&comps&&<details className="mt-6 border-t pt-4"><summary className="cursor-pointer font-medium">Configuración de desempeño</summary><div className="mt-4"><HRConfig comps={comps} cycles={cycles}/></div></details>}
   </>;
 }
 function ScoreForm({ev,cycle}:{ev:Ev;cycle:Cycle}){
   const {act,msg,busy}=useAction(); const [s,setS]=useState<Record<string,string>>(Object.fromEntries(Object.entries(ev.scores??{}).map(([k,v])=>[k,String(v)])));
-  return <form className="mt-2 grid gap-2 sm:grid-cols-4" onSubmit={e=>{e.preventDefault();void act({op:'eval.score',evaluationId:ev.id,scores:Object.fromEntries(Object.entries(s).map(([k,v])=>[k,Number(v)]))},'Evaluación registrada y calculada.');}}>{cycle.weights.map(w=><Field key={w.competencyId} id={'s'+ev.id+w.competencyId} label={`${w.label} (${w.weight} %)`}><Input id={'s'+ev.id+w.competencyId} type="number" step="0.01" value={s[w.competencyId]??''} onChange={e=>setS({...s,[w.competencyId]:e.target.value})}/></Field>)}<div className="self-end"><Button size="sm" disabled={busy}>Guardar</Button></div><div className="sm:col-span-4"><Msg m={msg}/></div></form>;
+  const [observations,setObservations]=useState(ev.observations??'');const min=cycle.scale?.min??1,max=cycle.scale?.max??5;
+  const valid=cycle.weights.length>0&&cycle.weights.every(w=>{const raw=s[w.competencyId];return !!raw?.trim()&&Number.isFinite(Number(raw))&&Number(raw)>=min&&Number(raw)<=max;});
+  return <form className="mt-2 grid gap-2 sm:grid-cols-4" onSubmit={e=>{e.preventDefault();if(!valid)return;void act({op:'eval.score',evaluationId:ev.id,scores:Object.fromEntries(cycle.weights.map(w=>[w.competencyId,Number(s[w.competencyId])])),observations},'Evaluación registrada y calculada.');}}>{cycle.weights.map(w=><Field key={w.competencyId} id={'s'+ev.id+w.competencyId} label={`${w.label} (${w.weight} %)`}><Input id={'s'+ev.id+w.competencyId} type="number" required min={min} max={max} step="0.01" value={s[w.competencyId]??''} onChange={e=>setS({...s,[w.competencyId]:e.target.value})}/></Field>)}<div className="sm:col-span-4"><Field id={"eval-observations-"+ev.id} label="Observaciones (opcional)"><Textarea id={"eval-observations-"+ev.id} value={observations} maxLength={2000} onChange={e=>setObservations(e.target.value)}/></Field><p className="mt-1 text-xs text-muted-foreground">RRHH y el evaluador pueden consultarlas; el empleado las verá después de publicar el resultado.</p></div><div className="self-end"><Button size="sm" disabled={busy||!valid}>Guardar evaluación</Button></div><div className="sm:col-span-4"><Msg m={msg}/></div></form>;
 }
 function HRConfig({comps,cycles}:{comps:Array<{id:string;code:string;label:string}>;cycles:Cycle[]}){
   const {act,msg,busy}=useAction(); const [c,setC]=useState({code:'',label:''}); const [cy,setCy]=useState({name:'',startsOn:'',endsOn:''});
   const drafts=cycles.filter(x=>x.state==='borrador'); const [sel,setSel]=useState(''); const [w,setW]=useState<Record<string,string>>({}); const total=Object.values(w).reduce((a,v)=>a+(Number(v)||0),0);
-  const [asg,setAsg]=useState({cycleId:'',employeeId:null as string|null,evaluatorId:''});
+  const [asg,setAsg]=useState({cycleId:'',employeeId:null as string|null,evaluatorId:'',scheduledOn:'',dueOn:''});
+  const selectedCycle=cycles.find(c=>c.id===asg.cycleId);
   const evaluators=useOpQuery(['evaluation-evaluators',asg.employeeId],{op:'eval.evaluators',employeeId:asg.employeeId??'00000000-0000-0000-0000-000000000000'},Boolean(asg.employeeId));
   return <Section title="Configuración (RRHH)">
     <div className="grid gap-6 lg:grid-cols-2">
@@ -43,6 +66,6 @@ function HRConfig({comps,cycles}:{comps:Array<{id:string;code:string;label:strin
       <h3 className="font-medium">Ponderaciones del ciclo</h3><select aria-label="Ciclo en borrador" className={selectCls} value={sel} onChange={e=>setSel(e.target.value)}><option value="">— Ciclo en borrador —</option>{drafts.map(d=><option key={d.id} value={d.id}>{d.name}</option>)}</select>
       <div className="grid gap-2 sm:grid-cols-3">{comps.map(k=><Field key={k.id} id={'w'+k.id} label={`${k.code} · ${k.label} (%)`}><Input id={'w'+k.id} type="number" step="0.01" min="0" value={w[k.id]??''} onChange={e=>setW({...w,[k.id]:e.target.value})}/></Field>)}</div>
       <p className={'text-sm '+(Math.abs(total-100)<0.001?'text-success':'text-warning-foreground')}>Suma: {total.toFixed(2)} % (debe ser 100 %)</p><div><Button variant="outline" disabled={busy||!sel}>Guardar ponderaciones</Button></div></form>
-    <div className="mt-6 grid gap-2"><h3 className="font-medium">Asignar evaluador</h3><select aria-label="Ciclo" className={selectCls} value={asg.cycleId} onChange={e=>setAsg({...asg,cycleId:e.target.value})}><option value="">— Ciclo —</option>{cycles.filter(x=>x.state!=='cerrado').map(d=><option key={d.id} value={d.id}>{d.name}</option>)}</select><EmployeePicker value={asg.employeeId} onChange={i=>setAsg({...asg,employeeId:i,evaluatorId:''})}/>{asg.employeeId&&<QueryFeedback query={evaluators}/>}<select aria-label="Cuenta evaluadora" className={selectCls} value={asg.evaluatorId} onChange={e=>setAsg({...asg,evaluatorId:e.target.value})}><option value="">Seleccionar evaluador</option>{((evaluators.data?.ok?evaluators.data['items']:[]) as Array<{id:string;name:string;role:string}>).map(e=><option key={e.id} value={e.id}>{e.name} · {e.role==='jefe'?'Jefatura':'Recursos Humanos'}</option>)}</select><div><Button variant="outline" disabled={busy||!asg.cycleId||!asg.employeeId||!asg.evaluatorId} onClick={()=>act({op:'eval.admin',action:'assign',payload:{cycleId:asg.cycleId,employeeId:asg.employeeId,evaluatorId:asg.evaluatorId}},'Evaluador asignado.')}>Asignar</Button></div></div>
+    <div className="mt-6 grid gap-2"><h3 className="font-medium">Programar evaluación individual</h3><select aria-label="Ciclo" className={selectCls} value={asg.cycleId} onChange={e=>setAsg({...asg,cycleId:e.target.value,scheduledOn:'',dueOn:''})}><option value="">— Ciclo —</option>{cycles.filter(x=>x.state!=='cerrado').map(d=><option key={d.id} value={d.id}>{d.name}</option>)}</select><EmployeePicker value={asg.employeeId} onChange={i=>setAsg({...asg,employeeId:i,evaluatorId:''})}/>{asg.employeeId&&<QueryFeedback query={evaluators}/>}<select aria-label="Cuenta evaluadora" className={selectCls} value={asg.evaluatorId} onChange={e=>setAsg({...asg,evaluatorId:e.target.value})}><option value="">Seleccionar evaluador</option>{((evaluators.data?.ok?evaluators.data['items']:[]) as Array<{id:string;name:string;role:string}>).map(e=><option key={e.id} value={e.id}>{e.name} · {e.role==='jefe'?'Jefatura':'Recursos Humanos'}</option>)}</select><div className="grid gap-2 sm:grid-cols-2"><Field id="evaluation-scheduled" label="Fecha programada"><Input id="evaluation-scheduled" type="date" min={selectedCycle?.startsOn} max={selectedCycle?.endsOn} value={asg.scheduledOn} onChange={e=>setAsg({...asg,scheduledOn:e.target.value})}/></Field><Field id="evaluation-due" label="Fecha límite"><Input id="evaluation-due" type="date" min={asg.scheduledOn||selectedCycle?.startsOn} max={selectedCycle?.endsOn} value={asg.dueOn} onChange={e=>setAsg({...asg,dueOn:e.target.value})}/></Field></div><div><Button variant="outline" disabled={busy||!selectedCycle||!asg.employeeId||!asg.evaluatorId||!asg.scheduledOn||!asg.dueOn||asg.dueOn<asg.scheduledOn} onClick={async()=>{const parsed=evaluationScheduleSchema.safeParse(asg);if(!parsed.success||!selectedCycle||!new EvaluationSchedule(parsed.data).fits(selectedCycle)){return;}await act({op:'eval.schedule',schedule:parsed.data},'Evaluación programada. Se generaron los avisos internos correspondientes.');}}>Programar evaluación</Button></div></div>
     <Msg m={msg}/></Section>;
 }

@@ -18,7 +18,7 @@ export function useOpQuery(key:unknown[],input:OpInput,enabled=true){ const run=
 /** Runs a write, shows the server message and refreshes module data. */
 export function useAction(){
   const run=useRun(); const client=useQueryClient(); const [msg,setMsg]=useState<{ok:boolean;text:string}|null>(null); const [busy,setBusy]=useState(false);
-  async function act(input:OpInput,success='Operación registrada.'){ setBusy(true); setMsg(null); try{ const r=await run({data:input}); setMsg({ok:r.ok,text:r.ok?success:(r.error??'No se pudo completar.')}); if(r.ok){ await client.invalidateQueries({queryKey:['mod']}); await client.invalidateQueries({queryKey:['alfarh','workspace']}); } return r; }catch{ setMsg({ok:false,text:'Datos inválidos o sesión expirada.'}); return null; } finally{ setBusy(false); } }
+  async function act(input:OpInput,success='Operación registrada.'){ setBusy(true); setMsg(null); try{ const r=await run({data:input}); setMsg({ok:r.ok,text:r.ok?success:(r.error??'No se pudo completar.')}); if(r.ok){ await client.invalidateQueries({queryKey:['mod']}); await client.invalidateQueries({queryKey:['alfarh','workspace']}); await client.invalidateQueries({queryKey:['notifications']}); } return r; }catch{ setMsg({ok:false,text:'Datos inválidos o sesión expirada.'}); return null; } finally{ setBusy(false); } }
   return {act,msg,busy,setMsg};
 }
 export function Msg({m}:{m:{ok:boolean;text:string}|null}){ if(!m) return null; return <p role={m.ok?'status':'alert'} className={'mt-3 text-sm '+(m.ok?'text-success':'text-destructive')}>{m.text}</p>; }

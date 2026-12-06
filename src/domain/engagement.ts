@@ -15,7 +15,7 @@ export const eventLabel=(event:string)=>({
   'account.security_pending':'Completa los pasos de seguridad de tu cuenta','account.academic_pending':'Completa el cambio inicial y la verificación de tu cuenta',
   'vacation.submitted':'Nueva solicitud de vacaciones','vacation.aprobada':'Vacaciones aprobadas','vacation.rechazada':'Solicitud de vacaciones rechazada','vacation.cancelada':'Vacaciones canceladas','vacation.disfrutada':'Disfrute de vacaciones registrado','vacation.signed_pending':'Carta firmada pendiente de revisión',
   'novelty.submitted':'Nueva novedad por revisar','novelty.aprobada':'Novedad aprobada','novelty.rechazada':'Novedad rechazada','novelty.cancelada':'Novedad cancelada',
-  'evaluation.published':'Resultado de desempeño publicado','evaluation.scheduled':'Evaluación programada','evaluation.completed':'Evaluación completada',
+  'evaluation.published':'Resultado de desempeño publicado','evaluation.scheduled':'Evaluación programada','evaluation.completed':'Evaluación completada','evaluation.due':'Evaluación pendiente en fecha límite',
   'document.expiry_30':'Documento próximo a vencer: 30 días','document.expiry_15':'Documento próximo a vencer: 15 días','document.expiry_7':'Documento próximo a vencer: 7 días',
   'support.created':'Nueva solicitud de soporte','support.updated':'Actualización de tu solicitud de soporte',
   'academic.document':'Aviso documental','academic.workflow':'Aviso de trámite',

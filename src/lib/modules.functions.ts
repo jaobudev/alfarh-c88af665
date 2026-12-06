@@ -2,6 +2,7 @@ import { createServerFn } from '@tanstack/react-start';
 import { z } from 'zod';
 import { requireSupabaseAuth } from '@/integrations/supabase/auth-middleware';
 import { decisionValueSchemas } from '@/domain/modules';
+import { evaluationScheduleSchema } from '@/domain/evaluation-schedule';
 
 type JsonValue=string|number|boolean|null|JsonValue[]|{[k:string]:JsonValue};
 type Plain={ok:boolean;[k:string]:JsonValue};
@@ -39,7 +40,9 @@ const op=z.discriminatedUnion('op',[
   z.object({op:z.literal('eval.academic')}),
   z.object({op:z.literal('eval.academicSearch'),search:z.string().trim().max(160),cycleId:optId,state:z.enum(['','borrador','activo','cerrado']),page:z.number().int().min(1)}),
   z.object({op:z.literal('eval.admin'),action:z.enum(['competency','cycle','weights','assign','activate','close','reopen','publish']),payload:z.record(z.string(),z.unknown())}),
-  z.object({op:z.literal('eval.score'),evaluationId:id,scores:z.record(id,z.number())}),
+  z.object({op:z.literal('eval.schedule'),schedule:evaluationScheduleSchema}),
+  z.object({op:z.literal('eval.reminders')}),
+  z.object({op:z.literal('eval.score'),evaluationId:id,scores:z.record(id,z.number()),observations:z.string().trim().max(2000).optional()}),
   z.object({op:z.literal('rep.filters')}),
   z.object({op:z.literal('rep.schedule'),employeeId:id,from:day,to:day.nullable(),dailyHours:z.number().positive().max(24),workdays:z.array(z.enum(['1','2','3','4','5','6','7'])).min(1)}),
   z.object({op:z.literal('rep.indicators'),from:day,to:day,cutoff:day,site:optId,area:optId,contract:optId}),
@@ -79,7 +82,9 @@ function toRpc(o:Op):[string,Record<string,unknown>]{
     case 'eval.academic': return ['m5_academic_overview',{}];
     case 'eval.academicSearch': return ['m5_academic_search',{_d:{search:o.search,cycleId:o.cycleId,state:o.state,page:o.page}}];
     case 'eval.admin': return ['m5_admin',{_action:o.action,_d:o.payload}];
-    case 'eval.score': return ['m5_score',{_evaluation:o.evaluationId,_scores:o.scores}];
+    case 'eval.schedule': return ['m5_admin',{_action:'assign',_d:o.schedule}];
+    case 'eval.reminders': return ['beta_evaluation_reminders',{}];
+    case 'eval.score': return ['beta_evaluation_score',{_evaluation:o.evaluationId,_scores:o.scores,_observations:o.observations??null}];
     case 'rep.filters': return ['m6_filters',{}];
     case 'rep.schedule': return ['m6_set_schedule',{_employee:o.employeeId,_from:o.from,_to:o.to,_daily:o.dailyHours,_workdays:o.workdays}];
     case 'rep.indicators': return ['m6_indicators',{_from:o.from,_to:o.to,_cutoff:o.cutoff,_site:o.site,_area:o.area,_contract:o.contract}];
