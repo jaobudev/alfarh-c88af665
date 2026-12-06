@@ -22,7 +22,7 @@ export function useAction(){
   return {act,msg,busy,setMsg};
 }
 export function Msg({m}:{m:{ok:boolean;text:string}|null}){ if(!m) return null; return <p role={m.ok?'status':'alert'} className={'mt-3 text-sm '+(m.ok?'text-success':'text-destructive')}>{m.text}</p>; }
-export function PageTitle({title}:{code:string;title:string;children?:ReactNode}){ return <header className="mb-6"><h1 className="font-display text-3xl font-semibold text-institutional">{title}</h1></header>; }
+export function PageTitle({title,children}:{code:string;title:string;children?:ReactNode}){ return <header className="mb-6"><h1 className="font-display text-3xl font-semibold text-institutional">{title}</h1>{children&&<p className="mt-2 max-w-3xl text-sm text-muted-foreground">{children}</p>}</header>; }
 export function Section({title,children,aside}:{title:string;children:ReactNode;aside?:ReactNode}){ return <section className="mb-8 border-t pt-5"><div className="mb-3 grid grid-cols-[minmax(0,1fr)_auto] items-center gap-3"><h2 className="truncate font-display text-xl">{title}</h2>{aside}</div>{children}</section>; }
 /** Lists the pending decisions that block actions of a module, so users know why an action is disabled. */
 export function DecisionBlockers({keys}:{keys:string[]}){
