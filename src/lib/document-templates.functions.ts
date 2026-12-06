@@ -9,7 +9,7 @@ async function service(client:SupabaseClient<Database>){
  const {moduleService}=await import('./modules.server');const rpc=await moduleService(client);
  return new DocumentTemplateService({
   async list(){const r=await rpc.run('beta_template_list',{});if(!r.ok)throw new Error(r.error??'No se pudieron consultar las plantillas.');return templateList.parse(r).items;},
-  async save(draft){return z.object({ok:z.boolean(),error:z.string().optional(),revision:z.number().optional()}).parse(await rpc.run('beta_template_save',{_d:draft}));}
+  async save(draft){const r=z.object({ok:z.boolean(),error:z.string().optional(),revision:z.number().optional()}).parse(await rpc.run('beta_template_save',{_d:draft}));return {ok:r.ok,...(r.error===undefined?{}:{error:r.error}),...(r.revision===undefined?{}:{revision:r.revision})};}
  });
 }
 export const listTemplates=createServerFn({method:'POST'}).middleware([requireSupabaseAuth]).handler(async({context})=>(await service(context.supabase)).list());

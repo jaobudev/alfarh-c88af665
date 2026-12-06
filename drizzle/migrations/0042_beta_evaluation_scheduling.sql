@@ -94,7 +94,8 @@ BEGIN
  IF ev.id IS NULL OR ev.evaluator_id<>auth.uid() OR NOT public.access_ready() OR NOT public.beta_evaluator_allowed(auth.uid(),ev.employee_id) THEN RETURN public.denied(auth.uid(),'evaluation.score','evaluations',_evaluation); END IF;
  IF c.state IS DISTINCT FROM 'activo' OR c.published_at IS NOT NULL THEN RETURN jsonb_build_object('ok',false,'error','El ciclo no está activo; resultados protegidos.'); END IF;
  mn:=(c.scale->>'min')::numeric; mx:=(c.scale->>'max')::numeric;
- IF EXISTS(SELECT 1 FROM jsonb_each_text(_scores) s WHERE s.value::numeric<mn OR s.value::numeric>mx OR NOT EXISTS(SELECT 1 FROM public.cycle_competencies WHERE cycle_id=c.id AND competency_id=s.key::uuid)) THEN RETURN jsonb_build_object('ok',false,'error','Puntaje fuera de la escala aprobada o competencia ajena al ciclo.'); END IF;
+ IF mn IS NULL OR mx IS NULL OR mn>mx OR _scores IS NULL OR jsonb_typeof(_scores)<>'object' OR NOT EXISTS(SELECT 1 FROM public.cycle_competencies WHERE cycle_id=c.id) THEN RETURN jsonb_build_object('ok',false,'error','Escala, competencias o puntajes no disponibles.');END IF;
+ IF EXISTS(SELECT 1 FROM jsonb_each_text(_scores) s WHERE s.value IS NULL OR s.value::numeric<mn OR s.value::numeric>mx OR NOT EXISTS(SELECT 1 FROM public.cycle_competencies WHERE cycle_id=c.id AND competency_id=s.key::uuid)) THEN RETURN jsonb_build_object('ok',false,'error','Puntaje fuera de la escala aprobada o competencia ajena al ciclo.'); END IF;
  SELECT count(*) INTO missing FROM public.cycle_competencies cc WHERE cc.cycle_id=c.id AND NOT _scores ? cc.competency_id::text;
  IF missing>0 THEN RETURN jsonb_build_object('ok',false,'error','Faltan puntajes de '||missing||' competencia(s).'); END IF;
  DELETE FROM public.evaluation_scores WHERE evaluation_id=_evaluation;

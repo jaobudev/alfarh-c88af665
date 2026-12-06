@@ -47,7 +47,7 @@ CREATE OR REPLACE FUNCTION public.m3_signed(_id uuid, _version uuid, _verify boo
 AS $function$
 DECLARE v public.vacation_requests; ver uuid:=_version;
 BEGIN
- IF NOT public.acts_as('rrhh') THEN RETURN public.denied(auth.uid(),'vacation.signed','vacation_requests',_id); END IF;
+ IF _verify IS NULL OR NOT public.acts_as('rrhh') THEN RETURN public.denied(auth.uid(),'vacation.signed','vacation_requests',_id); END IF;
  SELECT * INTO v FROM public.vacation_requests WHERE id=_id FOR UPDATE;
  IF v.id IS NULL OR v.state NOT IN ('aprobada','disfrutada') THEN RETURN jsonb_build_object('ok',false,'error','La solicitud no admite carta firmada.'); END IF;
  IF _verify THEN
@@ -88,6 +88,9 @@ BEGIN
   IF NOT public.acts_as('rrhh') THEN RETURN public.denied(auth.uid(),'novelty.correct','novelties',_id); END IF;
   IF _reason IS NULL OR length(trim(_reason))<10 THEN RETURN jsonb_build_object('ok',false,'error','La corrección requiere motivo (mínimo 10 caracteres).'); END IF;
   IF _changes ? 'supportVersionId' THEN
+   IF nullif(_changes->>'supportVersionId','') IS NULL THEN RETURN jsonb_build_object('ok',false,'error','Selecciona expresamente una versión de soporte.');END IF;
+   PERFORM pg_advisory_xact_lock(hashtextextended('novelty-support:'||(_changes->>'supportVersionId'),0));
+   IF EXISTS(SELECT 1 FROM public.novelties other WHERE other.id<>_id AND other.support_version_id=(_changes->>'supportVersionId')::uuid) THEN RETURN jsonb_build_object('ok',false,'error','El soporte pertenece a otra novedad.');END IF;
    IF NOT EXISTS(SELECT 1 FROM public.document_versions dv JOIN public.document_records d ON d.id=dv.document_id WHERE dv.id=(_changes->>'supportVersionId')::uuid AND dv.upload_state='cargado' AND d.state='vigente' AND d.employee_id=n.employee_id AND d.purpose='soporte_novedad') OR EXISTS(SELECT 1 FROM public.document_submissions d WHERE d.version_id=(_changes->>'supportVersionId')::uuid AND (d.kind<>'soporte_novedad' OR d.resource_id IS DISTINCT FROM _id)) THEN RETURN jsonb_build_object('ok',false,'error','El soporte no corresponde a esta novedad.');END IF;
   END IF;
   IF _changes ? 'hours' THEN fields:=fields||'hours'::text; END IF; IF _changes ? 'startsOn' THEN fields:=fields||'starts_on'::text; END IF; IF _changes ? 'endsOn' THEN fields:=fields||'ends_on'::text; END IF; IF _changes ? 'supportVersionId' THEN fields:=fields||'support_version_id'::text; END IF;

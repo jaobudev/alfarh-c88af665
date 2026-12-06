@@ -5,7 +5,7 @@ export const TEMPLATE_LABELS:Record<TemplateKind,string>={certificate:'Certifica
 const common=['empresa','nit','direccion','ciudad','nombre','documento','tipo_documento','cargo','fecha_ingreso','fecha_retiro','contrato','estado','fecha_expedicion'];
 export class DocumentTemplatePolicy {
   static variables(kind:TemplateKind){return [...common,...(kind==='certificate_salary'?['salario','moneda','tipo_remuneracion']:kind==='vacation_letter'?['desde','hasta','dias','aprobada']:[])];}
-  static unknown(kind:TemplateKind,body:string){const permitted=new Set(this.variables(kind));return [...new Set(Array.from(body.matchAll(/\{([^{}]+)\}/g),m=>m[1]))].filter(k=>!permitted.has(k));}
+  static unknown(kind:TemplateKind,body:string){const permitted=new Set(this.variables(kind));return [...new Set(Array.from(body.matchAll(/\{([^{}]+)\}/g),m=>m[1]??''))].filter(k=>!permitted.has(k));}
 }
 export const templateDraft=z.object({kind:templateKind,revision:z.number().int().min(0),title:z.string().trim().min(3).max(100),body:z.string().trim().min(20).max(6000),signatory:z.string().trim().min(3).max(160)}).superRefine((v,c)=>{
   const unknown=DocumentTemplatePolicy.unknown(v.kind,v.body);if(unknown.length)c.addIssue({code:'custom',path:['body'],message:'Variables no permitidas: '+unknown.join(', ')});

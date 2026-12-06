@@ -9,9 +9,10 @@ CREATE TABLE public.document_template_versions (
  created_at timestamptz NOT NULL DEFAULT now(),
  PRIMARY KEY(kind,revision)
 );
-ALTER TABLE public.document_template_versions ENABLE ROW LEVEL SECURITY;
 REVOKE ALL ON public.document_template_versions FROM PUBLIC,anon,authenticated;
 GRANT SELECT,INSERT ON public.document_template_versions TO service_role;
+ALTER TABLE public.document_template_versions ENABLE ROW LEVEL SECURITY;
+CREATE TRIGGER document_template_versions_immutable BEFORE UPDATE OR DELETE ON public.document_template_versions FOR EACH ROW EXECUTE FUNCTION public.append_only();
 ALTER TABLE public.document_versions ADD COLUMN observations text CHECK(observations IS NULL OR length(observations)<=500);
 INSERT INTO public.catalogs(kind,code,label,synthetic,active)
 VALUES ('expediente_type','HOJA_VIDA','Hoja de vida',false,true),('expediente_type','OTROS_DOCUMENTOS','Otros documentos',false,true)

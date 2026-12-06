@@ -13,12 +13,11 @@ export async function moduleService(client:SupabaseClient<Database>){
 export async function privateStore(){ const {CloudPrivateStore}=await import('@/infrastructure/module-gateway.server'); return new CloudPrivateStore(); }
 
 /** Renders an approved template to a real PDF. Synthetic records are watermarked as test data. */
-export async function renderPdf(template:{title:string;body:string;signatory:string}, data:Record<string,unknown>,kind?:string){
-  const {supabaseAdmin}=await import('@/integrations/supabase/client.server');
-  const brand=await supabaseAdmin.rpc('company_public_brand');
+export async function renderPdf(template:{title:string;body:string;signatory:string}, data:Record<string,unknown>,kind:string,client:SupabaseClient<Database>){
+  const brand=await client.rpc('company_public_brand');
   const configured=brand.data as {legalName?:string;logoPath?:string;logoMime?:string}|null;
-  const company=configured?.legalName??String(data.empresa??'Alfa S.A.S.');
-  data={...data,empresa:company,fecha_expedicion:new Intl.DateTimeFormat('es-CO',{timeZone:'America/Bogota'}).format(new Date()),...(typeof data.salario==='string'?{salario:formatCop(data.salario).replace(' COP','')}: {})};
+  const company=configured?.legalName??String(data['empresa']??'Alfa S.A.S.');
+  data={...data,empresa:company,fecha_expedicion:new Intl.DateTimeFormat('es-CO',{timeZone:'America/Bogota'}).format(new Date()),...(typeof data['salario']==='string'?{salario:formatCop(data['salario']).replace(' COP','')}: {})};
   const pdf=await PDFDocument.create();const font=await pdf.embedFont(StandardFonts.Helvetica),bold=await pdf.embedFont(StandardFonts.HelveticaBold);
   const clean=(s:string)=>s.normalize('NFC').replace(/[^\x20-\x7E\xA0-\xFF\n]/g,'');
   let logo:Awaited<ReturnType<typeof pdf.embedPng>>|undefined;
@@ -48,18 +47,18 @@ export async function renderPdf(template:{title:string;body:string;signatory:str
     if(logo){const ratio=Math.min(60/logo.width,29/logo.height);page.drawImage(logo,{x:264,y:178,width:logo.width*ratio,height:logo.height*ratio});}
     page.drawRectangle({x:18,y:148,width:304,height:2,color:rgb(.1,.48,.57)});
     page.drawText('CREDENCIAL DE VINCULACION',{x:18,y:157,size:8,font:bold,color:muted});
-    let y=130;for(const line of lines(String(data.nombre??''),304,15,bold).slice(0,2)){page.drawText(line,{x:18,y,size:15,font:bold,color:ink});y-=17;}
-    for(const value of [String(data.cargo??''),String(data.tipo_documento??'')+' '+String(data.documento??'')]){
+    let y=130;for(const line of lines(String(data['nombre']??''),304,15,bold).slice(0,2)){page.drawText(line,{x:18,y,size:15,font:bold,color:ink});y-=17;}
+    for(const value of [String(data['cargo']??''),String(data['tipo_documento']??'')+' '+String(data['documento']??'')]){
       for(const line of lines(value,304,10).slice(0,2)){page.drawText(line,{x:18,y,size:10,font,color:muted});y-=12;}
     }
-    page.drawText('Expedida: '+String(data.fecha_expedicion),{x:18,y:39,size:8,font,color:muted});
+    page.drawText('Expedida: '+String(data['fecha_expedicion']),{x:18,y:39,size:8,font,color:muted});
     page.drawRectangle({x:0,y:0,width:340,height:25,color:ink});
-    page.drawText(data.sintetico?'DEMOSTRACION - SIN VALIDEZ':'Identificacion interna · No es documento oficial',{x:18,y:9,size:8,font:bold,color:rgb(1,1,1)});
+    page.drawText(data['sintetico']?'DEMOSTRACION - SIN VALIDEZ':'Identificacion interna · No es documento oficial',{x:18,y:9,size:8,font:bold,color:rgb(1,1,1)});
     // Preserve configured content on a second page, not cramped onto the card.
     const body=fillTemplate(template.body,data);
     if(body.trim()){let page2=pdf.addPage([612,792]);let yy=720;page2.drawText('Informacion complementaria de la credencial',{x:56,y:yy,size:14,font:bold,color:ink});yy-=32;
      for(const line of lines(body,500,11)){if(yy<70){page2=pdf.addPage([612,792]);yy=730;}page2.drawText(line,{x:56,y:yy,size:11,font});yy-=16;}
-     if(data.sintetico)for(const pg of pdf.getPages().slice(1))pg.drawText('DEMOSTRACION - SIN VALIDEZ',{x:56,y:36,size:10,font:bold,color:rgb(.7,.2,.2)});
+     if(data['sintetico'])for(const pg of pdf.getPages().slice(1))pg.drawText('DEMOSTRACION - SIN VALIDEZ',{x:56,y:36,size:10,font:bold,color:rgb(.7,.2,.2)});
     }
     return Buffer.from(await pdf.save()).toString('base64');
   }
@@ -67,9 +66,9 @@ export async function renderPdf(template:{title:string;body:string;signatory:str
     const page=pdf.addPage([612,792]);
     if(logo){const ratio=Math.min(80/logo.width,42/logo.height);page.drawImage(logo,{x:476,y:724,width:logo.width*ratio,height:logo.height*ratio});}
     let header=744;for(const line of lines(company,400,12,bold).slice(0,2)){page.drawText(line,{x:56,y:header,size:12,font:bold,color:rgb(.1,.2,.4)});header-=15;}
-    const identity=[data.nit?'NIT '+data.nit:'',data.ciudad??''].filter(Boolean).join(' · ');
+    const identity=[data['nit']?'NIT '+data['nit']:'',data['ciudad']??''].filter(Boolean).join(' · ');
     for(const line of lines(identity,400,9).slice(0,2)){page.drawText(line,{x:56,y:header,size:9,font});header-=12;}
-    if(data.sintetico)page.drawText('DATOS DE DEMOSTRACION - SIN VALIDEZ',{x:98,y:400,size:20,font:bold,color:rgb(.85,.2,.2),opacity:.23});
+    if(data['sintetico'])page.drawText('DATOS DE DEMOSTRACION - SIN VALIDEZ',{x:98,y:400,size:20,font:bold,color:rgb(.85,.2,.2),opacity:.23});
     page.drawText('Documento generado por AlfaRH · Requiere revisión y firma cuando corresponda.',{x:56,y:45,size:8,font,color:rgb(.4,.4,.4)});
     return page;
   }

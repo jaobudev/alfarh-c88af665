@@ -1,4 +1,4 @@
-import type { AccountImportRow,AccountImportEntry,AccountImportOutcome } from '@/domain/account-import';
+import type { AccountImportRow,ImportAccountEntry,AccountImportOutcome } from '@/domain/account-import';
 
 export type ImportedCredential={email:string;role:ImportAccountEntry['role'];employeeCode:string|null;temporaryPassword:string};
 export interface AccountImportGateway {

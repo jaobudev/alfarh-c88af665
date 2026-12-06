@@ -85,3 +85,10 @@
 - [x] Bootstrap TI con correo institucional autorizado exclusivo (huella protegida, solo rol TI, uso único).
 - [x] Titular: crear la cuenta TI en Cloud Users, vincularla, TOTP y cambio inicial (completados; no repetir).
 - [x] Titular creó las cuentas por lote antes de esta ampliación: 194 perfiles existentes; no recrearlas.
+
+## Preintegración aislada — 06/12/2026
+- [x] Acceso GitHub confirmado a PR borrador #1, candidata c1c71cf y base/respaldo 44e41b7; archivo exacto descargado sin cambiar main.
+- [x] Dependencias con lockfile congelado, manifiesto de 48 entradas y correcciones dirigidas de TypeScript/SQL preparadas fuera del proyecto activo.
+- [ ] Validación real de 0041–0047 en PostgreSQL aislado: no hay una copia de base disponible. El análisis local de sintaxis no acredita ejecución.
+- [ ] Respaldo restaurable de base/Auth y Storage: requiere exportación de Cloud y descarga separada de archivos, evidencia de finalización y restauración; el respaldo Git solo protege código.
+- [ ] Aplicar 0041–0047 por el mecanismo de migración, regenerar tipos e integrar candidata: bloqueado por los dos puntos anteriores; no fusionar ni publicar.

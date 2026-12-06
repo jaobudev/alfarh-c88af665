@@ -15,7 +15,7 @@ export function DocumentTemplates(){
  const versions=(q.data??[]).filter(v=>v.kind===kind).sort((a,b)=>b.revision-a.revision);const current=versions[0];
  return <Section title="Plantillas documentales"><p className="mb-3 text-sm text-muted-foreground">Configura el texto y firmante de cada documento. Las variables se completan al generarlo. Las versiones anteriores se conservan. No se aceptan macros, código ni firmas automáticas.</p>
  <label className="grid gap-1 text-sm">Tipo de documento<select className={selectCls} value={kind} onChange={e=>setKind(e.target.value as TemplateKind)}>{Object.entries(TEMPLATE_LABELS).map(([k,l])=><option key={k} value={k}>{l}</option>)}</select></label>
- <QueryFeedback query={q}/>{q.isSuccess&&<TemplateEditor key={kind+':'+(current?.revision??0)} kind={kind} current={current}/>}
+ <QueryFeedback query={q}/>{q.isSuccess&&<TemplateEditor key={kind+':'+(current?.revision??0)} kind={kind} {...(current?{current}:{})}/>}
  {versions.length>0&&<details className="mt-4"><summary className="cursor-pointer text-sm">Historial de versiones</summary>{versions.map(v=><details key={v.revision} className="mt-2 border p-3"><summary>Versión {v.revision} · {new Date(v.createdAt).toLocaleString('es-CO')}</summary><p className="mt-2 font-medium">{v.title}</p><p className="whitespace-pre-wrap text-sm">{v.body}</p><p className="text-sm">{v.signatory}</p></details>)}</details>}
  </Section>;
 }

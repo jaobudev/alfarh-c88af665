@@ -6,7 +6,6 @@ import { uploadDocument, downloadDocument, generatePdf } from '@/lib/modules.fun
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Checkbox } from '@/components/ui/checkbox';
-import { SalaryCertificateAuthorization } from '@/components/real/SalaryCertificateAuthorization';
 import { SubmissionsPanel } from '@/components/real/DocumentSubmissions';
 import { EmployeeDocumentRequirements } from '@/components/real/DocumentRules';
 import { PageTitle, QueryFeedback, Section, DecisionBlockers, EmployeePicker, Field, Msg, selectCls, useAction, useIdentity, useOpQuery, download } from './kit';
@@ -28,7 +27,6 @@ export function DocumentsPage(){
         {docs.isError?<QueryFeedback query={docs}/>:docs.isLoading?<p role="status" className="text-sm">Cargando…</p>:docs.data&&!docs.data.ok?<p role="alert" className="text-sm text-destructive">{docs.data.error}</p>:items.length===0?<p className="text-sm text-muted-foreground">No hay documentos de este empleado en tu alcance.</p>:
         <ul className="divide-y border-y">{items.map(d=><li key={d.id} className="py-3"><div className="grid grid-cols-[minmax(0,1fr)_auto] gap-2"><div className="min-w-0"><p className="truncate font-medium">{d.title??d.type}</p><p className="text-xs text-muted-foreground">{d.type} · {d.classification} · {d.purpose} · {d.state}</p></div>{isHR&&d.state==='vigente'&&<Button size="sm" variant="ghost" disabled={busy} onClick={()=>act({op:'docs.retire',documentId:d.id},'Documento retirado (se conserva el historial).')}>Retirar</Button>}</div>
           <ul className="mt-2 grid gap-1">{d.versions.map(v=><li key={v.id} className="flex flex-wrap items-center gap-3 text-sm"><span className="font-mono">v{v.version}</span><span className="min-w-0 truncate">{v.name}</span><span className="text-xs text-muted-foreground">{v.observations&&isHR?`Observaciones: ${v.observations} · `:""}{v.expiresOn?`vence ${v.expiresOn}`:'sin vencimiento'}</span><Button size="sm" variant="outline" onClick={async()=>{try{const r=await dl({data:{versionId:v.id}});if(r.ok)download(r.name,r.base64,r.mime);else setDlMsg({ok:false,text:r.error});}catch{setDlMsg({ok:false,text:'No se pudo descargar el archivo. Revisa tu sesión e inténtalo de nuevo.'});}}}><Download/>Descargar</Button></li>)}</ul></li>)}</ul>}
-        {isHR&&<SalaryCertificateAuthorization key={emp} employeeId={emp}/>}
         {isHR&&<UploadForm employeeId={emp} documents={items}/>}
         <EmployeeDocumentRequirements key={emp} employeeId={emp} canExcept={isHR}/>
       </div>}

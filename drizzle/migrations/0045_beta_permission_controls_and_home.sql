@@ -6,9 +6,9 @@ CREATE TABLE public.beta_permission_options(
  label text NOT NULL,
  PRIMARY KEY(role,permission_id)
 );
-ALTER TABLE public.beta_permission_options ENABLE ROW LEVEL SECURITY;
 REVOKE ALL ON public.beta_permission_options FROM PUBLIC,anon,authenticated;
 GRANT SELECT ON public.beta_permission_options TO service_role;
+ALTER TABLE public.beta_permission_options ENABLE ROW LEVEL SECURITY;
 WITH seed(role,resource,action,scope,label) AS (VALUES 
 ('rrhh','employees','manage','all','Crear, editar, retirar e importar empleados'),
 ('rrhh','compensation','read','all','Consultar remuneración e historial'),
@@ -41,9 +41,9 @@ CREATE TABLE public.beta_permission_history(
  id uuid PRIMARY KEY DEFAULT gen_random_uuid(),role public.alfarh_role NOT NULL,permission_id uuid NOT NULL REFERENCES public.permissions(id),
  enabled boolean NOT NULL,actor_id uuid NOT NULL REFERENCES public.profiles(id),reason text NOT NULL CHECK(length(reason) BETWEEN 10 AND 500),recorded_at timestamptz NOT NULL DEFAULT now()
 );
-ALTER TABLE public.beta_permission_history ENABLE ROW LEVEL SECURITY;
 REVOKE ALL ON public.beta_permission_history FROM PUBLIC,anon,authenticated;
 GRANT SELECT,INSERT ON public.beta_permission_history TO service_role;
+ALTER TABLE public.beta_permission_history ENABLE ROW LEVEL SECURITY;
 CREATE TRIGGER beta_permission_history_immutable BEFORE UPDATE OR DELETE ON public.beta_permission_history FOR EACH ROW EXECUTE FUNCTION public.append_only();
 CREATE FUNCTION public.beta_capability_allowed(_resource text,_action text) RETURNS boolean LANGUAGE sql STABLE SECURITY DEFINER SET search_path='' AS $$
  SELECT public.access_ready() AND EXISTS(
@@ -147,7 +147,7 @@ DECLARE r jsonb; s public.employee_compensation; label text;BEGIN
  IF NOT public.acts_as('rrhh') THEN RETURN public.denied(auth.uid(),'certificate.compensation','compensation',_employee); END IF;
  SELECT * INTO s FROM public.employee_compensation WHERE employee_id=_employee AND starts_on<=CURRENT_DATE AND (ends_on IS NULL OR ends_on>=CURRENT_DATE) ORDER BY starts_on DESC LIMIT 1;
  IF s.id IS NULL THEN RETURN jsonb_build_object('ok',false,'error','No hay remuneración vigente válida para esta fecha.'); END IF;
- IF NOT EXISTS(SELECT 1 FROM public.salary_certificate_authorizations a WHERE a.employee_id=_employee AND a.amount=s.amount AND a.currency=s.currency AND a.valid_until>=(now() AT TIME ZONE 'America/Bogota')::date) THEN RETURN jsonb_build_object('ok',false,'error','Registra una autorización individual vigente que coincida con la remuneración actual.');END IF;
+ -- Preserve historical authorizations, but do not reinstate the retired per-certificate gate.
  r:=public.m2_certificate_data(_employee);IF NOT coalesce((r->>'ok')::boolean,false) THEN RETURN r; END IF;
  label:=CASE s.kind WHEN 'honorarios' THEN 'Honorarios mensuales de referencia' WHEN 'apoyo_aprendizaje' THEN 'Apoyo mensual de aprendizaje' ELSE 'Salario mensual' END;
  r:=jsonb_set(r,'{data}',r->'data'||jsonb_build_object('salario',s.amount::text,'moneda','COP','tipo_remuneracion',label));r:=jsonb_set(r,'{template,body}',to_jsonb((r->'template'->>'body')||E'\n{tipo_remuneracion}: {salario} {moneda}.'));
@@ -164,7 +164,7 @@ BEGIN
  IF NOT public.beta_capability_allowed('reports','read') THEN RETURN public.denied(auth.uid(),'permission.denied','reports',NULL); END IF;
 
  IF NOT(public.acts_as('rrhh') OR public.acts_as('direccion')) THEN RETURN public.denied(auth.uid(),'report.indicators','employees',NULL); END IF;
- IF _to<_from OR _cutoff<_from THEN RETURN jsonb_build_object('ok',false,'error','Periodo o corte incoherente.'); END IF;
+ IF _from IS NULL OR _to IS NULL OR _cutoff IS NULL OR _to<_from OR _cutoff<_from THEN RETURN jsonb_build_object('ok',false,'error','Periodo o corte incoherente.'); END IF;
  SELECT count(*) INTO hc_cut FROM public.m6_population(_cutoff,_site,_area,_contract);
  SELECT count(*) INTO hc_from FROM public.m6_population(_from,_site,_area,_contract);
  SELECT count(*) INTO hc_to FROM public.m6_population(_to,_site,_area,_contract);
@@ -176,13 +176,13 @@ BEGIN
  LEAST(d.hours,COALESCE((SELECT sum(public.m6_novelty_day_hours(n.id,d.work_day)) FROM public.novelties n JOIN public.novelty_types t ON t.id=n.type_id WHERE n.employee_id=d.employee_id AND n.state='aprobada' AND d.work_day BETWEEN n.starts_on AND n.ends_on AND public.decision_value('m6.absence_eligibility')->'separate_license_codes' ? t.code),0)) AS licenses,
  EXISTS(SELECT 1 FROM public.vacation_requests v WHERE v.employee_id=d.employee_id AND v.state IN ('aprobada','disfrutada') AND d.work_day BETWEEN v.starts_on AND v.ends_on) AS vacation FROM daily d)
  SELECT COALESCE(sum(hours),0),COALESCE(sum(CASE WHEN hours>0 AND NOT vacation THEN GREATEST(0,LEAST(eligible,hours-licenses)) ELSE 0 END),0),COALESCE(sum(CASE WHEN hours>0 AND NOT vacation THEN licenses ELSE 0 END),0),COALESCE(bool_or(hours IS NULL),false) INTO sched,abs_h,license_h,missing_hours FROM calc;
- IF missing_hours OR EXISTS(SELECT 1 FROM public.novelties n JOIN public.novelty_types t ON t.id=n.type_id WHERE n.state='aprobada' AND n.starts_on<>n.ends_on AND n.starts_on<=_to AND n.ends_on>=_from AND (public.decision_value('m6.absence_eligibility')->'included_codes' ? t.code OR public.decision_value('m6.absence_eligibility')->'separate_license_codes' ? t.code) AND NOT EXISTS(SELECT 1 FROM public.novelty_daily_hours h WHERE h.novelty_id=n.id) AND EXISTS(SELECT 1 FROM public.m6_population(LEAST(n.ends_on,_to),_site,_area,_contract)p WHERE p.id=n.employee_id)) THEN sched:=NULL; END IF;
+ IF missing_hours OR EXISTS(SELECT 1 FROM public.novelties n JOIN public.novelty_types t ON t.id=n.type_id WHERE n.state='aprobada' AND n.starts_on<>n.ends_on AND n.starts_on<=_to AND n.ends_on>=_from AND (public.decision_value('m6.absence_eligibility')->'included_codes' ? t.code OR public.decision_value('m6.absence_eligibility')->'separate_license_codes' ? t.code) AND EXISTS(SELECT 1 FROM generate_series(GREATEST(n.starts_on,_from),LEAST(n.ends_on,_to),interval '1 day')g(d) WHERE EXISTS(SELECT 1 FROM public.m6_population(g.d::date,_site,_area,_contract) p WHERE p.id=n.employee_id) AND NOT EXISTS(SELECT 1 FROM public.novelty_daily_hours h WHERE h.novelty_id=n.id AND h.day=g.d::date)) AND EXISTS(SELECT 1 FROM public.m6_population(LEAST(n.ends_on,_to),_site,_area,_contract)p WHERE p.id=n.employee_id)) THEN sched:=NULL; END IF;
  END IF;
  req:=public.decision_value('m2.required_documents');
  IF req IS NOT NULL THEN
  SELECT count(*) FILTER(WHERE NOT EXISTS(SELECT 1 FROM public.m2_document_requirements_at(p.id,_cutoff) r WHERE r.applicable IS NULL OR (r.applicable AND NOT EXISTS(SELECT 1 FROM public.document_records d JOIN public.catalogs c ON c.id=d.catalog_id JOIN LATERAL(SELECT * FROM public.document_versions v WHERE v.document_id=d.id AND v.upload_state='cargado' AND v.created_at::date<=_cutoff ORDER BY version DESC LIMIT 1)v ON true WHERE d.employee_id=p.id AND c.code=r.code AND d.state='vigente' AND (v.expires_on IS NULL OR v.expires_on>=_cutoff))))),count(*) FILTER(WHERE EXISTS(SELECT 1 FROM public.m2_document_requirements_at(p.id,_cutoff)r WHERE r.applicable IS NULL)) INTO complete,unknown_docs FROM public.m6_population(_cutoff,_site,_area,_contract)p;
  END IF;
- SELECT round(avg(ev.result),2) INTO perf FROM (SELECT cycle_id,employee_id,result FROM public.evaluations UNION ALL SELECT cycle_id,employee_id,result FROM public.academic_evaluations)ev JOIN public.evaluation_cycles c ON c.id=ev.cycle_id JOIN public.m6_population(_cutoff,_site,_area,_contract)p ON p.id=ev.employee_id WHERE c.published_at IS NOT NULL AND c.published_at::date<=_cutoff AND c.ends_on BETWEEN _from AND _to AND ev.result IS NOT NULL;
+ SELECT round(avg(ev.result),2) INTO perf FROM (SELECT cycle_id,employee_id,result FROM public.evaluations UNION ALL SELECT a.cycle_id,a.employee_id,a.result FROM public.academic_evaluations a WHERE NOT EXISTS(SELECT 1 FROM public.evaluations actual WHERE actual.cycle_id=a.cycle_id AND actual.employee_id=a.employee_id AND actual.result IS NOT NULL))ev JOIN public.evaluation_cycles c ON c.id=ev.cycle_id JOIN public.m6_population(_cutoff,_site,_area,_contract)p ON p.id=ev.employee_id WHERE c.published_at IS NOT NULL AND c.published_at::date<=_cutoff AND c.ends_on BETWEEN _from AND _to AND ev.result IS NOT NULL;
  PERFORM public.record_audit(auth.uid(),'report.indicators','employees',NULL,'allowed');
  RETURN jsonb_build_object('ok',true,'filters',jsonb_build_object('from',_from,'to',_to,'cutoff',_cutoff,'site',_site,'area',_area,'contract',_contract),'headcount',hc_cut,
  'turnover',CASE WHEN avg_hc=0 THEN jsonb_build_object('value',NULL,'reason','Denominador cero') ELSE jsonb_build_object('value',round(exits/avg_hc*100,2),'numerator',exits,'denominator',avg_hc) END,
@@ -242,13 +242,13 @@ BEGIN
  LEAST(d.hours,COALESCE((SELECT sum(public.m6_novelty_day_hours(n.id,d.work_day)) FROM public.novelties n JOIN public.novelty_types t ON t.id=n.type_id WHERE n.employee_id=d.employee_id AND n.state='aprobada' AND d.work_day BETWEEN n.starts_on AND n.ends_on AND public.decision_value('m6.absence_eligibility')->'separate_license_codes' ? t.code),0)) AS licenses,
  EXISTS(SELECT 1 FROM public.vacation_requests v WHERE v.employee_id=d.employee_id AND v.state IN ('aprobada','disfrutada') AND d.work_day BETWEEN v.starts_on AND v.ends_on) AS vacation FROM daily d)
  SELECT COALESCE(sum(hours),0),COALESCE(sum(CASE WHEN hours>0 AND NOT vacation THEN GREATEST(0,LEAST(eligible,hours-licenses)) ELSE 0 END),0),COALESCE(sum(CASE WHEN hours>0 AND NOT vacation THEN licenses ELSE 0 END),0),COALESCE(bool_or(hours IS NULL),false) INTO sched,abs_h,license_h,missing_hours FROM calc;
- IF missing_hours OR EXISTS(SELECT 1 FROM public.novelties n JOIN public.novelty_types t ON t.id=n.type_id WHERE n.state='aprobada' AND n.starts_on<>n.ends_on AND n.starts_on<=_to AND n.ends_on>=_from AND (public.decision_value('m6.absence_eligibility')->'included_codes' ? t.code OR public.decision_value('m6.absence_eligibility')->'separate_license_codes' ? t.code) AND NOT EXISTS(SELECT 1 FROM public.novelty_daily_hours h WHERE h.novelty_id=n.id) AND EXISTS(SELECT 1 FROM public.beta_m6_population(LEAST(n.ends_on,_to),_site,_area,_contract,_project,_city,_position)p WHERE p.id=n.employee_id)) THEN sched:=NULL; END IF;
+ IF missing_hours OR EXISTS(SELECT 1 FROM public.novelties n JOIN public.novelty_types t ON t.id=n.type_id WHERE n.state='aprobada' AND n.starts_on<>n.ends_on AND n.starts_on<=_to AND n.ends_on>=_from AND (public.decision_value('m6.absence_eligibility')->'included_codes' ? t.code OR public.decision_value('m6.absence_eligibility')->'separate_license_codes' ? t.code) AND EXISTS(SELECT 1 FROM generate_series(GREATEST(n.starts_on,_from),LEAST(n.ends_on,_to),interval '1 day')g(d) WHERE EXISTS(SELECT 1 FROM public.beta_m6_population(g.d::date,_site,_area,_contract,_project,_city,_position) p WHERE p.id=n.employee_id) AND NOT EXISTS(SELECT 1 FROM public.novelty_daily_hours h WHERE h.novelty_id=n.id AND h.day=g.d::date)) AND EXISTS(SELECT 1 FROM public.beta_m6_population(LEAST(n.ends_on,_to),_site,_area,_contract,_project,_city,_position)p WHERE p.id=n.employee_id)) THEN sched:=NULL; END IF;
  END IF;
  req:=public.decision_value('m2.required_documents');
  IF req IS NOT NULL THEN
  SELECT count(*) FILTER(WHERE NOT EXISTS(SELECT 1 FROM public.m2_document_requirements_at(p.id,_cutoff) r WHERE r.applicable IS NULL OR (r.applicable AND NOT EXISTS(SELECT 1 FROM public.document_records d JOIN public.catalogs c ON c.id=d.catalog_id JOIN LATERAL(SELECT * FROM public.document_versions v WHERE v.document_id=d.id AND v.upload_state='cargado' AND v.created_at::date<=_cutoff ORDER BY version DESC LIMIT 1)v ON true WHERE d.employee_id=p.id AND c.code=r.code AND d.state='vigente' AND (v.expires_on IS NULL OR v.expires_on>=_cutoff))))),count(*) FILTER(WHERE EXISTS(SELECT 1 FROM public.m2_document_requirements_at(p.id,_cutoff)r WHERE r.applicable IS NULL)) INTO complete,unknown_docs FROM public.beta_m6_population(_cutoff,_site,_area,_contract,_project,_city,_position)p;
  END IF;
- SELECT round(avg(ev.result),2) INTO perf FROM (SELECT cycle_id,employee_id,result FROM public.evaluations UNION ALL SELECT cycle_id,employee_id,result FROM public.academic_evaluations)ev JOIN public.evaluation_cycles c ON c.id=ev.cycle_id JOIN public.beta_m6_population(_cutoff,_site,_area,_contract,_project,_city,_position)p ON p.id=ev.employee_id WHERE c.published_at IS NOT NULL AND c.published_at::date<=_cutoff AND c.ends_on BETWEEN _from AND _to AND ev.result IS NOT NULL;
+ SELECT round(avg(ev.result),2) INTO perf FROM (SELECT cycle_id,employee_id,result FROM public.evaluations UNION ALL SELECT a.cycle_id,a.employee_id,a.result FROM public.academic_evaluations a WHERE NOT EXISTS(SELECT 1 FROM public.evaluations actual WHERE actual.cycle_id=a.cycle_id AND actual.employee_id=a.employee_id AND actual.result IS NOT NULL))ev JOIN public.evaluation_cycles c ON c.id=ev.cycle_id JOIN public.beta_m6_population(_cutoff,_site,_area,_contract,_project,_city,_position)p ON p.id=ev.employee_id WHERE c.published_at IS NOT NULL AND c.published_at::date<=_cutoff AND c.ends_on BETWEEN _from AND _to AND ev.result IS NOT NULL;
  PERFORM public.record_audit(auth.uid(),'report.indicators','employees',NULL,'allowed');
  RETURN jsonb_build_object('ok',true,'filters',jsonb_build_object('from',_from,'to',_to,'cutoff',_cutoff,'site',_site,'area',_area,'contract',_contract,'project',_project,'city',_city,'position',_position),'headcount',hc_cut,
  'turnover',CASE WHEN avg_hc=0 THEN jsonb_build_object('value',NULL,'reason','Denominador cero') ELSE jsonb_build_object('value',round(exits/avg_hc*100,2),'numerator',exits,'denominator',avg_hc) END,
@@ -296,9 +296,9 @@ CREATE TABLE public.beta_home_layouts(
  show_facts boolean NOT NULL DEFAULT true,show_shortcuts boolean NOT NULL DEFAULT true,show_notices boolean NOT NULL DEFAULT true,
  columns_count integer NOT NULL DEFAULT 3 CHECK(columns_count IN (2,3)),updated_by uuid REFERENCES public.profiles(id),updated_at timestamptz NOT NULL DEFAULT now()
 );
-ALTER TABLE public.beta_home_layouts ENABLE ROW LEVEL SECURITY;
 REVOKE ALL ON public.beta_home_layouts FROM PUBLIC,anon,authenticated;
 GRANT ALL ON public.beta_home_layouts TO service_role;
+ALTER TABLE public.beta_home_layouts ENABLE ROW LEVEL SECURITY;
 INSERT INTO public.beta_home_layouts(role) VALUES('ti'),('rrhh'),('jefe'),('empleado'),('direccion');
 CREATE FUNCTION public.beta_home_layout(_role public.alfarh_role DEFAULT NULL) RETURNS jsonb LANGUAGE plpgsql SECURITY DEFINER SET search_path='' AS $$
 DECLARE r public.alfarh_role; 

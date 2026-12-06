@@ -1,6 +1,6 @@
 # Preparación para integración
 - 0041–0047 son candidatas y todavía no aplicadas. No ejecutar DDL manual fuera del mecanismo de migración. Confirmar orden, journal/snapshots si corresponden, tipos generados y permisos de funciones. Verificar en entorno aislado con datos sintéticos y respaldo previo; no cambiar usuarios existentes.
-- Certificado salarial: exige autorización individual vigente que coincide con remuneración; RRHH registra vigencia y referencia usando la función existente.
+- Certificado salarial: mantiene el permiso RRHH, lectura de remuneración y vigencia válida. No reintroducir autorización individual: el titular retiró ese flujo en la ampliación Beta; conservar su histórico.
 - Carnet PDF gráfico, con logo corporativo si disponible y marca de demostración; no foto, QR verificable o firma digital. Plantillas TXT/JSON importables, sin diseño Word/PDF ni firmas automáticas.
 - Comprobación de cabecera MIME/extensión/tamaño para carga documental; no sustituye antivirus. PDF no confiable debe descargarse.
 - Recuperación autónoma bloqueada por política de correo desactivado; se conserva restablecimiento administrado y ayuda en login. No habilitar dominios reales, delegación RRHH ni cambiar políticas DEC-09 sin aprobación. SEG-02 permanece como excepción académica.
