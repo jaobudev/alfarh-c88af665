@@ -288,6 +288,55 @@
       "when": 1796531778507,
       "tag": "0040_company_catalog_save_static_sql",
       "breakpoints": true
+    },
+    {
+      "idx": 41,
+      "version": "7",
+      "when": 1796531778508,
+      "tag": "0041_beta_document_templates_and_observations",
+      "breakpoints": true
+    },
+    {
+      "idx": 42,
+      "version": "7",
+      "when": 1796531778509,
+      "tag": "0042_beta_evaluation_scheduling",
+      "breakpoints": true
+    },
+    {
+      "idx": 43,
+      "version": "7",
+      "when": 1796531778510,
+      "tag": "0043_beta_private_submissions",
+      "breakpoints": true
+    },
+    {
+      "idx": 44,
+      "version": "7",
+      "when": 1796531778511,
+      "tag": "0044_beta_report_filters_and_breakdowns",
+      "breakpoints": true
+    },
+    {
+      "idx": 45,
+      "version": "7",
+      "when": 1796531778512,
+      "tag": "0045_beta_permission_controls_and_home",
+      "breakpoints": true
+    },
+    {
+      "idx": 46,
+      "version": "7",
+      "when": 1796531778513,
+      "tag": "0046_beta_history_labels_and_document_links",
+      "breakpoints": true
+    },
+    {
+      "idx": 47,
+      "version": "7",
+      "when": 1796531778514,
+      "tag": "0047_beta_scheduler_entrypoint",
+      "breakpoints": true
     }
   ]
 }
