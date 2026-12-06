@@ -2,13 +2,16 @@
 ## Ampliación Beta autorizada — 05/12/2026
 - [x] A/B base: configuración empresarial versionada (0032), CRUD de catálogos/relaciones, logo/favicon raster privado, tres paletas, marca en login/header/metadatos y nuevas inscripciones TOTP; contactos/dominios futuros sin alterar gates. UI autenticada pendiente de comprobación con cuenta QA AAL2.
 - [ ] A/B: permisos dinámicos efectivos, delegación restringida y recuperación con proveedor verificado (sin habilitar correo externo).
-- [ ] C: filtros/exportación/importación de usuarios existentes sin modificar credenciales.
-- [ ] D: remuneración COP ficticia, historial privado y certificados separados por vínculo y permiso RRHH.
+- [x] C base: exportación CSV/JSON de listado sin credenciales y filtros SQL por sede/ciudad/área/proyecto/fechas (0037); sin cambios de cuentas.
+- [ ] C completar: controles visibles de filtros avanzados, importación CSV/JSON, vista previa/resultados por fila e informe de errores.
+- [x] D base: 200 remuneraciones COP ficticias exactas con vigencias/historial privado (0034–0035); ficha RRHH/titular y certificado con remuneración solo RRHH. Tres comprobaciones exactitud COP correctas; flujo autenticado pendiente.
 - [x] E/G base: centro paginado/contador de notificaciones y recibos académicos separados; tickets propios y atención TI con historial/avisos internos (0033). No adjuntos todavía; flujo autenticado pendiente de QA AAL2.
-- [ ] E/F/G completar: eventos de negocio/reminders/jobs, registros filtrables/exportables y adjuntos soporte privados.
+- [x] E/F: eventos nuevos de vacaciones/novedades/evaluaciones y revisión manual idempotente de disfrute pendiente; registros con correlación/clase/severidad/filtros/exportación y errores diferenciados (0036).
+- [ ] E/F/G completar: programación/recordatorios completos, ejecución automática al abrir panel, adjuntos soporte privados y comprobaciones autenticadas.
 - [ ] H/I: plantillas versionadas, observaciones documentales y cargas pendientes revisión con vínculos transaccionales.
-- [ ] J/K: diagnosticar reportes, ampliar filtros/gráficos y programación de desempeño.
-- [ ] Refinamiento Beta, comprobaciones dirigidas, recuentos reales y commits por fase; sin pruebas integrales ni publicación.
+- [ ] J/K: causa del error de reportes todavía no reproducida; sin registros recientes y cálculo aislado bloqueado por permisos de la conexión operadora. Añadidas referencias/códigos seguros para siguiente reproducción. Filtros/gráficos ampliados y programación de desempeño pendientes.
+- [x] Verificar login Beta escritorio/móvil sin desbordamiento ni errores; seis comprobaciones puntuales de imágenes/COP pasaron; compilación automática OK. Recuentos finales: 194 perfiles, 200 empleados, 981 versiones (980 previas + 1 existente al iniciar), 351 vacaciones, 501 novedades, 600 evaluaciones académicas, 500 avisos académicos, una decisión pendiente. No se usó la cuenta TI ni se modificaron credenciales/MFA.
+- [ ] Verificación autenticada de configuración/soporte/notificaciones/remuneración y refinamiento Beta restante; requiere cuenta QA válida sin fabricar AAL2. No se declaró aceptación ni resolución SEG-02.
 
 ## Intervención de producto utilizable — 05/12/2026
 - [x] Corregir vinculación de cuentas: 42703 confirmado en registros; 0031 separa campo de evaluador por tabla, cinco comprobaciones temporales correctas y errores/reversión veraces; sin tocar cuentas ni credenciales.
@@ -79,4 +82,4 @@
 - [x] Actualizar documentación, manuales y UI; compilación OK y commit de cierre; no publicar.
 - [x] Bootstrap TI con correo institucional autorizado exclusivo (huella protegida, solo rol TI, uso único).
 - [x] Titular: crear la cuenta TI en Cloud Users, vincularla, TOTP y cambio inicial (completados; no repetir).
-- [ ] TI: crear las 193 cuentas ficticias por lote (pendiente si la API rechaza `.invalid`).
+- [x] Titular creó las cuentas por lote antes de esta ampliación: 194 perfiles existentes; no recrearlas.

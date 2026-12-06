@@ -1,0 +1,19 @@
+import { useState } from 'react';
+import { useQuery,useQueryClient } from '@tanstack/react-query';
+import { useServerFn } from '@tanstack/react-start';
+import { Save } from 'lucide-react';
+import { Button } from '@/components/ui/button';
+import { Input } from '@/components/ui/input';
+import { Field,Section,QueryFeedback,Msg,useIdentity } from '@/components/modules/kit';
+import { readCompensation,saveCompensation } from '@/lib/compensation.functions';
+import { formatCop,parseCopInput,compensationKindLabel } from '@/domain/compensation';
+export function Compensation({employeeId}:{employeeId:string}){
+  const me=useIdentity();const isHR=me.roles.includes('rrhh');const allowed=isHR||(me.roles.includes('empleado')&&me.employeeId===employeeId);const read=useServerFn(readCompensation);const save=useServerFn(saveCompensation);const client=useQueryClient();const today=new Date().toISOString().slice(0,10);
+  const q=useQuery({queryKey:['compensation',employeeId,today],queryFn:()=>read({data:{employeeId,cutoff:today}}),enabled:allowed});const [form,setForm]=useState({amount:'',from:today,to:''});const [busy,setBusy]=useState(false);const [msg,setMsg]=useState<{ok:boolean;text:string}|null>(null);const [edit,setEdit]=useState(false);
+  if(!allowed)return null;
+  return <Section title="Remuneración" aside={isHR?<Button variant="outline" onClick={()=>setEdit(!edit)}>{edit?'Cerrar':'Nueva vigencia'}</Button>:undefined}>
+    <QueryFeedback query={q}/>{q.data&&<><dl className="grid gap-4 sm:grid-cols-3"><div><dt className="text-xs text-muted-foreground">{q.data.current?compensationKindLabel[q.data.current.kind]:'Remuneración actual'}</dt><dd className="font-display text-2xl">{q.data.current?formatCop(q.data.current.amount):'Sin vigencia actual'}</dd></div><div><dt className="text-xs text-muted-foreground">Vigente desde</dt><dd>{q.data.current?.from??'—'}</dd></div><div><dt className="text-xs text-muted-foreground">Hasta</dt><dd>{q.data.current?.to??'Sin fecha final'}</dd></div></dl>
+    <details className="mt-4"><summary className="cursor-pointer text-sm">Historial de remuneración</summary><ul className="mt-2 divide-y text-sm">{q.data.history.map(h=><li key={h.id} className="flex flex-wrap justify-between gap-3 py-3"><span>{compensationKindLabel[h.kind]} · {h.from} {h.to?'→ '+h.to:''}</span><span className="font-medium">{formatCop(h.amount)}</span></li>)}</ul></details></>}
+    {isHR&&edit&&<form className="mt-5 grid gap-3 border-t pt-4 sm:grid-cols-3" onSubmit={async e=>{e.preventDefault();const amount=parseCopInput(form.amount);if(!amount){setMsg({ok:false,text:'Ingresa un valor COP válido, por ejemplo 2.600.000,00.'});return;}setBusy(true);try{const r=await save({data:{employeeId,amount,from:form.from,to:form.to||null}});setMsg({ok:r.ok,text:r.ok?'Nueva vigencia registrada.':r.error??'No se guardó.'});if(r.ok){setEdit(false);await client.invalidateQueries({queryKey:['compensation',employeeId]});}}catch{setMsg({ok:false,text:'No se pudo guardar. Revisa tu sesión.'});}finally{setBusy(false);}}}><Field id="comp-amount" label="Valor mensual COP"><Input id="comp-amount" inputMode="decimal" required value={form.amount} placeholder="2.600.000,00" onChange={e=>setForm({...form,amount:e.target.value})}/></Field><Field id="comp-from" label="Desde"><Input id="comp-from" type="date" required value={form.from} onChange={e=>setForm({...form,from:e.target.value})}/></Field><Field id="comp-to" label="Hasta (opcional)"><Input id="comp-to" type="date" value={form.to} onChange={e=>setForm({...form,to:e.target.value})}/></Field><div><Button disabled={busy}><Save className="size-4"/>Guardar vigencia</Button></div></form>}<Msg m={msg}/>
+  </Section>;
+}

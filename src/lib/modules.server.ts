@@ -2,6 +2,7 @@ import type { SupabaseClient } from '@supabase/supabase-js';
 import type { Database } from '@/integrations/supabase/types';
 import { PDFDocument, StandardFonts, rgb } from 'pdf-lib';
 import { fillTemplate } from '@/domain/modules';
+import { formatCop } from '@/domain/compensation';
 
 export async function moduleService(client:SupabaseClient<Database>){
   const {CloudIdentityRepository}=await import('@/infrastructure/cloud-repositories.server');
@@ -13,10 +14,14 @@ export async function privateStore(){ const {CloudPrivateStore}=await import('@/
 
 /** Renders an approved template to a real PDF. Synthetic records are watermarked as test data. */
 export async function renderPdf(template:{title:string;body:string;signatory:string}, data:Record<string,unknown>){
+  const {supabaseAdmin}=await import('@/integrations/supabase/client.server');
+  const brand=await supabaseAdmin.rpc('company_public_brand');
+  const company=(brand.data as {legalName?:string}|null)?.legalName??'Alfa S.A.S.';
+  data={...data,empresa:company,...(typeof data['salario']==='string'?{salario:formatCop(data['salario']).replace(' COP','')}:{} )};
   const pdf=await PDFDocument.create(); const page=pdf.addPage([612,792]);
   const font=await pdf.embedFont(StandardFonts.Helvetica), bold=await pdf.embedFont(StandardFonts.HelveticaBold);
   const clean=(s:string)=>s.normalize('NFC').replace(/[^\x20-\x7E\xA0-\xFF\n]/g,'');
-  page.drawText('ALFA S.A.S.',{x:56,y:730,size:12,font:bold,color:rgb(0.1,0.2,0.4)});
+  page.drawText(clean(company),{x:56,y:730,size:12,font:bold,color:rgb(0.1,0.2,0.4)});
   page.drawText(clean(template.title),{x:56,y:690,size:16,font:bold});
   let y=650; for(const para of clean(fillTemplate(template.body,data)).split('\n')){ let line=''; for(const w of para.split(' ')){ const t=line?line+' '+w:w; if(font.widthOfTextAtSize(t,11)>500){ page.drawText(line,{x:56,y,size:11,font}); y-=16; line=w; } else line=t; } page.drawText(line,{x:56,y,size:11,font}); y-=24; }
   page.drawText('_______________________________',{x:56,y:y-40,size:11,font}); page.drawText(clean(template.signatory),{x:56,y:y-56,size:11,font});

@@ -340,30 +340,39 @@ export type Database = {
         Row: {
           action: string
           actor_id: string | null
+          category: string
+          correlation_id: string
           id: number
           outcome: string
           recorded_at: string
           resource: string
           resource_id: string | null
+          severity: string
         }
         ComputedFields: never
         Insert: {
           action: string
           actor_id?: string | null
+          category?: string
+          correlation_id?: string
           id?: never
           outcome: string
           recorded_at?: string
           resource: string
           resource_id?: string | null
+          severity?: string
         }
         Update: {
           action?: string
           actor_id?: string | null
+          category?: string
+          correlation_id?: string
           id?: never
           outcome?: string
           recorded_at?: string
           resource?: string
           resource_id?: string | null
+          severity?: string
         }
         Relationships: []
       }
@@ -637,6 +646,52 @@ export type Database = {
             columns: ["logo_id"]
             isOneToOne: false
             referencedRelation: "company_assets"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      compensation_history: {
+        Row: {
+          actor_id: string | null
+          after_value: NonNullable<Json>
+          before_value: Json | null
+          compensation_id: string
+          employee_id: string
+          id: number
+          recorded_at: string
+        }
+        ComputedFields: never
+        Insert: {
+          actor_id?: string | null
+          after_value: NonNullable<Json>
+          before_value?: Json | null
+          compensation_id: string
+          employee_id: string
+          id?: never
+          recorded_at?: string
+        }
+        Update: {
+          actor_id?: string | null
+          after_value?: NonNullable<Json>
+          before_value?: Json | null
+          compensation_id?: string
+          employee_id?: string
+          id?: never
+          recorded_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "compensation_history_compensation_id_fkey"
+            columns: ["compensation_id"]
+            isOneToOne: false
+            referencedRelation: "employee_compensation"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "compensation_history_employee_id_fkey"
+            columns: ["employee_id"]
+            isOneToOne: false
+            referencedRelation: "employees"
             referencedColumns: ["id"]
           },
         ]
@@ -1083,6 +1138,64 @@ export type Database = {
           },
         ]
       }
+      employee_compensation: {
+        Row: {
+          amount: number
+          created_at: string
+          created_by: string | null
+          currency: string
+          employee_id: string
+          ends_on: string | null
+          id: string
+          kind: string
+          seed_batch_id: string | null
+          starts_on: string
+          synthetic: boolean
+        }
+        ComputedFields: never
+        Insert: {
+          amount: number
+          created_at?: string
+          created_by?: string | null
+          currency?: string
+          employee_id: string
+          ends_on?: string | null
+          id?: string
+          kind: string
+          seed_batch_id?: string | null
+          starts_on: string
+          synthetic?: boolean
+        }
+        Update: {
+          amount?: number
+          created_at?: string
+          created_by?: string | null
+          currency?: string
+          employee_id?: string
+          ends_on?: string | null
+          id?: string
+          kind?: string
+          seed_batch_id?: string | null
+          starts_on?: string
+          synthetic?: boolean
+        }
+        Relationships: [
+          {
+            foreignKeyName: "employee_compensation_employee_id_fkey"
+            columns: ["employee_id"]
+            isOneToOne: false
+            referencedRelation: "employees"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "employee_compensation_seed_batch_id_fkey"
+            columns: ["seed_batch_id"]
+            isOneToOne: false
+            referencedRelation: "seed_batches"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       employee_movements: {
         Row: {
           actor_id: string | null
@@ -1121,6 +1234,43 @@ export type Database = {
             columns: ["employee_id"]
             isOneToOne: false
             referencedRelation: "employees"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      employee_projects: {
+        Row: {
+          employee_id: string
+          ends_on: string | null
+          project_id: string
+          starts_on: string
+        }
+        ComputedFields: never
+        Insert: {
+          employee_id: string
+          ends_on?: string | null
+          project_id: string
+          starts_on: string
+        }
+        Update: {
+          employee_id?: string
+          ends_on?: string | null
+          project_id?: string
+          starts_on?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "employee_projects_employee_id_fkey"
+            columns: ["employee_id"]
+            isOneToOne: false
+            referencedRelation: "employees"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "employee_projects_project_id_fkey"
+            columns: ["project_id"]
+            isOneToOne: false
+            referencedRelation: "company_projects"
             referencedColumns: ["id"]
           },
         ]
@@ -2719,6 +2869,7 @@ export type Database = {
         }
         Returns: undefined
       }
+      beta_log_rows: { Args: { _d: Json }; Returns: Json }
       beta_notification_mark: {
         Args: { _id: string; _read: boolean; _source: string }
         Returns: Json
@@ -2746,6 +2897,14 @@ export type Database = {
           _resource: string
         }
         Returns: undefined
+      }
+      beta_record_error: {
+        Args: { _code: string; _correlation: string; _operation: string }
+        Returns: undefined
+      }
+      beta_review_pending_work: {
+        Args: Record<PropertyKey, never>
+        Returns: Json
       }
       blocked: { Args: { _key: string }; Returns: Json }
       can_read_employee: { Args: { _employee_id: string }; Returns: boolean }
@@ -2775,6 +2934,14 @@ export type Database = {
         Returns: Json
       }
       company_settings_view: { Args: Record<PropertyKey, never>; Returns: Json }
+      compensation_read: {
+        Args: { _cutoff: string; _employee: string }
+        Returns: Json
+      }
+      compensation_save: {
+        Args: { _amount: string; _employee: string; _from: string; _to: string }
+        Returns: Json
+      }
       complete_initial_password_change: {
         Args: { _user_id: string }
         Returns: undefined

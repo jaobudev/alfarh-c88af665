@@ -18,6 +18,16 @@ export const listAccounts=createServerFn({method:'POST'}).middleware([requireSup
   if(r.error){console.error('[users.list] code=%s',r.error.code);throw new Error('No se pudo consultar Usuarios. Reintenta; si persiste, revisa tu sesión.');}
   return accountPage.parse(r.data);
 });
+export const exportAccounts=createServerFn({method:'POST'}).middleware([requireSupabaseAuth]).inputValidator((d:unknown)=>z.object({filters:accountFilters,format:z.enum(['csv','json'])}).parse(d)).handler(async({data,context})=>{
+  await authorize(context);const rows:Array<z.infer<typeof import('@/domain/accounts').accountRow>>=[];
+  for(let page=1;page<=200;page++){
+    const r=await context.supabase.rpc('ti_users',{_d:{...data.filters,page,pageSize:50}});if(r.error)throw new Error('No se pudo exportar el listado.');
+    const parsed=accountPage.parse(r.data);rows.push(...parsed.items);if(page*50>=parsed.total)break;if(page===200)throw new Error('Acota los filtros a menos de 10.000 cuentas.');
+  }
+  const projected=rows.map(r=>({nombre:r.name,identificador:r.email,rol:r.role,estado:r.enabled?'habilitado':'deshabilitado',codigoEmpleado:r.employeeCode,nombreEmpleado:r.employeeName,mfaVerificado:r.mfaVerified,cambioInicialPendiente:r.mustChange}));
+  if(data.format==='json')return {name:'alfarh-usuarios.json',base64:Buffer.from(JSON.stringify({schemaVersion:1,generatedAt:new Date().toISOString(),filters:data.filters,users:projected},null,2)).toString('base64')};
+  const {buildExport}=await import('./modules.server');return {name:'alfarh-usuarios.csv',base64:await buildExport('csv',{'Generado':new Date().toISOString(),'Rol':data.filters.role,'Estado':data.filters.state},projected)};
+});
 export const employeeChoices=createServerFn({method:'POST'}).middleware([requireSupabaseAuth]).inputValidator((d:unknown)=>z.object({search:z.string().trim().max(160),page:z.number().int().min(1)}).parse(d)).handler(async({data,context})=>{
   await authorize(context);const r=await context.supabase.rpc('ti_employee_choices',{_search:data.search,_page:data.page});
   if(r.error)throw new Error('No se pudieron consultar las identidades de empleados.');

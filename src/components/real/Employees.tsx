@@ -10,6 +10,7 @@ import { Button } from '@/components/ui/button';
 import { AccessDenied } from './Workspace';
 import { workspaceQuery } from '@/lib/workspace-query';
 import { EmployeeForm,EmployeeImport,RetireEmployee } from './EmployeeWrite';
+import { Compensation } from './Compensation';
 
 export const EMPTY_SEARCH:SearchInput={search:'',site:'',area:'',status:'',contract:'',page:1,pageSize:25};
 export const employeesQuery=(f:SearchInput)=>queryOptions({queryKey:['alfarh','employees',f],queryFn:()=>searchEmployees({data:f})});
@@ -23,7 +24,7 @@ function Select({id,label,value,onChange,options,all='Todas'}:{id:string;label:s
     <select id={id} className={selectCls} value={value} onChange={e=>onChange(e.target.value)}><option value="">{all}</option>{options.map(o=><option key={o.code} value={o.code}>{o.label}</option>)}</select></div>;
 }
 export function StatusBadge({status}:{status:string}){return <span className={'inline-block rounded-full px-2 py-0.5 text-xs font-medium '+(status==='activo'?'bg-success/15 text-success':'bg-muted text-muted-foreground')}>{status==='activo'?'Activo':'Retirado'}</span>;}
-export function SyntheticBadge(){return <span className="ml-2 inline-block rounded border border-dashed px-1.5 text-[10px] uppercase tracking-wide text-muted-foreground" title="Registro sintético de prueba, no corresponde a una persona real">Prueba</span>;}
+export function SyntheticBadge(){return null;}
 
 function Aggregates(){
   const q=useQuery(aggregatesQuery);
@@ -91,6 +92,7 @@ export function RealEmployeeDetail({id}:{id:string}){
       {e.synthetic&&<p className="mb-3 text-sm text-muted-foreground">Registro sintético de prueba: conserva su identidad y contrato de prueba; para editarlo deben asignarse valores aprobados.</p>}
       <EmployeeForm catalogs={cats.data??{denied:true}} id={e.id} initial={e} onDone={()=>setEditing(false)}/></section>
     :<dl className="my-6 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">{facts.map(([k,v])=><div key={k} className="min-w-0"><dt className="text-xs font-medium text-muted-foreground">{k}</dt><dd className="truncate">{v}</dd></div>)}</dl>}
+    <Compensation employeeId={id}/>
     <h2 className="flex items-center gap-2 border-t pt-6 font-display text-xl"><History className="size-5"/>Historial laboral</h2>
     {data.history?.length?<ol className="mt-4 border-l pl-5">{data.history.map(m=><li key={m.id} className="relative pb-5"><span aria-hidden className="absolute -left-[25px] top-1.5 size-2 rounded-full bg-primary"/>
       <p className="font-mono text-xs text-muted-foreground"><time dateTime={m.recorded_at}>{new Date(m.recorded_at).toLocaleString('es-CO')}</time> · {m.actor}</p>
