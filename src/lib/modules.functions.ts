@@ -10,6 +10,7 @@ type Plain={ok:boolean;[k:string]:JsonValue};
 function plain(r:unknown):Plain{ return JSON.parse(JSON.stringify(r)) as Plain; }
 const id=z.string().uuid(), day=z.string().regex(/^\d{4}-\d{2}-\d{2}$/), idem=z.string().regex(/^[A-Za-z0-9_-]{8,80}$/), reason=z.string().trim().max(1000);
 const optId=id.nullable();
+const reportExtras={project:optId.optional(),city:z.string().trim().max(100).nullable().optional(),position:optId.optional()};
 /** Whitelisted operations: each maps to one authorized database use case. The browser never chooses an RPC name. */
 const op=z.discriminatedUnion('op',[
   z.object({op:z.literal('workspace.counts')}),
@@ -45,7 +46,7 @@ const op=z.discriminatedUnion('op',[
   z.object({op:z.literal('eval.score'),evaluationId:id,scores:z.record(id,z.number()),observations:z.string().trim().max(2000).optional()}),
   z.object({op:z.literal('rep.filters')}),
   z.object({op:z.literal('rep.schedule'),employeeId:id,from:day,to:day.nullable(),dailyHours:z.number().positive().max(24),workdays:z.array(z.enum(['1','2','3','4','5','6','7'])).min(1)}),
-  z.object({op:z.literal('rep.indicators'),from:day,to:day,cutoff:day,site:optId,area:optId,contract:optId}),
+  z.object({op:z.literal('rep.indicators'),from:day,to:day,cutoff:day,site:optId,area:optId,contract:optId,...reportExtras}),
   z.object({op:z.literal('tr.admin'),action:z.enum(['users','grant','revoke','assign','audit','security_summary','defects','defect']),payload:z.record(z.string(),z.unknown())}),
   z.object({op:z.literal('tr.decision'),key:z.string().regex(/^[a-z0-9_.]+$/),value:z.unknown(),evidence:z.string().trim().min(10).max(500)}),
   z.object({op:z.literal('tr.jobs'),action:z.enum(['overview','enable','disable','run','release_held']),code:z.string().regex(/^[a-z0-9_.]+$/).optional()}),
@@ -85,9 +86,9 @@ function toRpc(o:Op):[string,Record<string,unknown>]{
     case 'eval.schedule': return ['m5_admin',{_action:'assign',_d:o.schedule}];
     case 'eval.reminders': return ['beta_evaluation_reminders',{}];
     case 'eval.score': return ['beta_evaluation_score',{_evaluation:o.evaluationId,_scores:o.scores,_observations:o.observations??null}];
-    case 'rep.filters': return ['m6_filters',{}];
+    case 'rep.filters': return ['beta_m6_filters',{}];
     case 'rep.schedule': return ['m6_set_schedule',{_employee:o.employeeId,_from:o.from,_to:o.to,_daily:o.dailyHours,_workdays:o.workdays}];
-    case 'rep.indicators': return ['m6_indicators',{_from:o.from,_to:o.to,_cutoff:o.cutoff,_site:o.site,_area:o.area,_contract:o.contract}];
+    case 'rep.indicators': return ['beta_m6_indicators',{_from:o.from,_to:o.to,_cutoff:o.cutoff,_site:o.site,_area:o.area,_contract:o.contract,_project:o.project??null,_city:o.city??null,_position:o.position??null}];
     case 'tr.admin': return ['tr_admin',{_action:o.action,_d:o.payload}];
     case 'tr.decision': return ['tr_record_decision',{_key:o.key,_value:o.value,_evidence:o.evidence}];
     case 'tr.jobs': return ['tr_jobs',{_action:o.action,_d:{code:o.code??null}}];
@@ -135,16 +136,17 @@ export const generatePdf=createServerFn({method:'POST'}).middleware([requireSupa
     return {ok:true as const,name:({certificate:'certificado-laboral',vacation_letter:'carta-vacaciones',digital_card:'carnet-digital',termination_letter:'carta-terminacion',exit_exam_letter:'carta-examen-egreso'}[data.kind])+'.pdf',base64:await renderPdf(tpl,r['data'] as Record<string,unknown>)};
   });
 export const exportReport=createServerFn({method:'POST'}).middleware([requireSupabaseAuth])
-  .inputValidator((d:unknown)=>z.object({format:z.enum(['csv','xlsx']),detail:z.boolean(),from:day,to:day,cutoff:day,site:optId,area:optId,contract:optId}).parse(d))
+  .inputValidator((d:unknown)=>z.object({format:z.enum(['csv','xlsx']),detail:z.boolean(),from:day,to:day,cutoff:day,site:optId,area:optId,contract:optId,...reportExtras}).parse(d))
   .handler(async({data,context})=>{
     const {moduleService,buildExport}=await import('./modules.server');
     const svc=await moduleService(context.supabase);
-    const ind=await svc.run('m6_indicators',{_from:data.from,_to:data.to,_cutoff:data.cutoff,_site:data.site,_area:data.area,_contract:data.contract});
+    const ind=await svc.run('beta_m6_indicators',{_from:data.from,_to:data.to,_cutoff:data.cutoff,_site:data.site,_area:data.area,_contract:data.contract,_project:data.project??null,_city:data.city??null,_position:data.position??null});
     if(!ind.ok) return {ok:false as const,error:ind.error??'No autorizado.'};
-    const header={'Periodo desde':data.from,'Periodo hasta':data.to,'Fecha de corte':data.cutoff,'Sede':data.site??'Todas','Área':data.area??'Todas','Contrato':data.contract??'Todos','Generado':new Date().toISOString()};
+    const labels=z.record(z.string()).parse(ind['filterLabels']);
+    const header={'Periodo desde':data.from,'Periodo hasta':data.to,'Fecha de corte':data.cutoff,'Sede':labels.site??'Todas','Área':labels.area??'Todas','Contrato':labels.contract??'Todos','Proyecto':labels.project??'Todos','Ciudad':labels.city??'Todas','Cargo':labels.position??'Todos','Generado':new Date().toISOString(),'Nota':'Solicitudes y novedades según estado actual; población a corte.'};
     let rows:Array<Record<string,unknown>>;
-    if(data.detail){ const det=await svc.run('m6_detail_rows',{_cutoff:data.cutoff,_site:data.site,_area:data.area,_contract:data.contract}); if(!det.ok) return {ok:false as const,error:det.error??'Detalle no autorizado.'}; rows=det['rows'] as Array<Record<string,unknown>>; }
-    else { const fmt=(k:string)=>{const v=(ind[k] as {value:number|null;reason?:string}); return v.value===null?'No calculable ('+(v.reason??'')+')':v.value;}; rows=[{indicador:'Plantilla activa a corte',valor:ind['headcount']},{indicador:'Rotación %',valor:fmt('turnover')},{indicador:'Ausentismo %',valor:fmt('absenteeism')},{indicador:'Horas programadas reales',valor:ind['scheduledHours']??'No calculable'},{indicador:'Licencias programadas (horas separadas)',valor:ind['scheduledLicensesHours']??'No calculable'},{indicador:'Integridad documental %',valor:fmt('documentIntegrity')},{indicador:'Desempeño promedio',valor:fmt('performance')}]; }
+    if(data.detail){ const det=await svc.run('beta_m6_detail_rows',{_cutoff:data.cutoff,_site:data.site,_area:data.area,_contract:data.contract,_project:data.project??null,_city:data.city??null,_position:data.position??null}); if(!det.ok) return {ok:false as const,error:det.error??'Detalle no autorizado.'}; rows=det['rows'] as Array<Record<string,unknown>>; }
+    else { const fmt=(k:string)=>{const v=(ind[k] as {value:number|null;reason?:string}); return v.value===null?'No calculable ('+(v.reason??'')+')':v.value;}; rows=[{indicador:'Plantilla activa a corte',valor:ind['headcount']},{indicador:'Rotación %',valor:fmt('turnover')},{indicador:'Ausentismo %',valor:fmt('absenteeism')},{indicador:'Horas programadas reales',valor:ind['scheduledHours']??'No calculable'},{indicador:'Licencias programadas (horas separadas)',valor:ind['scheduledLicensesHours']??'No calculable'},{indicador:'Integridad documental %',valor:fmt('documentIntegrity')},{indicador:'Desempeño promedio',valor:fmt('performance')},{indicador:'Vacaciones pendientes (estado actual)',valor:ind['pendingVacations']??'No calculable'}]; for(const [key,label] of [['byContract','Contrato'],['byArea','Área'],['byPosition','Cargo'],['noveltyTypes','Novedad aprobada']] as const){const group=z.array(z.object({name:z.string(),value:z.number()})).parse(ind[key]);for(const row of group)rows.push({indicador:label+': '+row.name,valor:row.value});} }
     await svc.run('m6_log_export',{_format:data.format,_detail:data.detail});
     return {ok:true as const,name:`alfarh-${data.detail?'detalle':'indicadores'}-${data.cutoff}.${data.format}`,base64:await buildExport(data.format,header,rows)};
   });
