@@ -1,4 +1,15 @@
 # AlfaRH · Construcción real fase 1
+## Ampliación Beta autorizada — 05/12/2026
+- [x] A/B base: configuración empresarial versionada (0032), CRUD de catálogos/relaciones, logo/favicon raster privado, tres paletas, marca en login/header/metadatos y nuevas inscripciones TOTP; contactos/dominios futuros sin alterar gates. UI autenticada pendiente de comprobación con cuenta QA AAL2.
+- [ ] A/B: permisos dinámicos efectivos, delegación restringida y recuperación con proveedor verificado (sin habilitar correo externo).
+- [ ] C: filtros/exportación/importación de usuarios existentes sin modificar credenciales.
+- [ ] D: remuneración COP ficticia, historial privado y certificados separados por vínculo y permiso RRHH.
+- [x] E/G base: centro paginado/contador de notificaciones y recibos académicos separados; tickets propios y atención TI con historial/avisos internos (0033). No adjuntos todavía; flujo autenticado pendiente de QA AAL2.
+- [ ] E/F/G completar: eventos de negocio/reminders/jobs, registros filtrables/exportables y adjuntos soporte privados.
+- [ ] H/I: plantillas versionadas, observaciones documentales y cargas pendientes revisión con vínculos transaccionales.
+- [ ] J/K: diagnosticar reportes, ampliar filtros/gráficos y programación de desempeño.
+- [ ] Refinamiento Beta, comprobaciones dirigidas, recuentos reales y commits por fase; sin pruebas integrales ni publicación.
+
 ## Intervención de producto utilizable — 05/12/2026
 - [x] Corregir vinculación de cuentas: 42703 confirmado en registros; 0031 separa campo de evaluador por tabla, cinco comprobaciones temporales correctas y errores/reversión veraces; sin tocar cuentas ni credenciales.
 - [x] Usuarios: consulta paginada con estados reales, alta individual, edición atómica, sesiones y recuperación de otras cuentas; selector mínimo TI y asignaciones (implementados; aceptación autenticada pendiente).

@@ -1,0 +1,23 @@
+import { useState } from 'react';
+import { useQuery,useQueryClient } from '@tanstack/react-query';
+import { Link } from '@tanstack/react-router';
+import { useServerFn } from '@tanstack/react-start';
+import { Bell,Check,Mail,ExternalLink } from 'lucide-react';
+import { Button } from '@/components/ui/button';
+import { notificationsQuery } from '@/lib/engagement-query';
+import { markBetaNotification } from '@/lib/engagement.functions';
+import { eventLabel,eventDestination } from '@/domain/engagement';
+import { QueryFeedback,Msg,selectCls } from '@/components/modules/kit';
+
+export function NotificationBell(){
+  const q=useQuery(notificationsQuery(1,'unread'));const count=q.data?.unread;
+  return <Button asChild variant="ghost" size="icon" title={q.isError?'No se pudieron consultar las notificaciones':'Notificaciones'} className="relative"><Link to="/notificaciones" aria-label={count===undefined?'Notificaciones':`Notificaciones: ${count} sin leer`}><Bell className="size-5"/>{count!==undefined&&count>0&&<span className="absolute right-0 top-0 flex h-4 min-w-4 items-center justify-center rounded-full bg-primary px-1 text-[10px] text-primary-foreground">{count>99?'99+':count}</span>}</Link></Button>;
+}
+export function NotificationsPage(){
+  const [page,setPage]=useState(1);const [filter,setFilter]=useState<'all'|'unread'|'read'>('all');const [source,setSource]=useState<'all'|'event'|'academic'>('all');const [msg,setMsg]=useState<{ok:boolean;text:string}|null>(null);const [busy,setBusy]=useState<string|null>(null);
+  const q=useQuery(notificationsQuery(page,filter,source));const mark=useServerFn(markBetaNotification);const client=useQueryClient();
+  async function read(id:string,origin:'event'|'academic',value:boolean){setBusy(id);setMsg(null);try{await mark({data:{id,source:origin,read:value}});await client.invalidateQueries({queryKey:['notifications']});}catch(e){setMsg({ok:false,text:e instanceof Error?e.message:'No se pudo actualizar.'});}finally{setBusy(null);}}
+  return <><header className="mb-6"><h1 className="font-display text-3xl font-semibold text-institutional">Notificaciones</h1><p className="mt-2 text-sm text-muted-foreground">{q.data?`${q.data.unread} sin leer`:'Tus avisos y actualizaciones'}</p></header><div className="mb-4 flex flex-wrap gap-3"><select aria-label="Estado de lectura" className={selectCls} value={filter} onChange={e=>{setFilter(e.target.value as typeof filter);setPage(1);}}><option value="all">Todas</option><option value="unread">Sin leer</option><option value="read">Leídas</option></select><select aria-label="Origen de avisos" className={selectCls} value={source} onChange={e=>{setSource(e.target.value as typeof source);setPage(1);}}><option value="all">Todos los avisos</option><option value="event">Actividad de la aplicación</option><option value="academic">Dataset de demostración</option></select></div><QueryFeedback query={q}/><Msg m={msg}/>
+  {q.data&&<><ul className="divide-y border-y">{q.data.items.map(n=><li key={n.id+n.source} className="grid grid-cols-[auto_minmax(0,1fr)_auto] items-start gap-3 py-4"><span className="pt-1 text-primary">{n.read_at?<Mail className="size-4 text-muted-foreground"/>:<Bell className="size-4"/>}</span><div><p className={'text-sm '+(n.read_at?'text-muted-foreground':'font-medium')}>{eventLabel(n.event)}</p><time className="mt-1 block text-xs text-muted-foreground">{new Date(n.created_at).toLocaleString('es-CO')}</time>{n.source==='academic'?<span className="mt-1 block text-xs text-muted-foreground">Dataset de demostración</span>:<Button asChild variant="link" size="sm" className="h-auto px-0 py-1"><Link to={eventDestination(n.event)}>Abrir<ExternalLink className="size-3"/></Link></Button>}</div><Button variant="ghost" size="icon" disabled={busy===n.id} title={n.read_at?'Marcar sin leer':'Marcar como leída'} aria-label={n.read_at?'Marcar sin leer':'Marcar como leída'} onClick={()=>void read(n.id,n.source,!n.read_at)}>{n.read_at?<Mail className="size-4"/>:<Check className="size-4"/>}</Button></li>)}</ul>{!q.data.items.length&&<p className="py-8 text-sm text-muted-foreground">No hay avisos para este filtro.</p>}<div className="mt-4 flex justify-between gap-3 text-sm"><span>{q.data.total} avisos · Página {page}</span><div className="flex gap-2"><Button variant="outline" size="sm" disabled={page===1} onClick={()=>setPage(page-1)}>Anterior</Button><Button variant="outline" size="sm" disabled={page*20>=q.data.total} onClick={()=>setPage(page+1)}>Siguiente</Button></div></div></>}
+  </>;
+}

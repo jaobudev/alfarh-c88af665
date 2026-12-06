@@ -1,5 +1,6 @@
 import { useState,type FormEvent,type ReactNode } from 'react';
-import { useQuery,useQueryClient } from '@tanstack/react-query';
+import { useQuery,useQueryClient,useSuspenseQuery } from '@tanstack/react-query';
+import { brandQuery } from '@/lib/company-query';
 import { useServerFn } from '@tanstack/react-start';
 import { ShieldCheck,KeyRound } from 'lucide-react';
 import { supabase } from '@/integrations/supabase/client';
@@ -30,6 +31,7 @@ function TiBootstrapStep(){
 
 function MfaStep(){
   const client=useQueryClient();
+  const {data:brand}=useSuspenseQuery(brandQuery);
   const [enroll,setEnroll]=useState<{factorId:string;qr:string;secret:string}|null>(null);
   const [code,setCode]=useState('');const [error,setError]=useState('');const [busy,setBusy]=useState(false);
   async function start(){setBusy(true);setError('');try{
@@ -37,7 +39,7 @@ function MfaStep(){
     const verified=factors.data?.totp.find(f=>f.status==='verified');
     if(verified){setEnroll({factorId:verified.id,qr:'',secret:''});return;}
     for(const f of factors.data?.all??[])if(f.status==='unverified')await supabase.auth.mfa.unenroll({factorId:f.id});
-    const r=await supabase.auth.mfa.enroll({factorType:'totp',friendlyName:'AlfaRH'});
+    const r=await supabase.auth.mfa.enroll({factorType:'totp',friendlyName:brand.appName,issuer:brand.appName});
     if(r.error)throw r.error;setEnroll({factorId:r.data.id,qr:r.data.totp.qr_code,secret:r.data.totp.secret});
   }catch{setError('No se pudo iniciar la verificación en dos pasos.');}finally{setBusy(false);}}
   async function verify(e:FormEvent){e.preventDefault();if(!enroll)return;setBusy(true);setError('');

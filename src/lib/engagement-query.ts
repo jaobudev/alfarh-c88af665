@@ -1,0 +1,4 @@
+import { queryOptions } from '@tanstack/react-query';
+import { listNotifications,listSupportTickets } from './engagement.functions';
+export const notificationsQuery=(page=1,filter:'all'|'unread'|'read'='all',source:'all'|'event'|'academic'='all')=>queryOptions({queryKey:['notifications',page,filter,source],queryFn:()=>listNotifications({data:{page,filter,source}}),staleTime:30000,refetchInterval:60000,refetchIntervalInBackground:false});
+export const supportQuery=(page=1,state:''|'abierto'|'en_atencion'|'resuelto'|'cerrado'='')=>queryOptions({queryKey:['support','list',page,state],queryFn:()=>listSupportTickets({data:{page,state}}),staleTime:30000});

@@ -108,6 +108,40 @@ export type Database = {
           },
         ]
       }
+      academic_notification_receipts: {
+        Row: {
+          notification_id: string
+          read_at: string | null
+          user_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          notification_id: string
+          read_at?: string | null
+          user_id: string
+        }
+        Update: {
+          notification_id?: string
+          read_at?: string | null
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "academic_notification_receipts_notification_id_fkey"
+            columns: ["notification_id"]
+            isOneToOne: false
+            referencedRelation: "academic_notifications"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "academic_notification_receipts_user_id_fkey"
+            columns: ["user_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       academic_notifications: {
         Row: {
           created_at: string
@@ -187,22 +221,78 @@ export type Database = {
           },
         ]
       }
+      area_placements: {
+        Row: {
+          active: boolean
+          area_id: string
+          id: string
+          project_id: string | null
+          site_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          active?: boolean
+          area_id: string
+          id?: string
+          project_id?: string | null
+          site_id: string
+        }
+        Update: {
+          active?: boolean
+          area_id?: string
+          id?: string
+          project_id?: string | null
+          site_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "area_placements_area_id_fkey"
+            columns: ["area_id"]
+            isOneToOne: false
+            referencedRelation: "areas"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "area_placements_project_id_fkey"
+            columns: ["project_id"]
+            isOneToOne: false
+            referencedRelation: "company_projects"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "area_placements_site_id_fkey"
+            columns: ["site_id"]
+            isOneToOne: false
+            referencedRelation: "sites"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       areas: {
         Row: {
+          active: boolean
           code: string
+          effective_from: string
+          effective_to: string | null
           id: string
           name: string
           synthetic: boolean
         }
         ComputedFields: never
         Insert: {
+          active?: boolean
           code: string
+          effective_from?: string
+          effective_to?: string | null
           id?: string
           name: string
           synthetic?: boolean
         }
         Update: {
+          active?: boolean
           code?: string
+          effective_from?: string
+          effective_to?: string | null
           id?: string
           name?: string
           synthetic?: boolean
@@ -338,7 +428,10 @@ export type Database = {
       }
       catalogs: {
         Row: {
+          active: boolean
           code: string
+          effective_from: string
+          effective_to: string | null
           id: string
           kind: string
           label: string
@@ -346,20 +439,207 @@ export type Database = {
         }
         ComputedFields: never
         Insert: {
+          active?: boolean
           code: string
+          effective_from?: string
+          effective_to?: string | null
           id?: string
           kind: string
           label: string
           synthetic?: boolean
         }
         Update: {
+          active?: boolean
           code?: string
+          effective_from?: string
+          effective_to?: string | null
           id?: string
           kind?: string
           label?: string
           synthetic?: boolean
         }
         Relationships: []
+      }
+      company_assets: {
+        Row: {
+          created_at: string
+          created_by: string
+          id: string
+          kind: string
+          mime_type: string
+          ready: boolean
+          size_bytes: number
+          storage_path: string
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          created_by: string
+          id?: string
+          kind: string
+          mime_type: string
+          ready?: boolean
+          size_bytes: number
+          storage_path: string
+        }
+        Update: {
+          created_at?: string
+          created_by?: string
+          id?: string
+          kind?: string
+          mime_type?: string
+          ready?: boolean
+          size_bytes?: number
+          storage_path?: string
+        }
+        Relationships: []
+      }
+      company_config_history: {
+        Row: {
+          actor_id: string | null
+          after_value: NonNullable<Json>
+          before_value: Json | null
+          id: number
+          recorded_at: string
+          resource: string
+          resource_id: string | null
+          revision: number
+        }
+        ComputedFields: never
+        Insert: {
+          actor_id?: string | null
+          after_value: NonNullable<Json>
+          before_value?: Json | null
+          id?: never
+          recorded_at?: string
+          resource: string
+          resource_id?: string | null
+          revision: number
+        }
+        Update: {
+          actor_id?: string | null
+          after_value?: NonNullable<Json>
+          before_value?: Json | null
+          id?: never
+          recorded_at?: string
+          resource?: string
+          resource_id?: string | null
+          revision?: number
+        }
+        Relationships: []
+      }
+      company_projects: {
+        Row: {
+          active: boolean
+          code: string
+          effective_from: string
+          effective_to: string | null
+          id: string
+          name: string
+        }
+        ComputedFields: never
+        Insert: {
+          active?: boolean
+          code: string
+          effective_from?: string
+          effective_to?: string | null
+          id?: string
+          name: string
+        }
+        Update: {
+          active?: boolean
+          code?: string
+          effective_from?: string
+          effective_to?: string | null
+          id?: string
+          name?: string
+        }
+        Relationships: []
+      }
+      company_settings: {
+        Row: {
+          address: string | null
+          alerts_email: string | null
+          app_name: string
+          city: string | null
+          favicon_id: string | null
+          future_domain_restriction: boolean
+          future_login_domains: NonNullable<Json>
+          id: boolean
+          legal_name: string
+          logo_id: string | null
+          nit: string | null
+          recovery_enabled: boolean
+          revision: number
+          rrhh_user_delegation: boolean
+          support_email: string | null
+          theme: string
+          trade_name: string | null
+          updated_at: string
+          updated_by: string | null
+          website_domain: string | null
+        }
+        ComputedFields: never
+        Insert: {
+          address?: string | null
+          alerts_email?: string | null
+          app_name?: string
+          city?: string | null
+          favicon_id?: string | null
+          future_domain_restriction?: boolean
+          future_login_domains?: NonNullable<Json>
+          id?: boolean
+          legal_name?: string
+          logo_id?: string | null
+          nit?: string | null
+          recovery_enabled?: boolean
+          revision?: number
+          rrhh_user_delegation?: boolean
+          support_email?: string | null
+          theme?: string
+          trade_name?: string | null
+          updated_at?: string
+          updated_by?: string | null
+          website_domain?: string | null
+        }
+        Update: {
+          address?: string | null
+          alerts_email?: string | null
+          app_name?: string
+          city?: string | null
+          favicon_id?: string | null
+          future_domain_restriction?: boolean
+          future_login_domains?: NonNullable<Json>
+          id?: boolean
+          legal_name?: string
+          logo_id?: string | null
+          nit?: string | null
+          recovery_enabled?: boolean
+          revision?: number
+          rrhh_user_delegation?: boolean
+          support_email?: string | null
+          theme?: string
+          trade_name?: string | null
+          updated_at?: string
+          updated_by?: string | null
+          website_domain?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "company_favicon_fk"
+            columns: ["favicon_id"]
+            isOneToOne: false
+            referencedRelation: "company_assets"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "company_logo_fk"
+            columns: ["logo_id"]
+            isOneToOne: false
+            referencedRelation: "company_assets"
+            referencedColumns: ["id"]
+          },
+        ]
       }
       competencies: {
         Row: {
@@ -1347,6 +1627,33 @@ export type Database = {
           },
         ]
       }
+      notification_delivery_keys: {
+        Row: {
+          created_at: string
+          key: string
+          notification_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          key: string
+          notification_id: string
+        }
+        Update: {
+          created_at?: string
+          key?: string
+          notification_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "notification_delivery_keys_notification_id_fkey"
+            columns: ["notification_id"]
+            isOneToOne: false
+            referencedRelation: "notifications"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       notifications: {
         Row: {
           created_at: string
@@ -1715,10 +2022,42 @@ export type Database = {
         }
         Relationships: []
       }
+      position_groups: {
+        Row: {
+          active: boolean
+          code: string
+          effective_from: string
+          effective_to: string | null
+          id: string
+          name: string
+        }
+        ComputedFields: never
+        Insert: {
+          active?: boolean
+          code: string
+          effective_from?: string
+          effective_to?: string | null
+          id?: string
+          name: string
+        }
+        Update: {
+          active?: boolean
+          code?: string
+          effective_from?: string
+          effective_to?: string | null
+          id?: string
+          name?: string
+        }
+        Relationships: []
+      }
       positions: {
         Row: {
+          active: boolean
           area_id: string
           code: string
+          effective_from: string
+          effective_to: string | null
+          group_id: string | null
           id: string
           name: string
           synthetic: boolean
@@ -1726,16 +2065,24 @@ export type Database = {
         }
         ComputedFields: never
         Insert: {
+          active?: boolean
           area_id: string
           code: string
+          effective_from?: string
+          effective_to?: string | null
+          group_id?: string | null
           id?: string
           name: string
           synthetic?: boolean
           top_hierarchy?: boolean
         }
         Update: {
+          active?: boolean
           area_id?: string
           code?: string
+          effective_from?: string
+          effective_to?: string | null
+          group_id?: string | null
           id?: string
           name?: string
           synthetic?: boolean
@@ -1747,6 +2094,13 @@ export type Database = {
             columns: ["area_id"]
             isOneToOne: false
             referencedRelation: "areas"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "positions_group_id_fkey"
+            columns: ["group_id"]
+            isOneToOne: false
+            referencedRelation: "position_groups"
             referencedColumns: ["id"]
           },
         ]
@@ -1783,6 +2137,40 @@ export type Database = {
             columns: ["employee_id"]
             isOneToOne: false
             referencedRelation: "employees"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      project_sites: {
+        Row: {
+          active: boolean
+          project_id: string
+          site_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          active?: boolean
+          project_id: string
+          site_id: string
+        }
+        Update: {
+          active?: boolean
+          project_id?: string
+          site_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "project_sites_project_id_fkey"
+            columns: ["project_id"]
+            isOneToOne: false
+            referencedRelation: "company_projects"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "project_sites_site_id_fkey"
+            columns: ["site_id"]
+            isOneToOne: false
+            referencedRelation: "sites"
             referencedColumns: ["id"]
           },
         ]
@@ -1921,25 +2309,147 @@ export type Database = {
       }
       sites: {
         Row: {
+          active: boolean
+          address: string | null
+          city: string | null
           code: string
+          effective_from: string
+          effective_to: string | null
           id: string
           name: string
           synthetic: boolean
+          work_schedule: Json | null
         }
         ComputedFields: never
         Insert: {
+          active?: boolean
+          address?: string | null
+          city?: string | null
           code: string
+          effective_from?: string
+          effective_to?: string | null
           id?: string
           name: string
           synthetic?: boolean
+          work_schedule?: Json | null
         }
         Update: {
+          active?: boolean
+          address?: string | null
+          city?: string | null
           code?: string
+          effective_from?: string
+          effective_to?: string | null
           id?: string
           name?: string
           synthetic?: boolean
+          work_schedule?: Json | null
         }
         Relationships: []
+      }
+      support_ticket_history: {
+        Row: {
+          action: string
+          actor_id: string
+          created_at: string
+          id: string
+          message: string | null
+          state: string | null
+          ticket_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          action: string
+          actor_id: string
+          created_at?: string
+          id?: string
+          message?: string | null
+          state?: string | null
+          ticket_id: string
+        }
+        Update: {
+          action?: string
+          actor_id?: string
+          created_at?: string
+          id?: string
+          message?: string | null
+          state?: string | null
+          ticket_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "support_ticket_history_actor_id_fkey"
+            columns: ["actor_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "support_ticket_history_ticket_id_fkey"
+            columns: ["ticket_id"]
+            isOneToOne: false
+            referencedRelation: "support_tickets"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      support_tickets: {
+        Row: {
+          assigned_to: string | null
+          category: string
+          created_at: string
+          description: string
+          id: string
+          idempotency_key: string
+          number: number
+          requester_id: string
+          state: string
+          subject: string
+          updated_at: string
+        }
+        ComputedFields: never
+        Insert: {
+          assigned_to?: string | null
+          category: string
+          created_at?: string
+          description: string
+          id?: string
+          idempotency_key: string
+          number?: never
+          requester_id: string
+          state?: string
+          subject: string
+          updated_at?: string
+        }
+        Update: {
+          assigned_to?: string | null
+          category?: string
+          created_at?: string
+          description?: string
+          id?: string
+          idempotency_key?: string
+          number?: never
+          requester_id?: string
+          state?: string
+          subject?: string
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "support_tickets_assigned_to_fkey"
+            columns: ["assigned_to"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "support_tickets_requester_id_fkey"
+            columns: ["requester_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
       }
       user_roles: {
         Row: {
@@ -2209,6 +2719,34 @@ export type Database = {
         }
         Returns: undefined
       }
+      beta_notification_mark: {
+        Args: { _id: string; _read: boolean; _source: string }
+        Returns: Json
+      }
+      beta_notification_rows: {
+        Args: Record<PropertyKey, never>
+        Returns: {
+          created_at: string
+          event: string
+          id: string
+          read_at: string
+          resource_id: string
+          source: string
+        }[]
+      }
+      beta_notifications: {
+        Args: { _filter: string; _page: number; _source: string }
+        Returns: Json
+      }
+      beta_notify: {
+        Args: {
+          _event: string
+          _key: string
+          _recipient: string
+          _resource: string
+        }
+        Returns: undefined
+      }
       blocked: { Args: { _key: string }; Returns: Json }
       can_read_employee: { Args: { _employee_id: string }; Returns: boolean }
       colombia_holidays: {
@@ -2218,6 +2756,25 @@ export type Database = {
           label: string
         }[]
       }
+      company_asset_finish: {
+        Args: { _asset: string; _success: boolean }
+        Returns: Json
+      }
+      company_asset_prepare: {
+        Args: { _kind: string; _mime: string; _size: number }
+        Returns: Json
+      }
+      company_catalog_save: { Args: { _d: Json; _kind: string }; Returns: Json }
+      company_public_brand: { Args: Record<PropertyKey, never>; Returns: Json }
+      company_relation_save: {
+        Args: { _d: Json; _kind: string }
+        Returns: Json
+      }
+      company_settings_save: {
+        Args: { _d: Json; _revision: number }
+        Returns: Json
+      }
+      company_settings_view: { Args: Record<PropertyKey, never>; Returns: Json }
       complete_initial_password_change: {
         Args: { _user_id: string }
         Returns: undefined
@@ -2584,6 +3141,10 @@ export type Database = {
         Returns: boolean
       }
       security_status: { Args: Record<PropertyKey, never>; Returns: Json }
+      support_create: { Args: { _d: Json }; Returns: Json }
+      support_detail: { Args: { _id: string }; Returns: Json }
+      support_list: { Args: { _page: number; _state: string }; Returns: Json }
+      support_update: { Args: { _d: Json; _id: string }; Returns: Json }
       ti_assignments: { Args: { _user: string }; Returns: Json }
       ti_employee_choices: {
         Args: { _page?: number; _search?: string }

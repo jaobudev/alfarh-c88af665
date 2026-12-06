@@ -17,14 +17,17 @@ import { Route as AuthenticatedDecisionesRouteImport } from './routes/_authentic
 import { Route as AuthenticatedDesempenoRouteImport } from './routes/_authenticated/desempeno'
 import { Route as AuthenticatedDocumentosRouteImport } from './routes/_authenticated/documentos'
 import { Route as AuthenticatedEmpleadosRouteImport } from './routes/_authenticated/empleados'
+import { Route as AuthenticatedNotificacionesRouteImport } from './routes/_authenticated/notificaciones'
 import { Route as AuthenticatedNovedadesRouteImport } from './routes/_authenticated/novedades'
 import { Route as AuthenticatedReportesRouteImport } from './routes/_authenticated/reportes'
+import { Route as AuthenticatedSoporteRouteImport } from './routes/_authenticated/soporte'
 import { Route as AuthenticatedTrazabilidadRouteImport } from './routes/_authenticated/trazabilidad'
 import { Route as AuthenticatedVacacionesRouteImport } from './routes/_authenticated/vacaciones'
 import { Route as AuthenticatedEmpleadosIdRouteImport } from './routes/_authenticated/empleados_.$id'
 import { Route as AuthenticatedPlataformaAuditoriaRouteImport } from './routes/_authenticated/plataforma/auditoria'
 import { Route as AuthenticatedPlataformaCatalogosRouteImport } from './routes/_authenticated/plataforma/catalogos'
 import { Route as AuthenticatedPlataformaConfiguracionRouteImport } from './routes/_authenticated/plataforma/configuracion'
+import { Route as AuthenticatedPlataformaEmpresaRouteImport } from './routes/_authenticated/plataforma/empresa'
 import { Route as AuthenticatedPlataformaPermisosRouteImport } from './routes/_authenticated/plataforma/permisos'
 import { Route as AuthenticatedPlataformaTareasRouteImport } from './routes/_authenticated/plataforma/tareas'
 import { Route as AuthenticatedPlataformaUsuariosRouteImport } from './routes/_authenticated/plataforma/usuarios'
@@ -68,6 +71,12 @@ const AuthenticatedEmpleadosRoute = AuthenticatedEmpleadosRouteImport.update({
   path: '/empleados',
   getParentRoute: () => AuthenticatedRouteRoute,
 } as any)
+const AuthenticatedNotificacionesRoute =
+  AuthenticatedNotificacionesRouteImport.update({
+    id: '/notificaciones',
+    path: '/notificaciones',
+    getParentRoute: () => AuthenticatedRouteRoute,
+  } as any)
 const AuthenticatedNovedadesRoute = AuthenticatedNovedadesRouteImport.update({
   id: '/novedades',
   path: '/novedades',
@@ -76,6 +85,11 @@ const AuthenticatedNovedadesRoute = AuthenticatedNovedadesRouteImport.update({
 const AuthenticatedReportesRoute = AuthenticatedReportesRouteImport.update({
   id: '/reportes',
   path: '/reportes',
+  getParentRoute: () => AuthenticatedRouteRoute,
+} as any)
+const AuthenticatedSoporteRoute = AuthenticatedSoporteRouteImport.update({
+  id: '/soporte',
+  path: '/soporte',
   getParentRoute: () => AuthenticatedRouteRoute,
 } as any)
 const AuthenticatedTrazabilidadRoute =
@@ -113,6 +127,12 @@ const AuthenticatedPlataformaConfiguracionRoute =
     path: '/plataforma/configuracion',
     getParentRoute: () => AuthenticatedRouteRoute,
   } as any)
+const AuthenticatedPlataformaEmpresaRoute =
+  AuthenticatedPlataformaEmpresaRouteImport.update({
+    id: '/plataforma/empresa',
+    path: '/plataforma/empresa',
+    getParentRoute: () => AuthenticatedRouteRoute,
+  } as any)
 const AuthenticatedPlataformaPermisosRoute =
   AuthenticatedPlataformaPermisosRouteImport.update({
     id: '/plataforma/permisos',
@@ -140,14 +160,17 @@ export interface FileRoutesByFullPath {
   '/desempeno': typeof AuthenticatedDesempenoRoute
   '/documentos': typeof AuthenticatedDocumentosRoute
   '/empleados': typeof AuthenticatedEmpleadosRoute
+  '/notificaciones': typeof AuthenticatedNotificacionesRoute
   '/novedades': typeof AuthenticatedNovedadesRoute
   '/reportes': typeof AuthenticatedReportesRoute
+  '/soporte': typeof AuthenticatedSoporteRoute
   '/trazabilidad': typeof AuthenticatedTrazabilidadRoute
   '/vacaciones': typeof AuthenticatedVacacionesRoute
   '/empleados/$id': typeof AuthenticatedEmpleadosIdRoute
   '/plataforma/auditoria': typeof AuthenticatedPlataformaAuditoriaRoute
   '/plataforma/catalogos': typeof AuthenticatedPlataformaCatalogosRoute
   '/plataforma/configuracion': typeof AuthenticatedPlataformaConfiguracionRoute
+  '/plataforma/empresa': typeof AuthenticatedPlataformaEmpresaRoute
   '/plataforma/permisos': typeof AuthenticatedPlataformaPermisosRoute
   '/plataforma/tareas': typeof AuthenticatedPlataformaTareasRoute
   '/plataforma/usuarios': typeof AuthenticatedPlataformaUsuariosRoute
@@ -160,14 +183,17 @@ export interface FileRoutesByTo {
   '/desempeno': typeof AuthenticatedDesempenoRoute
   '/documentos': typeof AuthenticatedDocumentosRoute
   '/empleados': typeof AuthenticatedEmpleadosRoute
+  '/notificaciones': typeof AuthenticatedNotificacionesRoute
   '/novedades': typeof AuthenticatedNovedadesRoute
   '/reportes': typeof AuthenticatedReportesRoute
+  '/soporte': typeof AuthenticatedSoporteRoute
   '/trazabilidad': typeof AuthenticatedTrazabilidadRoute
   '/vacaciones': typeof AuthenticatedVacacionesRoute
   '/empleados/$id': typeof AuthenticatedEmpleadosIdRoute
   '/plataforma/auditoria': typeof AuthenticatedPlataformaAuditoriaRoute
   '/plataforma/catalogos': typeof AuthenticatedPlataformaCatalogosRoute
   '/plataforma/configuracion': typeof AuthenticatedPlataformaConfiguracionRoute
+  '/plataforma/empresa': typeof AuthenticatedPlataformaEmpresaRoute
   '/plataforma/permisos': typeof AuthenticatedPlataformaPermisosRoute
   '/plataforma/tareas': typeof AuthenticatedPlataformaTareasRoute
   '/plataforma/usuarios': typeof AuthenticatedPlataformaUsuariosRoute
@@ -182,14 +208,17 @@ export interface FileRoutesById {
   '/_authenticated/desempeno': typeof AuthenticatedDesempenoRoute
   '/_authenticated/documentos': typeof AuthenticatedDocumentosRoute
   '/_authenticated/empleados': typeof AuthenticatedEmpleadosRoute
+  '/_authenticated/notificaciones': typeof AuthenticatedNotificacionesRoute
   '/_authenticated/novedades': typeof AuthenticatedNovedadesRoute
   '/_authenticated/reportes': typeof AuthenticatedReportesRoute
+  '/_authenticated/soporte': typeof AuthenticatedSoporteRoute
   '/_authenticated/trazabilidad': typeof AuthenticatedTrazabilidadRoute
   '/_authenticated/vacaciones': typeof AuthenticatedVacacionesRoute
   '/_authenticated/empleados_/$id': typeof AuthenticatedEmpleadosIdRoute
   '/_authenticated/plataforma/auditoria': typeof AuthenticatedPlataformaAuditoriaRoute
   '/_authenticated/plataforma/catalogos': typeof AuthenticatedPlataformaCatalogosRoute
   '/_authenticated/plataforma/configuracion': typeof AuthenticatedPlataformaConfiguracionRoute
+  '/_authenticated/plataforma/empresa': typeof AuthenticatedPlataformaEmpresaRoute
   '/_authenticated/plataforma/permisos': typeof AuthenticatedPlataformaPermisosRoute
   '/_authenticated/plataforma/tareas': typeof AuthenticatedPlataformaTareasRoute
   '/_authenticated/plataforma/usuarios': typeof AuthenticatedPlataformaUsuariosRoute
@@ -204,14 +233,17 @@ export interface FileRouteTypes {
     | '/desempeno'
     | '/documentos'
     | '/empleados'
+    | '/notificaciones'
     | '/novedades'
     | '/reportes'
+    | '/soporte'
     | '/trazabilidad'
     | '/vacaciones'
     | '/empleados/$id'
     | '/plataforma/auditoria'
     | '/plataforma/catalogos'
     | '/plataforma/configuracion'
+    | '/plataforma/empresa'
     | '/plataforma/permisos'
     | '/plataforma/tareas'
     | '/plataforma/usuarios'
@@ -224,14 +256,17 @@ export interface FileRouteTypes {
     | '/desempeno'
     | '/documentos'
     | '/empleados'
+    | '/notificaciones'
     | '/novedades'
     | '/reportes'
+    | '/soporte'
     | '/trazabilidad'
     | '/vacaciones'
     | '/empleados/$id'
     | '/plataforma/auditoria'
     | '/plataforma/catalogos'
     | '/plataforma/configuracion'
+    | '/plataforma/empresa'
     | '/plataforma/permisos'
     | '/plataforma/tareas'
     | '/plataforma/usuarios'
@@ -245,14 +280,17 @@ export interface FileRouteTypes {
     | '/_authenticated/desempeno'
     | '/_authenticated/documentos'
     | '/_authenticated/empleados'
+    | '/_authenticated/notificaciones'
     | '/_authenticated/novedades'
     | '/_authenticated/reportes'
+    | '/_authenticated/soporte'
     | '/_authenticated/trazabilidad'
     | '/_authenticated/vacaciones'
     | '/_authenticated/empleados_/$id'
     | '/_authenticated/plataforma/auditoria'
     | '/_authenticated/plataforma/catalogos'
     | '/_authenticated/plataforma/configuracion'
+    | '/_authenticated/plataforma/empresa'
     | '/_authenticated/plataforma/permisos'
     | '/_authenticated/plataforma/tareas'
     | '/_authenticated/plataforma/usuarios'
@@ -322,6 +360,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedEmpleadosRouteImport
       parentRoute: typeof AuthenticatedRouteRoute
     }
+    '/_authenticated/notificaciones': {
+      id: '/_authenticated/notificaciones'
+      path: '/notificaciones'
+      fullPath: '/notificaciones'
+      preLoaderRoute: typeof AuthenticatedNotificacionesRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
     '/_authenticated/novedades': {
       id: '/_authenticated/novedades'
       path: '/novedades'
@@ -334,6 +379,13 @@ declare module '@tanstack/react-router' {
       path: '/reportes'
       fullPath: '/reportes'
       preLoaderRoute: typeof AuthenticatedReportesRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
+    '/_authenticated/soporte': {
+      id: '/_authenticated/soporte'
+      path: '/soporte'
+      fullPath: '/soporte'
+      preLoaderRoute: typeof AuthenticatedSoporteRouteImport
       parentRoute: typeof AuthenticatedRouteRoute
     }
     '/_authenticated/trazabilidad': {
@@ -378,6 +430,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedPlataformaConfiguracionRouteImport
       parentRoute: typeof AuthenticatedRouteRoute
     }
+    '/_authenticated/plataforma/empresa': {
+      id: '/_authenticated/plataforma/empresa'
+      path: '/plataforma/empresa'
+      fullPath: '/plataforma/empresa'
+      preLoaderRoute: typeof AuthenticatedPlataformaEmpresaRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
     '/_authenticated/plataforma/permisos': {
       id: '/_authenticated/plataforma/permisos'
       path: '/plataforma/permisos'
@@ -408,14 +467,17 @@ interface AuthenticatedRouteRouteChildren {
   AuthenticatedDesempenoRoute: typeof AuthenticatedDesempenoRoute
   AuthenticatedDocumentosRoute: typeof AuthenticatedDocumentosRoute
   AuthenticatedEmpleadosRoute: typeof AuthenticatedEmpleadosRoute
+  AuthenticatedNotificacionesRoute: typeof AuthenticatedNotificacionesRoute
   AuthenticatedNovedadesRoute: typeof AuthenticatedNovedadesRoute
   AuthenticatedReportesRoute: typeof AuthenticatedReportesRoute
+  AuthenticatedSoporteRoute: typeof AuthenticatedSoporteRoute
   AuthenticatedTrazabilidadRoute: typeof AuthenticatedTrazabilidadRoute
   AuthenticatedVacacionesRoute: typeof AuthenticatedVacacionesRoute
   AuthenticatedEmpleadosIdRoute: typeof AuthenticatedEmpleadosIdRoute
   AuthenticatedPlataformaAuditoriaRoute: typeof AuthenticatedPlataformaAuditoriaRoute
   AuthenticatedPlataformaCatalogosRoute: typeof AuthenticatedPlataformaCatalogosRoute
   AuthenticatedPlataformaConfiguracionRoute: typeof AuthenticatedPlataformaConfiguracionRoute
+  AuthenticatedPlataformaEmpresaRoute: typeof AuthenticatedPlataformaEmpresaRoute
   AuthenticatedPlataformaPermisosRoute: typeof AuthenticatedPlataformaPermisosRoute
   AuthenticatedPlataformaTareasRoute: typeof AuthenticatedPlataformaTareasRoute
   AuthenticatedPlataformaUsuariosRoute: typeof AuthenticatedPlataformaUsuariosRoute
@@ -427,8 +489,10 @@ const AuthenticatedRouteRouteChildren: AuthenticatedRouteRouteChildren = {
   AuthenticatedDesempenoRoute: AuthenticatedDesempenoRoute,
   AuthenticatedDocumentosRoute: AuthenticatedDocumentosRoute,
   AuthenticatedEmpleadosRoute: AuthenticatedEmpleadosRoute,
+  AuthenticatedNotificacionesRoute: AuthenticatedNotificacionesRoute,
   AuthenticatedNovedadesRoute: AuthenticatedNovedadesRoute,
   AuthenticatedReportesRoute: AuthenticatedReportesRoute,
+  AuthenticatedSoporteRoute: AuthenticatedSoporteRoute,
   AuthenticatedTrazabilidadRoute: AuthenticatedTrazabilidadRoute,
   AuthenticatedVacacionesRoute: AuthenticatedVacacionesRoute,
   AuthenticatedEmpleadosIdRoute: AuthenticatedEmpleadosIdRoute,
@@ -436,6 +500,7 @@ const AuthenticatedRouteRouteChildren: AuthenticatedRouteRouteChildren = {
   AuthenticatedPlataformaCatalogosRoute: AuthenticatedPlataformaCatalogosRoute,
   AuthenticatedPlataformaConfiguracionRoute:
     AuthenticatedPlataformaConfiguracionRoute,
+  AuthenticatedPlataformaEmpresaRoute: AuthenticatedPlataformaEmpresaRoute,
   AuthenticatedPlataformaPermisosRoute: AuthenticatedPlataformaPermisosRoute,
   AuthenticatedPlataformaTareasRoute: AuthenticatedPlataformaTareasRoute,
   AuthenticatedPlataformaUsuariosRoute: AuthenticatedPlataformaUsuariosRoute,

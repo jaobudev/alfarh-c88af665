@@ -165,3 +165,22 @@
     color: var(--color-foreground);
   }
 }
+
+/* Approved, bounded brand palettes; no arbitrary CSS is stored or evaluated. */
+:root[data-brand-theme="forest"] {
+  --primary: oklch(0.44 0.10 160);
+  --ring: oklch(0.44 0.10 160);
+  --institutional: oklch(0.31 0.06 160);
+  --accent: oklch(0.95 0.025 160);
+  --chart-1: oklch(0.44 0.10 160);
+}
+:root[data-brand-theme="ruby"] {
+  --primary: oklch(0.46 0.16 15);
+  --ring: oklch(0.46 0.16 15);
+  --institutional: oklch(0.31 0.09 15);
+  --accent: oklch(0.95 0.025 15);
+  --chart-1: oklch(0.46 0.16 15);
+}
+.brand-swatch-original { background: oklch(0.555 0.12 250); color: var(--primary-foreground); }
+.brand-swatch-forest { background: oklch(0.44 0.10 160); color: var(--primary-foreground); }
+.brand-swatch-ruby { background: oklch(0.46 0.16 15); color: var(--primary-foreground); }

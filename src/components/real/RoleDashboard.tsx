@@ -7,6 +7,7 @@ import { workspaceQuery } from '@/lib/workspace-query';
 import { markNotification } from '@/lib/alfarh.functions';
 import { Button } from '@/components/ui/button';
 import { DashboardFacts } from './DashboardFacts';
+import { brandQuery } from '@/lib/company-query';
 
 const EVENTS:Record<string,string>={'account.security_pending':'Cuenta creada: habilitación de seguridad pendiente','account.academic_pending':'Cuenta académica creada: completa MFA y cambio inicial','document.expiry_30':'Un documento vence en 30 días','document.expiry_15':'Un documento vence en 15 días','document.expiry_7':'Un documento vence en 7 días','vacation.submitted':'Nueva solicitud de vacaciones por revisar','vacation.aprobada':'Tus vacaciones fueron aprobadas','vacation.rechazada':'Tu solicitud de vacaciones fue rechazada','vacation.cancelada':'Una solicitud de vacaciones fue cancelada','vacation.disfrutada':'Vacaciones registradas como disfrutadas','novelty.aprobada':'Tu novedad fue aprobada','novelty.rechazada':'Tu novedad fue rechazada','novelty.cancelada':'Una novedad fue cancelada','evaluation.published':'Tu resultado de evaluación fue publicado'};
 type Tile={to:string;title:string;text:string;icon:ReactNode};
@@ -14,16 +15,17 @@ const T:Record<string,Tile[]>={
   rrhh:[{to:'/empleados',title:'Empleados',text:'Fichas, historial e importación',icon:<Users/>},{to:'/documentos',title:'Documentos',text:'Expedientes, versiones y alertas',icon:<FileText/>},{to:'/vacaciones',title:'Vacaciones',text:'Saldos y aprobaciones',icon:<CalendarDays/>},{to:'/novedades',title:'Novedades',text:'Radicación y decisión',icon:<ClipboardList/>},{to:'/desempeno',title:'Desempeño',text:'Ciclos y publicación',icon:<BarChart3/>},{to:'/reportes',title:'Reportes',text:'Indicadores y exportación',icon:<BarChart3/>}],
   jefe:[{to:'/vacaciones',title:'Aprobaciones de vacaciones',text:'Solicitudes de tu equipo',icon:<CalendarDays/>},{to:'/novedades',title:'Novedades del equipo',text:'Revisar y decidir',icon:<ClipboardList/>},{to:'/desempeno',title:'Evaluaciones asignadas',text:'Registrar calificaciones',icon:<BarChart3/>},{to:'/empleados',title:'Mi equipo',text:'Fichas de colaboradores asignados',icon:<Users/>}],
   empleado:[{to:'/vacaciones',title:'Mis vacaciones',text:'Saldo y solicitudes',icon:<CalendarDays/>},{to:'/documentos',title:'Mis documentos',text:'Expediente y certificado',icon:<FileText/>},{to:'/novedades',title:'Mis novedades',text:'Radicar y consultar',icon:<ClipboardList/>},{to:'/desempeno',title:'Mi evaluación',text:'Resultado publicado',icon:<BarChart3/>}],
-  direccion:[{to:'/reportes',title:'Indicadores',text:'Datos agregados por periodo y corte',icon:<BarChart3/>},{to:'/desempeno',title:'Desempeño agregado',text:'Promedios por ciclo',icon:<BarChart3/>},{to:'/plataforma/configuracion',title:'Excepciones',text:'Solicitudes justificadas',icon:<ShieldCheck/>}],
-  ti:[{to:'/plataforma/usuarios',title:'Usuarios y roles',text:'Cuentas y asignaciones',icon:<Users/>},{to:'/plataforma/auditoria',title:'Auditoría técnica',text:'Eventos y defectos',icon:<ShieldCheck/>},{to:'/plataforma/tareas',title:'Tareas y correo',text:'Programación y bandeja',icon:<Settings2/>},{to:'/decisiones',title:'Decisiones',text:'Parámetros transversales',icon:<Settings2/>}],
+  direccion:[{to:'/reportes',title:'Indicadores',text:'Datos agregados por periodo y corte',icon:<BarChart3/>},{to:'/desempeno',title:'Desempeño agregado',text:'Promedios por ciclo',icon:<BarChart3/>},{to:'/soporte',title:'Ayuda y soporte',text:'Solicitudes y seguimiento',icon:<ShieldCheck/>}],
+  ti:[{to:'/plataforma/usuarios',title:'Usuarios y roles',text:'Cuentas y asignaciones',icon:<Users/>},{to:'/plataforma/auditoria',title:'Registros / Logs',text:'Eventos y defectos',icon:<ShieldCheck/>},{to:'/plataforma/tareas',title:'Tareas y correo',text:'Programación y bandeja',icon:<Settings2/>},{to:'/plataforma/empresa',title:'Configurar empresa',text:'Organización, marca y acceso',icon:<Settings2/>}],
 };
 /** Home adapted to the authenticated roles; shows only links and counts the role is allowed to see. */
 export function RoleDashboard(){
+  const {data:brand}=useSuspenseQuery(brandQuery);
   const {data}=useSuspenseQuery(workspaceQuery); const mark=useServerFn(markNotification); const client=useQueryClient(); const [error,setError]=useState('');
   const roles=data.identity.roles as string[]; const tiles=[...new Map(roles.flatMap(r=>T[r]??[]).map(t=>[t.to,t])).values()];
   const pending=data.decisions.filter(d=>d.status!=='approved').length; const unread=data.notifications.filter(n=>!n.read_at).length;
   return <>
-    <p className="font-mono text-xs text-muted-foreground">ALFA S.A.S.</p>
+    <p className="font-mono text-xs text-muted-foreground">{brand.tradeName||brand.legalName}</p>
     <h1 className="mt-2 font-display text-3xl font-semibold text-institutional">Hola, {data.identity.displayName}</h1>
     <DashboardFacts/>
     {!data.identity.enabled&&<p className="mb-6 max-w-3xl border-l-4 border-warning bg-warning/10 p-4 text-sm">Los datos laborales se abrirán cuando se complete la habilitación de seguridad y el cambio inicial de contraseña.</p>}
