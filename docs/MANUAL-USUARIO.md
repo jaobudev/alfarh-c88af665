@@ -56,3 +56,6 @@ RRHH: en Novedades puedes vincular una versión privada cargada con propósito S
 
 ## Primer acceso TI
 El administrador TI usa el correo institucional autorizado; tras iniciar sesión vincula la cuenta, configura su aplicación TOTP y cambia la contraseña inicial.
+
+## Verificación en dos pasos por rol (TI)
+Configurar Empresa → Seguridad y acceso → "Verificación en dos pasos por rol". Si el sistema lo pide, confirma tu código. Marca o desmarca cada perfil, pulsa Guardar política, escribe el motivo y confirma. Fuera del entorno académico TI, RRHH, Jefatura y Dirección quedan bloqueados como obligatorios. Desmarcar no borra factores; los cambios de cuentas, permisos, salarios y esta política seguirán pidiendo el código. El historial está en la misma sección.

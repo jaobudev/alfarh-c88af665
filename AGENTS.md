@@ -46,6 +46,7 @@
 - While the academic exception is active, server/database guards allow only synthetic records and @alfarh.invalid identities; revocation closes sessions and jobs without closing SEG-02.
 - Absence reports use explicit novelty_daily_hours for multi-day records and return not calculable when missing; changing dates or totals invalidates allocation to prevent inferred attendance.
 - Academic identities resolve through the SQL predicate academic_identity_allowed (service_role only); the TI bootstrap email is stored only as a SHA-256 hash so it never reaches other users.
-- Account management uses typed TI-only RPCs and atomic role replacement; protect self/TI targets before Auth admin calls to prevent escalation.
+- Accounts: typed TI-only RPCs, atomic role replacement; guard self/TI targets before Auth admin calls.
 - Academic paginated reads preserve provenance and evaluator scope; do not fabricate Auth actors when linking identities.
-- Provisioning UI sends one account per call to preserve completed credentials after a failure.
+- Provisioning UI sends one account per call to keep completed credentials.
+- MFA per role only via mfa_policy_roles() (fail closed); high-impact RPCs use mfa_step_up_ok().

@@ -81,7 +81,8 @@ type AccountEntry=z.infer<typeof accountEntrySchema>;
 async function tiGate(context:{userId:string;supabase:SupabaseClient<Database>}){
   const status=securityStatusSchema.parse((await context.supabase.rpc('security_status')).data);
   const role=await context.supabase.rpc('has_role',{_user_id:context.userId,_role:'ti'});
-  return status.ready&&!role.error&&role.data===true;
+  // Explicit step-up: account and revocation operations always require AAL2, whatever the login MFA policy says.
+  return status.ready&&status.aal==='aal2'&&!role.error&&role.data===true;
 }
 
 /** TI-only provisioning. Academic and enterprise gates remain separate. */

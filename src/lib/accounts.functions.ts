@@ -10,7 +10,7 @@ async function authorize(context:{userId:string;supabase:SupabaseClient<Database
   const touch=await context.supabase.rpc('app_session_touch');
   const status=await context.supabase.rpc('security_status');
   const role=await context.supabase.rpc('has_role',{_user_id:context.userId,_role:'ti'});
-  if(touch.error||touch.data!=='valid'||status.error||!securityStatusSchema.parse(status.data).ready||role.error||role.data!==true)throw new Error('Se requiere una sesión TI con verificación en dos pasos y cambio inicial completados.');
+  if(touch.error||touch.data!=='valid'||status.error||!securityStatusSchema.parse(status.data).ready||securityStatusSchema.parse(status.data).aal!=='aal2'||role.error||role.data!==true)throw new Error('Se requiere una sesión TI con verificación en dos pasos y cambio inicial completados.');
 }
 export const listAccounts=createServerFn({method:'POST'}).middleware([requireSupabaseAuth]).inputValidator((d:unknown)=>accountFilters.parse(d)).handler(async({data,context})=>{
   await authorize(context);

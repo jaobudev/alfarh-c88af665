@@ -6,6 +6,7 @@ import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Switch } from '@/components/ui/switch';
 import { Dialog,DialogContent,DialogHeader,DialogTitle,DialogDescription } from '@/components/ui/dialog';
+import { MfaPolicyPanel } from './MfaPolicyPanel';
 import { Tabs,TabsList,TabsTrigger,TabsContent } from '@/components/ui/tabs';
 import { companyQuery,brandQuery } from '@/lib/company-query';
 import { saveCompany,saveCompanyCatalog,saveCompanyRelation,uploadBrandAsset } from '@/lib/company.functions';
@@ -20,12 +21,12 @@ const kinds=Object.keys(names) as CatalogKind[];
 export function CompanySettings(){
   const {data}=useSuspenseQuery(companyQuery);
   return <><header className="mb-6"><p className="mb-1 text-sm text-muted-foreground">Administración</p><h1 className="font-display text-3xl font-semibold text-institutional">Configurar empresa</h1></header>
-    <Tabs defaultValue="profile"><TabsList className="mb-6 flex h-auto flex-wrap justify-start gap-1"><TabsTrigger value="profile"><Building2 className="mr-2 size-4"/>Empresa</TabsTrigger><TabsTrigger value="organization"><Network className="mr-2 size-4"/>Organización</TabsTrigger><TabsTrigger value="documents">Reglas documentales</TabsTrigger><TabsTrigger value="templates">Plantillas documentales</TabsTrigger><TabsTrigger value="home">Inicio por perfil</TabsTrigger><TabsTrigger value="permissions">Permisos</TabsTrigger><TabsTrigger value="branding"><Palette className="mr-2 size-4"/>Identidad visual</TabsTrigger><TabsTrigger value="access"><ShieldCheck className="mr-2 size-4"/>Acceso y contacto</TabsTrigger></TabsList>
+    <Tabs defaultValue="profile"><TabsList className="mb-6 flex h-auto flex-wrap justify-start gap-1"><TabsTrigger value="profile"><Building2 className="mr-2 size-4"/>Empresa</TabsTrigger><TabsTrigger value="organization"><Network className="mr-2 size-4"/>Organización</TabsTrigger><TabsTrigger value="documents">Reglas documentales</TabsTrigger><TabsTrigger value="templates">Plantillas documentales</TabsTrigger><TabsTrigger value="home">Inicio por perfil</TabsTrigger><TabsTrigger value="permissions">Permisos</TabsTrigger><TabsTrigger value="branding"><Palette className="mr-2 size-4"/>Identidad visual</TabsTrigger><TabsTrigger value="access"><ShieldCheck className="mr-2 size-4"/>Seguridad y acceso</TabsTrigger></TabsList>
     <TabsContent value="profile"><CompanyProfileForm key={data.settings.revision} profile={data.settings} mode="profile"/></TabsContent>
     <TabsContent value="organization"><Organization data={data}/></TabsContent>
     <TabsContent value="documents"><CompanyDocumentRules/></TabsContent><TabsContent value="templates"><DocumentTemplates/></TabsContent>
     <TabsContent value="home"><HomeControls/></TabsContent><TabsContent value="permissions"><PermissionControls/></TabsContent><TabsContent value="branding"><Branding profile={data.settings}/></TabsContent>
-    <TabsContent value="access"><CompanyProfileForm key={data.settings.revision} profile={data.settings} mode="access"/><CoreSecurity data={data}/></TabsContent></Tabs>
+    <TabsContent value="access"><CompanyProfileForm key={data.settings.revision} profile={data.settings} mode="access"/><CoreSecurity data={data}/><MfaPolicyPanel/></TabsContent></Tabs>
     <details className="mt-6 border-t pt-4"><summary className="cursor-pointer text-sm text-muted-foreground">Historial de configuración</summary><ul className="mt-3 divide-y text-sm">{data.history.map(h=><li key={h.revision+'-'+h.resource} className="flex flex-wrap justify-between gap-2 py-2"><span>Versión {h.revision} · {names[h.resource as CatalogKind]??(h.resource==='company'?'Empresa':h.resource==='branding'?'Identidad visual':'Relaciones')}</span><time>{new Date(h.recorded_at).toLocaleString('es-CO')}</time></li>)}</ul></details>
   </>;
 }
@@ -47,7 +48,7 @@ function CompanyProfileForm({profile,mode}:{profile:CompanyProfile;mode:'profile
 function CoreSecurity({data}:{data:CompanyView}){
   const policy=(key:string)=>data.security[key] as Record<string,unknown>|undefined;
   const password=policy('security.password_policy');const lock=policy('security.lock_duration');const session=policy('security.session_lifetime');
-  return <Section title="Controles vigentes"><dl className="grid gap-4 text-sm sm:grid-cols-2"><div><dt className="text-muted-foreground">Contraseña</dt><dd>Mínimo {String(password?.['minimum_length']??password?.['minimumLength']??12)} caracteres</dd></div><div><dt className="text-muted-foreground">Verificación en dos pasos</dt><dd>Obligatoria para TI, RRHH, Jefatura y Dirección</dd></div><div><dt className="text-muted-foreground">Sesión</dt><dd>15 minutos de inactividad · 8 horas de duración absoluta</dd></div><div><dt className="text-muted-foreground">Bloqueo de acceso</dt><dd>Quinto fallo · 15 minutos</dd></div></dl><p className="mt-4 text-xs text-muted-foreground">SEG-02 abierto. La excepción temporal no sustituye la evidencia de seguridad empresarial.</p></Section>;
+  return <Section title="Controles vigentes"><dl className="grid gap-4 text-sm sm:grid-cols-2"><div><dt className="text-muted-foreground">Contraseña</dt><dd>Mínimo {String(password?.['minimum_length']??password?.['minimumLength']??12)} caracteres</dd></div><div><dt className="text-muted-foreground">Verificación en dos pasos</dt><dd>Según la política por rol (ver abajo)</dd></div><div><dt className="text-muted-foreground">Sesión</dt><dd>15 minutos de inactividad · 8 horas de duración absoluta</dd></div><div><dt className="text-muted-foreground">Bloqueo de acceso</dt><dd>Quinto fallo · 15 minutos</dd></div></dl><p className="mt-4 text-xs text-muted-foreground">SEG-02 abierto. La excepción temporal no sustituye la evidencia de seguridad empresarial.</p></Section>;
 }
 function Branding({profile}:{profile:CompanyProfile}){
   const client=useQueryClient();const {data:brand}=useSuspenseQuery(brandQuery);const save=useServerFn(saveCompany);const upload=useServerFn(uploadBrandAsset);const [busy,setBusy]=useState(false);const [msg,setMsg]=useState<{ok:boolean;text:string}|null>(null);

@@ -2801,6 +2801,31 @@ export type Database = {
         }
         Relationships: []
       }
+      security_function_snapshots: {
+        Row: {
+          captured_at: string
+          change_key: string
+          definition: string
+          function_signature: string
+          id: string
+        }
+        ComputedFields: never
+        Insert: {
+          captured_at?: string
+          change_key: string
+          definition: string
+          function_signature: string
+          id?: string
+        }
+        Update: {
+          captured_at?: string
+          change_key?: string
+          definition?: string
+          function_signature?: string
+          id?: string
+        }
+        Relationships: []
+      }
       seed_batches: {
         Row: {
           authorization_reference: string
@@ -3840,7 +3865,15 @@ export type Database = {
         Returns: Json
       }
       manages: { Args: { _employee: string }; Returns: boolean }
+      mfa_policy_flexible: {
+        Args: Record<PropertyKey, never>
+        Returns: boolean
+      }
+      mfa_policy_roles: { Args: Record<PropertyKey, never>; Returns: string[] }
+      mfa_policy_valid: { Args: { _v: Json }; Returns: boolean }
       mfa_required: { Args: Record<PropertyKey, never>; Returns: boolean }
+      mfa_satisfied: { Args: Record<PropertyKey, never>; Returns: boolean }
+      mfa_step_up_ok: { Args: Record<PropertyKey, never>; Returns: boolean }
       my_employee: { Args: Record<PropertyKey, never>; Returns: string }
       phase1_session: { Args: Record<PropertyKey, never>; Returns: Json }
       provision_identity: {
@@ -3862,6 +3895,14 @@ export type Database = {
           _resource_id: string
         }
         Returns: undefined
+      }
+      security_mfa_policy_save: {
+        Args: { _reason: string; _revision: string; _roles: string[] }
+        Returns: Json
+      }
+      security_mfa_policy_view: {
+        Args: Record<PropertyKey, never>
+        Returns: Json
       }
       security_revoke_academic: {
         Args: { _actor: string; _reason: string }

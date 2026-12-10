@@ -91,3 +91,6 @@ SEG-02 (bloqueo en endpoint directo de Auth) sigue abierto y su riesgo solo fue 
 
 ## Identidad TI académica (04/12/2026)
 La cuenta TI inicial es la única identidad no `.invalid` permitida; se valida por huella SHA-256 en `security.academic_exception` con `academic_identity_allowed`. Revocar la excepción o cambiar el correo cierra el acceso.
+
+## DEC-09.05 — MFA por rol
+Ver `docs/DEC-09.05-MFA-POR-ROL.md`: funciones `mfa_policy_roles`, `mfa_required`, `mfa_satisfied`, `mfa_step_up_ok`, `security_mfa_policy_view/save`, trigger `mfa_policy_guard`, migración 0049 y reversión desde `security_function_snapshots`.
